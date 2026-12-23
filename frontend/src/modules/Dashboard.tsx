@@ -13,7 +13,7 @@ export default function DashboardPanel({ api, notify, products }: ModuleProps & 
   const batches = Object.values(d.batchesByStatus).reduce((a, b) => a + b, 0);
   return <>
     <h2>Plant overview</h2>
-    <div className="cards" data-testid="kpi-cards">
+    <div className="cards cards--kpi" data-testid="kpi-cards">
       <div>Batches<strong>{batches}</strong><small>{products} products</small></div>
       <div>Lots in quarantine<strong>{d.lotsInQuarantine}</strong><small>waiting for QA</small></div>
       <div>Open deviations<strong>{d.openDeviations}</strong><small>{d.overdueCapa} CAPA overdue</small></div>

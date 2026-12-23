@@ -172,6 +172,17 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
 .checklist li:last-child { border-bottom: 0; }
 .checklist span.detail { grid-column: 2; font-size: 13.5px; color: #5c6c80; }
 @media (max-width: 560px) { .checklist li { grid-template-columns: 1fr; } .checklist span.detail { grid-column: 1; } }
+.checklist .badge { justify-self: start; }
+.primary:disabled { background: #d5dde7; color: #44546a; cursor: not-allowed; }
+.cards--kpi { grid-template-columns: repeat(3, 1fr); }
+/* Phone: the menu is one row that scrolls sideways, so the screen itself starts near the top. */
+@media (max-width: 800px) {
+  .cards--kpi { grid-template-columns: repeat(2, 1fr); }
+  nav, .nav-group { flex-wrap: nowrap; }
+  nav { overflow-x: auto; }
+  .nav-group__label { display: none; }
+  nav button { white-space: nowrap; }
+}
 @media print {
   header, nav, .topbar, .notice, .no-print { display: none !important; }
   main { max-width: none; padding: 0; }
