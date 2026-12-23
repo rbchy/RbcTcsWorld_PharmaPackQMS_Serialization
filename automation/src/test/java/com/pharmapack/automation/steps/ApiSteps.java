@@ -73,6 +73,27 @@ public class ApiSteps {
         authToken = login.jsonPath().getString("token");
     }
 
+    /** Sends the whole checklist, every item PASS, as the current user. */
+    @When("I perform a line clearance on line {int} for batch {string}")
+    public void performClearance(int lineId, String batch) {
+        java.util.List<String> codes = authed(RestAssured.given()).get(BASE + "/api/line-clearances/checklist").jsonPath().getList("code");
+        String checks = codes.stream().map(c -> "{\"code\":\"" + c + "\",\"result\":\"PASS\"}").collect(java.util.stream.Collectors.joining(","));
+        postWithBody("/api/line-clearances", "{\"batchId\":" + batch + ",\"lineId\":" + lineId + ",\"checks\":[" + checks + "]}");
+    }
+
+    /** Performed by the current user, approved by qa_user; the scenario then goes on as the current user. */
+    @Given("line {int} is cleared and approved for batch {string}")
+    public void clearedAndApproved(int lineId, String batch) {
+        performClearance(lineId, batch);
+        status(201);
+        String id = r.jsonPath().getString("id");
+        String token = authToken;
+        useApiAs("qa_user", "qa123");
+        postWithBody("/api/line-clearances/" + id + "/decision", "{\"decision\":\"APPROVE\",\"reason\":\"Checked at the line\"}");
+        status(200);
+        authToken = token;
+    }
+
     @Then("the HTTP status is {int}")
     public void status(int code) { assertEquals(code, r.statusCode(), "Response body was: " + r.getBody().asString()); }
 

@@ -6,6 +6,7 @@ import com.pharmapack.qms.auth.CurrentUser;
 import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.batchrecord.BatchRecord.*;
 import com.pharmapack.qms.capa.*;
+import com.pharmapack.qms.clearance.*;
 import com.pharmapack.qms.deviation.*;
 import com.pharmapack.qms.esignature.*;
 import com.pharmapack.qms.pmc.*;
@@ -32,6 +33,7 @@ public class BatchRecordService {
     private final PackagingOrderRepository orders;
     private final PmcService pmc;
     private final CrewAssignmentRepository crew;
+    private final LineClearanceService clearances;
     private final ProductionRunRepository runs;
     private final ProductionEntryRepository entries;
     private final AqlInspectionRepository aql;
@@ -47,6 +49,7 @@ public class BatchRecordService {
     private final SignatureService signer;
 
     public BatchRecordService(BatchService batches, PackagingOrderRepository orders, PmcService pmc, CrewAssignmentRepository crew,
+                              LineClearanceService clearances,
                               ProductionRunRepository runs, ProductionEntryRepository entries, AqlInspectionRepository aql,
                               ReconciliationRepository reconciliations, SerializedUnitRepository units,
                               SerializationEventRepository events, VisionResultRepository vision, DeviationRepository deviations,
@@ -56,6 +59,7 @@ public class BatchRecordService {
         this.orders = orders;
         this.pmc = pmc;
         this.crew = crew;
+        this.clearances = clearances;
         this.runs = runs;
         this.entries = entries;
         this.aql = aql;
@@ -78,6 +82,7 @@ public class BatchRecordService {
         var movements = pmc.movements(id);
         var materialRecs = pmc.reconciliations(id);
         var crewRows = crew.findByBatchIdOrderByIdAsc(id).stream().map(CrewAssignmentResponse::from).toList();
+        var clearanceRows = clearances.list(id);
         Production production = production(id);
         var inspections = aql.findByBatchIdOrderByIdAsc(id).stream().map(AqlInspectionResponse::from).toList();
         var reconciliation = reconciliations.findByBatchId(id).map(ReconciliationResponse::from).orElse(null);
@@ -94,6 +99,7 @@ public class BatchRecordService {
         owned.put("MaterialLot", ids(movements, PmcResponses.Movement::lotId));
         owned.put("MaterialTransaction", ids(movements, PmcResponses.Movement::id));
         owned.put("MaterialReconciliation", ids(materialRecs, PmcResponses.Reconciled::id));
+        owned.put("LineClearance", ids(clearanceRows, LineClearanceResponse::id));
         owned.put("ProductionRun", ids(production.runs(), ProductionRunResponse::id));
         owned.put("ProductionEntry", ids(production.entries(), ProductionEntryResponse::id));
         owned.put("AqlInspection", ids(inspections, AqlInspectionResponse::id));
@@ -114,10 +120,10 @@ public class BatchRecordService {
         signed.forEach((name, keys) -> { if (!keys.isEmpty()) signatureRows.addAll(signatures.findByEntityNameAndEntityIdIn(name, keys)); });
         signatureRows.sort(Comparator.comparing(ElectronicSignature::getId));
 
-        Readiness readiness = ReleaseReadiness.evaluate(new ReleaseReadiness.Input(batch.batchStatus(), production, movements,
+        Readiness readiness = ReleaseReadiness.evaluate(new ReleaseReadiness.Input(batch.batchStatus(), clearanceRows, production, movements,
                 materialRecs, inspections, reconciliation, deviationRows, capaRows, reviewRows, serialization.counts()));
 
-        return new BatchRecord(batch, orderRows, movements, materialRecs, crewRows, production, inspections, reconciliation,
+        return new BatchRecord(batch, orderRows, movements, materialRecs, crewRows, clearanceRows, production, inspections, reconciliation,
                 serialization, deviationRows, capaRows, reviewRows,
                 signatureRows.stream().map(ElectronicSignatureResponse::from).toList(), trail, readiness);
     }

@@ -39,7 +39,8 @@ Feature: Digital Batch Record
       {"batchId":{{batchId}},"usedQuantity":98,"rejectedQuantity":2}
       """
     Then the response field "status" equals "RECONCILED"
-    # production
+    # line clearance and production
+    Given line 1 is cleared and approved for batch "{{batchId}}"
     When I POST "/api/production/runs" with body:
       """
       {"batchId":{{batchId}},"lineId":1,"equipmentId":1}
@@ -110,6 +111,8 @@ Feature: Digital Batch Record
     And the list field "signatures.actionType" contains "RELEASE"
     And the list field "auditTrail.entityName" contains "MaterialTransaction"
     And the list field "materials.lotNumber" contains "ML-001"
+    And the list field "lineClearances.status" contains "APPROVED"
+    And the list field "signatures.entityName" contains "LineClearance"
     # a released batch is closed for material
     When I POST "/api/pmc/lots/1/issue" with body:
       """

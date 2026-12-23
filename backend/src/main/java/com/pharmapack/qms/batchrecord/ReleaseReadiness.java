@@ -4,6 +4,8 @@ import com.pharmapack.qms.aql.AqlInspectionResponse;
 import com.pharmapack.qms.batch.BatchStatus;
 import com.pharmapack.qms.batchrecord.BatchRecord.*;
 import com.pharmapack.qms.capa.CapaActionResponse;
+import com.pharmapack.qms.clearance.ClearanceStatus;
+import com.pharmapack.qms.clearance.LineClearanceResponse;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.pmc.PmcResponses;
 import com.pharmapack.qms.pmc.TransactionType;
@@ -24,13 +26,13 @@ public final class ReleaseReadiness {
 
     private ReleaseReadiness() {}
 
-    public record Input(BatchStatus batchStatus, Production production, List<PmcResponses.Movement> materials,
+    public record Input(BatchStatus batchStatus, List<LineClearanceResponse> clearances, Production production, List<PmcResponses.Movement> materials,
                         List<PmcResponses.Reconciled> materialReconciliations, List<AqlInspectionResponse> aql,
                         ReconciliationResponse reconciliation, List<DeviationResponse> deviations,
                         List<CapaActionResponse> capas, List<QAReviewResponse> qaReviews, List<SerialCount> serials) {}
 
     public static Readiness evaluate(Input in) {
-        List<Check> checks = List.of(status(in), production(in), materials(in), aql(in), reconciliation(in),
+        List<Check> checks = List.of(status(in), lineClearance(in), production(in), materials(in), aql(in), reconciliation(in),
                 qualityEvents(in), serialization(in), qaReview(in));
         return new Readiness(checks.stream().noneMatch(c -> c.status() == CheckStatus.FAIL), checks);
     }
@@ -38,6 +40,18 @@ public final class ReleaseReadiness {
     private static Check status(Input in) {
         boolean ok = in.batchStatus() != BatchStatus.HOLD && in.batchStatus() != BatchStatus.REJECTED && in.batchStatus() != BatchStatus.RELEASED;
         return check("BATCH_STATUS", "Batch is open for release", ok, "Status is " + in.batchStatus());
+    }
+
+    /** Every line the batch ran on needs an approved clearance for this batch. */
+    private static Check lineClearance(Input in) {
+        Map<Long, String> used = new LinkedHashMap<>();
+        in.production().runs().stream().filter(r -> r.lineId() != null).forEach(r -> used.put(r.lineId(), r.lineCode()));
+        if (used.isEmpty()) return new Check("LINE_CLEARANCE", "Line clearance approved", CheckStatus.NOT_APPLICABLE, "Production has not started");
+        Set<Long> approved = new HashSet<>();
+        in.clearances().stream().filter(c -> c.status() == ClearanceStatus.APPROVED).forEach(c -> approved.add(c.lineId()));
+        List<String> open = used.entrySet().stream().filter(e -> !approved.contains(e.getKey())).map(Map.Entry::getValue).toList();
+        return check("LINE_CLEARANCE", "Line clearance approved", open.isEmpty(),
+                open.isEmpty() ? "Approved for " + String.join(", ", used.values()) : "Not approved for " + String.join(", ", open));
     }
 
     private static Check production(Input in) {

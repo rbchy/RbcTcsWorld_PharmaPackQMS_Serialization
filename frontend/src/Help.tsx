@@ -127,6 +127,10 @@ const HELP: Record<string, HelpText> = {
     en: 'Create packaging orders for a batch and place employees on a line and shift. The planned quantity cannot exceed the batch lot size. An employee can be placed only once per shift and day; overtime is recorded in minutes.',
     bn: 'ব্যাচের জন্য packaging order তৈরি করো এবং কর্মীদের লাইন ও শিফটে বসাও। পরিকল্পিত পরিমাণ ব্যাচের lot size-এর বেশি হতে পারবে না। একজন কর্মীকে একই দিনে একই শিফটে একবারই বসানো যায়; ওভারটাইম মিনিটে লেখা হয়।',
   },
+  'Line Clearance': {
+    en: 'Clear the line before a batch starts. Answer every checklist item: PASS, FAIL or N/A; FAIL and N/A need remarks. A second person from QA then approves it with an e-signature. Production cannot start without that approval. Clearing the line for another batch ends the earlier approval.',
+    bn: 'ব্যাচ শুরুর আগে লাইন পরিষ্কার নিশ্চিত করো। চেকলিস্টের প্রতিটি প্রশ্নের উত্তর দাও: PASS, FAIL বা N/A; FAIL ও N/A হলে মন্তব্য লিখতে হবে। এরপর QA-র অন্য একজন ই-স্বাক্ষর দিয়ে অনুমোদন করবে। অনুমোদন ছাড়া উৎপাদন শুরু হয় না। অন্য ব্যাচের জন্য লাইন clear করলে আগের অনুমোদন আর চলে না।',
+  },
 };
 
 // Only used if a topic key ever doesn't match one of the 9 tabs above.

@@ -70,6 +70,11 @@ function Record({ r, reason, setReason, release }: { r: any; reason: string; set
     <DataTable head={['Date', 'Shift', 'Line', 'Employee', 'Duty', 'Overtime']} empty="No crew placed."
       rows={r.crew.map((c: any) => [c.workDate, c.shiftName, c.lineCode, `${c.employeeCode} ${c.employeeName}`, c.duty, `${c.overtimeMinutes} min`])} />
 
+    <h3>Line clearance</h3>
+    <DataTable head={['Time', 'Line', 'Performed by', 'Decided by', 'Not passed', 'Status']} empty="No line clearance."
+      rows={r.lineClearances.map((c: any) => [when(c.performedAt), c.lineCode, c.performedBy, c.decidedBy,
+        c.checks.filter((k: any) => k.result !== 'PASS').map((k: any) => `${k.description}: ${k.result} (${k.remarks})`).join('; '), <Badge value={c.status} />])} />
+
     <h3>Production</h3>
     <p>Produced {r.production.produced}, good {r.production.good}, reject {r.production.reject}.</p>
     <DataTable head={['Run', 'Time', 'Produced', 'Good', 'Reject', 'Remarks']} empty="No production entries."

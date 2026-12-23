@@ -4,6 +4,7 @@ import com.pharmapack.qms.aql.AqlInspectionResponse;
 import com.pharmapack.qms.audit.AuditTrail;
 import com.pharmapack.qms.batch.BatchResponse;
 import com.pharmapack.qms.capa.CapaActionResponse;
+import com.pharmapack.qms.clearance.LineClearanceResponse;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.esignature.ElectronicSignatureResponse;
 import com.pharmapack.qms.pmc.PmcResponses;
@@ -24,6 +25,7 @@ public record BatchRecord(
         List<PmcResponses.Movement> materials,
         List<PmcResponses.Reconciled> materialReconciliations,
         List<CrewAssignmentResponse> crew,
+        List<LineClearanceResponse> lineClearances,
         Production production,
         List<AqlInspectionResponse> aqlInspections,
         /* null until it has been calculated */

@@ -4,11 +4,11 @@
 
 ### Pharmaceutical packaging QMS with a simulated L3 serialization line, tested end to end with Cucumber, REST Assured, Selenium and JUnit
 
-[![Typing SVG](https://readme-typing-svg.demolab.com/?font=Fira+Code&size=18&pause=1500&color=FFC107&center=true&vCenter=true&width=900&repeat=true&lines=Spring+Boot+3.5+%C2%B7+React+19+%C2%B7+MySQL+8+%C2%B7+JWT;Provision+%E2%86%92+Print+%E2%86%92+Vision+%E2%86%92+Commission+%E2%86%92+Aggregate;129+%2F+129+tests+green+%C2%B7+unit+%2B+API+%2B+UI+in+CI)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.demolab.com/?font=Fira+Code&size=18&pause=1500&color=FFC107&center=true&vCenter=true&width=900&repeat=true&lines=Spring+Boot+3.5+%C2%B7+React+19+%C2%B7+MySQL+8+%C2%B7+JWT;Provision+%E2%86%92+Print+%E2%86%92+Vision+%E2%86%92+Commission+%E2%86%92+Aggregate;150+%2F+150+tests+green+%C2%B7+unit+%2B+API+%2B+UI+in+CI)](https://git.io/typing-svg)
 
 <!-- ============ STATUS BAR ============ -->
 [![CI](https://github.com/rbchy/RbcTcsWorld_PharmaPackQMS_Serialization/actions/workflows/ci.yml/badge.svg)](https://github.com/rbchy/RbcTcsWorld_PharmaPackQMS_Serialization/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/Tests-129%20%2F%20129%20passed-22c55e?style=for-the-badge&logo=checkmarx&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-150%20%2F%20150%20passed-22c55e?style=for-the-badge&logo=checkmarx&logoColor=white)
 [![Allure](https://img.shields.io/badge/Allure-live%20report-FF6C37?style=for-the-badge)](https://rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization/)
 ![Domain](https://img.shields.io/badge/Domain-Pharma%20Packaging%20%C2%B7%20GMP-155e75?style=for-the-badge)
 
@@ -50,8 +50,8 @@ Every push builds the backend, loads MySQL, starts the API and the React UI, and
 
 | | |
 |---|---|
-| 🧪 **Tests** | 66 unit · 52 Cucumber API · 7 Cucumber UI · 4 JUnit API |
-| ✅ **CI** | 129 / 129 on MySQL, plus the API suite on H2 and a Docker smoke test |
+| 🧪 **Tests** | 82 unit · 56 Cucumber API · 8 Cucumber UI · 4 JUnit API |
+| ✅ **CI** | 150 / 150 on MySQL, plus the API suite on H2 and a Docker smoke test |
 | 🔐 **Security** | JWT login · 5 roles · audit trail · e-signatures |
 | 🖥️ **Editions** | MySQL server · standalone desktop (Windows / macOS / Linux) |
 | 📊 **Reports** | Allure (live on Pages) · Cucumber HTML / JSON / JUnit |
@@ -67,39 +67,39 @@ Every push builds the backend, loads MySQL, starts the API and the React UI, and
 
 | Layer | Tests | What is asserted | Result |
 |---|---:|---|---|
-| 🧩 Backend unit (JUnit 5 + Mockito) | 66 | Material control rules · release checklist, one broken rule at a time · signed closures · Reconciliation: balanced → `RECONCILED`, shortfall or overage → `INVESTIGATION_REQUIRED` with the exact variance, audit entry written · AQL: Ac/Re boundaries → ACCEPT / REVIEW / REJECT · PLC: a faulty or offline device stops the line and blocks START | ![passed](https://img.shields.io/badge/-66%20passed-22c55e?style=flat-square) |
-| 🌐 Cucumber API (REST Assured) | 52 | Material lot from quarantine to reconciliation · batch completed, blocked, then released · role checks (403) · Every module, with its seeded records · JWT login and 401s · full serialization chain with event history · GMP negative rules (wrong DataMatrix, no vision, stopped line, bad aggregation) · AQL 3 / 4 defect boundary · reconciliation variance | ![passed](https://img.shields.io/badge/-52%20passed-22c55e?style=flat-square) |
-| 🖥️ Cucumber UI (Selenium, headless Chrome) | 7 | Lot released before it can be issued · batch record blocks release · Invalid and valid login · START / STOP on the HMI · new serial printed while *Commission* stays disabled before vision · units table follows the batch just generated (DEF-06) | ![passed](https://img.shields.io/badge/-7%20passed-22c55e?style=flat-square) |
+| 🧩 Backend unit (JUnit 5 + Mockito) | 82 | Line clearance and its production gate · material control rules · release checklist, one broken rule at a time · signed closures · Reconciliation: balanced → `RECONCILED`, shortfall or overage → `INVESTIGATION_REQUIRED` with the exact variance, audit entry written · AQL: Ac/Re boundaries → ACCEPT / REVIEW / REJECT · PLC: a faulty or offline device stops the line and blocks START | ![passed](https://img.shields.io/badge/-82%20passed-22c55e?style=flat-square) |
+| 🌐 Cucumber API (REST Assured) | 56 | Production refused until QA approves the line clearance · material lot from quarantine to reconciliation · batch completed, blocked, then released · role checks (403) · Every module, with its seeded records · JWT login and 401s · full serialization chain with event history · GMP negative rules (wrong DataMatrix, no vision, stopped line, bad aggregation) · AQL 3 / 4 defect boundary · reconciliation variance | ![passed](https://img.shields.io/badge/-56%20passed-22c55e?style=flat-square) |
+| 🖥️ Cucumber UI (Selenium, headless Chrome) | 8 | Line clearance needs a second person · lot released before it can be issued · batch record blocks release · Invalid and valid login · START / STOP on the HMI · new serial printed while *Commission* stays disabled before vision · units table follows the batch just generated (DEF-06) | ![passed](https://img.shields.io/badge/-8%20passed-22c55e?style=flat-square) |
 | 🔌 JUnit API smoke | 4 | Line status lists all 4 devices · 401 without a token · all devices READY → `RUNNING` · a FAULT device → `FAULT`, then recovers | ![passed](https://img.shields.io/badge/-4%20passed-22c55e?style=flat-square) |
-| **Total** | **129** | | **100 %** |
+| **Total** | **150** | | **100 %** |
 
 <sub>GitHub Actions on Ubuntu: MySQL 8 service, Temurin 21, Node 20, headless Chrome ([workflow](.github/workflows/ci.yml)). Allure report: [rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization](https://rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization/).</sub>
 
 ```mermaid
-pie showData title 129 automated tests by layer
-    "Backend unit (JUnit 5 + Mockito)" : 66
-    "Cucumber API (REST Assured)" : 52
-    "Cucumber UI (Selenium)" : 7
+pie showData title 150 automated tests by layer
+    "Backend unit (JUnit 5 + Mockito)" : 82
+    "Cucumber API (REST Assured)" : 56
+    "Cucumber UI (Selenium)" : 8
     "JUnit API smoke" : 4
 ```
 
 ```mermaid
 xychart-beta
     title "Cucumber API scenario definitions per module"
-    x-axis ["Serial.", "Line", "PMC", "Batch rec.", "Planning", "AQL", "E-sign", "Audit", "Auth", "Recon.", "CAPA", "Deviation", "Prod.", "QA", "Other 6"]
+    x-axis ["Serial.", "Line", "PMC", "Clearance", "Batch rec.", "Planning", "AQL", "E-sign", "Audit", "Auth", "Recon.", "CAPA", "Deviation", "Prod.", "QA", "Other 6"]
     y-axis "Scenarios" 0 --> 6
-    bar [5, 5, 4, 4, 2, 4, 4, 3, 3, 3, 2, 2, 2, 2, 6]
+    bar [5, 5, 4, 4, 4, 2, 4, 4, 3, 3, 3, 2, 2, 2, 2, 6]
 ```
 
-<sub>"Other 6" = products, batches, materials, equipment, lines and the smoke check, one scenario each. A Scenario Outline row brings the API run to 52.</sub>
+<sub>"Other 6" = products, batches, materials, equipment, lines and the smoke check, one scenario each. A Scenario Outline row brings the API run to 56.</sub>
 
 ### 🧪 Test pyramid
 
 ```mermaid
 flowchart TB
-    UI["🖥️ UI · 7<br/>Selenium, headless Chrome<br/>slowest, closest to the operator"]
-    API["🌐 API · 56<br/>52 Cucumber + REST Assured · 4 JUnit smoke<br/>every module, GMP rules, JWT"]
-    UNIT["🧩 Unit · 66<br/>JUnit 5 + Mockito<br/>materials, release, reconciliation, AQL, PLC"]
+    UI["🖥️ UI · 8<br/>Selenium, headless Chrome<br/>slowest, closest to the operator"]
+    API["🌐 API · 60<br/>56 Cucumber + REST Assured · 4 JUnit smoke<br/>every module, GMP rules, JWT"]
+    UNIT["🧩 Unit · 82<br/>JUnit 5 + Mockito<br/>materials, release, reconciliation, AQL, PLC"]
     UI --- API --- UNIT
     style UI fill:#f59e0b,color:#111
     style API fill:#0ea5e9,color:#111
@@ -116,6 +116,7 @@ flowchart TB
 | **Digital Batch Record** | One page per batch: order, materials, crew, production, AQL, reconciliation, serialization, deviations, CAPA, QA review, signatures, audit trail. Release needs every check to pass and an e-signature |
 | **Materials (PMC)** | Suppliers and their qualification, receiving into quarantine, inspection, QA release or reject, issue to a batch, return, reconciliation per lot |
 | **Planning** | Packaging orders, employees, shifts, crew placement, overtime |
+| **Line clearance** | Eight-item checklist per batch and line, approval by a second person from QA with an e-signature; production cannot start without it |
 | **Production** | Production runs and shift entries |
 | **Quality** | AQL sampling inspections, batch reconciliation, QA review, deviations, CAPA |
 | **Compliance** | Audit trail for every create and update · electronic signatures (21 CFR Part 11 concepts) · JWT login with roles: Admin, QA, Supervisor, Operator, Inspector |
@@ -308,10 +309,10 @@ erDiagram
 ```mermaid
 flowchart LR
     T([push · PR · manual]) --> DB[(MySQL 8 service<br/>schema + seed + migrations)]
-    DB --> B[mvn package<br/>66 unit tests]
+    DB --> B[mvn package<br/>82 unit tests]
     B --> S[Start API :8080]
     S --> F[Start React UI :5173]
-    F --> A[Cucumber API + UI<br/>headless Chrome · 59]
+    F --> A[Cucumber API + UI<br/>headless Chrome · 64]
     A --> J[JUnit API smoke · 4]
     J --> R[Allure + Cucumber<br/>reports as artifacts]
     R -->|main only| P[GitHub Pages<br/>live Allure report]
@@ -332,6 +333,7 @@ RbcTcsWorld_PharmaPackQMS_Serialization/
 │   │   ├── serialization/     workflow, vision results, events, aggregation
 │   │   ├── line/              PLC / device simulator
 │   │   ├── batchrecord/       Digital Batch Record, release checklist
+│   │   ├── clearance/         line clearance, production gate
 │   │   ├── pmc/ supplier/     packaging material control
 │   │   ├── workforce/ dashboard/
 │   │   ├── batch/ product/ master/ production/ aql/ reconciliation/
@@ -513,7 +515,8 @@ xychart-beta
 > **Unified platform design (EN + বাংলা):** [`docs/unified-platform/README.md`](docs/unified-platform/README.md). It merges this repo, PharmaPackQMS and PPES (Pharmaceutical PMC) into one suite.
 
 - [x] Integrated platform, phase 5: PMC, planning, Digital Batch Record ([architecture, rules and tests](docs/architecture/INTEGRATED_PLATFORM.md))
-- [ ] Line clearance, carton tracking, shift handover and lot closing from PharmaPackQMS and PPES
+- [x] Line clearance with QA approval, required before production
+- [ ] Carton tracking, shift handover and lot closing from PharmaPackQMS and PPES
 - [x] GitHub Actions: MySQL service, backend, headless UI, Allure published to GitHub Pages
 - [x] Backend unit tests run in the pipeline
 - [ ] Unit tests for `SerializationWorkflowService` (state machine) and `BatchService`

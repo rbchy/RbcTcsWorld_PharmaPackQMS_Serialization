@@ -7,6 +7,7 @@ Feature: Production
 
  Scenario: POST a production run and a production entry against it
   Given the QMS API is running
+  And line 1 is cleared and approved for batch "1"
   When I POST "/api/production/runs" with body:
     """
     {"batchId":1,"lineId":1}
