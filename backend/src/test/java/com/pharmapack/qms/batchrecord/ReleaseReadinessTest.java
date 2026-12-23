@@ -12,6 +12,7 @@ import com.pharmapack.qms.production.ProductionRunResponse;
 import com.pharmapack.qms.qa.QAReviewResponse;
 import com.pharmapack.qms.reconciliation.ReconciliationResponse;
 import com.pharmapack.qms.serialization.SerialCount;
+import com.pharmapack.qms.shipper.ShipperTracking;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -25,6 +26,7 @@ class ReleaseReadinessTest {
     private BatchStatus status = BatchStatus.QA_REVIEW;
     private List<LineClearanceResponse> clearances = List.of(clearance(1L, ClearanceStatus.APPROVED));
     private Production production = output("950", run(1L));
+    private ShipperTracking shippers = shippers(true, 40);
     private List<Movement> materials = List.of(issue(1L, "ML-1"));
     private List<Reconciled> materialRecs = List.of(reconciled(1L, "RECONCILED"));
     private List<AqlInspectionResponse> aql = List.of(aql("ACCEPT"));
@@ -35,7 +37,7 @@ class ReleaseReadinessTest {
     private List<SerialCount> serials = List.of(new SerialCount("UNIT", "AGGREGATED", 10L));
 
     private Readiness evaluate() {
-        return ReleaseReadiness.evaluate(new ReleaseReadiness.Input(status, clearances, production, materials, materialRecs, aql,
+        return ReleaseReadiness.evaluate(new ReleaseReadiness.Input(status, clearances, production, shippers, materials, materialRecs, aql,
                 reconciliation, deviations, capas, reviews, serials));
     }
 
@@ -65,6 +67,13 @@ class ReleaseReadinessTest {
     }
 
     @Test void everyRunMustBeFinished() { production = output("950", run(1L), run(1L, "IN_PROGRESS")); assertBlockedOnlyBy("PRODUCTION"); }
+
+    @Test void aPackingPlanNeedsLoggedShippers() {
+        shippers = shippers(true, 0);
+        assertBlockedOnlyBy("SHIPPERS");
+        shippers = shippers(false, 0);
+        assertTrue(evaluate().ready());
+    }
 
     @Test void aBatchWithoutMaterialIsBlocked() { materials = List.of(); assertBlockedOnlyBy("MATERIALS"); }
 
@@ -124,6 +133,10 @@ class ReleaseReadinessTest {
     }
     private static LineClearanceResponse clearance(Long lineId, ClearanceStatus status) {
         return new LineClearanceResponse(lineId, 1L, "B-1", lineId, "LINE-" + lineId, status, "u", "U", null, null, null, null, List.of());
+    }
+    private static ShipperTracking shippers(boolean planned, long good) {
+        var plan = planned ? new ShipperTracking.Plan(4, 36, 1, BigDecimal.TEN) : null;
+        return new ShipperTracking(1L, plan, null, 40, good, 0, 0, 0, List.of(), List.of());
     }
     private static Movement issue(Long lotId, String lot) {
         return new Movement(lotId, lotId, lot, "MAT-001", "Carton", "Demo", 1L, "B-1", TransactionType.ISSUE, BigDecimal.TEN, "EA", 1L, null, null);

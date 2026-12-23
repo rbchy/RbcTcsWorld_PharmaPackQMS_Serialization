@@ -64,6 +64,17 @@ public class ApiSteps {
         r = authed(RestAssured.given().contentType("application/json").body(resolve(body))).patch(BASE + resolve(path));
     }
 
+    @When("I PUT {string} with body:")
+    public void putWithBody(String path, String body) {
+        r = authed(RestAssured.given().contentType("application/json").body(resolve(body))).put(BASE + resolve(path));
+    }
+
+    /** Lives here because only this class knows the captured values. */
+    @When("I choose the captured batch {string} for shipper tracking")
+    public void chooseShipperBatch(String batchNumber) {
+        new com.pharmapack.automation.pages.ShipperPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));
+    }
+
     /** Role checks: the rest of the scenario runs as this user instead of admin. */
     @Given("I use the API as {string} with password {string}")
     public void useApiAs(String user, String password) {

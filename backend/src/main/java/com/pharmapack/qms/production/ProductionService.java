@@ -76,7 +76,7 @@ public class ProductionService {
             throw new IllegalArgumentException("Production quantities must be non-negative");
         }
         if (x.good().add(x.reject()).compareTo(x.produced()) > 0) throw new IllegalArgumentException("Good + Reject cannot exceed Produced");
-        ProductionRun run = activeRun(x.runId());
+        ProductionRun run = requireActive(x.runId());
         ProductionEntry e = new ProductionEntry();
         e.setProductionRun(run);
         e.setEntryTime(LocalDateTime.now());
@@ -92,7 +92,7 @@ public class ProductionService {
 
     @Transactional
     public ProductionRunResponse finish(Long runId, Finish x) {
-        ProductionRun run = activeRun(runId);
+        ProductionRun run = requireActive(runId);
         if (!entries.existsByProductionRunId(runId) && (x.remarks() == null || x.remarks().isBlank())) {
             throw new IllegalArgumentException("Remarks are required to finish a run without any production entry");
         }
@@ -105,7 +105,8 @@ public class ProductionService {
     }
 
     /** The run, locked, if work may go on: still running and not waiting for the next shift to accept it. */
-    private ProductionRun activeRun(Long runId) {
+    @Transactional
+    public ProductionRun requireActive(Long runId) {
         ProductionRun run = runs.findForUpdate(required(runId, "runId")).orElseThrow(() -> new IllegalArgumentException("Production run not found"));
         if (!ProductionRun.IN_PROGRESS.equals(run.getStatus())) throw conflict("Production run #" + runId + " is " + run.getStatus());
         if (handovers.existsByProductionRunIdAndStatus(runId, HandoverStatus.PENDING)) {

@@ -15,6 +15,7 @@ import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.qa.*;
 import com.pharmapack.qms.reconciliation.*;
 import com.pharmapack.qms.serialization.*;
+import com.pharmapack.qms.shipper.*;
 import com.pharmapack.qms.workforce.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +37,7 @@ public class BatchRecordService {
     private final CrewAssignmentRepository crew;
     private final LineClearanceService clearances;
     private final ShiftHandoverService handovers;
+    private final ShipperService shippers;
     private final ProductionRunRepository runs;
     private final ProductionEntryRepository entries;
     private final AqlInspectionRepository aql;
@@ -51,7 +53,7 @@ public class BatchRecordService {
     private final SignatureService signer;
 
     public BatchRecordService(BatchService batches, PackagingOrderRepository orders, PmcService pmc, CrewAssignmentRepository crew,
-                              LineClearanceService clearances, ShiftHandoverService handovers,
+                              LineClearanceService clearances, ShiftHandoverService handovers, ShipperService shippers,
                               ProductionRunRepository runs, ProductionEntryRepository entries, AqlInspectionRepository aql,
                               ReconciliationRepository reconciliations, SerializedUnitRepository units,
                               SerializationEventRepository events, VisionResultRepository vision, DeviationRepository deviations,
@@ -63,6 +65,7 @@ public class BatchRecordService {
         this.crew = crew;
         this.clearances = clearances;
         this.handovers = handovers;
+        this.shippers = shippers;
         this.runs = runs;
         this.entries = entries;
         this.aql = aql;
@@ -87,6 +90,7 @@ public class BatchRecordService {
         var crewRows = crew.findByBatchIdOrderByIdAsc(id).stream().map(CrewAssignmentResponse::from).toList();
         var clearanceRows = clearances.list(id);
         var handoverRows = handovers.list(id);
+        ShipperTracking shipperLog = shippers.get(id);
         Production production = production(id);
         var inspections = aql.findByBatchIdOrderByIdAsc(id).stream().map(AqlInspectionResponse::from).toList();
         var reconciliation = reconciliations.findByBatchId(id).map(ReconciliationResponse::from).orElse(null);
@@ -107,6 +111,7 @@ public class BatchRecordService {
         owned.put("ProductionRun", ids(production.runs(), ProductionRunResponse::id));
         owned.put("ProductionEntry", ids(production.entries(), ProductionEntryResponse::id));
         owned.put("ShiftHandover", ids(handoverRows, ShiftHandoverResponse::id));
+        owned.put("ShipperLog", ids(shipperLog.logs(), ShipperTracking.Log::id));
         owned.put("AqlInspection", ids(inspections, AqlInspectionResponse::id));
         owned.put("Deviation", ids(deviationRows, DeviationResponse::id));
         owned.put("CapaAction", ids(capaRows, CapaActionResponse::id));
@@ -125,10 +130,10 @@ public class BatchRecordService {
         signed.forEach((name, keys) -> { if (!keys.isEmpty()) signatureRows.addAll(signatures.findByEntityNameAndEntityIdIn(name, keys)); });
         signatureRows.sort(Comparator.comparing(ElectronicSignature::getId));
 
-        Readiness readiness = ReleaseReadiness.evaluate(new ReleaseReadiness.Input(batch.batchStatus(), clearanceRows, production, movements,
+        Readiness readiness = ReleaseReadiness.evaluate(new ReleaseReadiness.Input(batch.batchStatus(), clearanceRows, production, shipperLog, movements,
                 materialRecs, inspections, reconciliation, deviationRows, capaRows, reviewRows, serialization.counts()));
 
-        return new BatchRecord(batch, orderRows, movements, materialRecs, crewRows, clearanceRows, production, handoverRows, inspections, reconciliation,
+        return new BatchRecord(batch, orderRows, movements, materialRecs, crewRows, clearanceRows, production, handoverRows, shipperLog, inspections, reconciliation,
                 serialization, deviationRows, capaRows, reviewRows,
                 signatureRows.stream().map(ElectronicSignatureResponse::from).toList(), trail, readiness);
     }

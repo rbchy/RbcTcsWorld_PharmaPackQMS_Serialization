@@ -135,6 +135,10 @@ const HELP: Record<string, HelpText> = {
     en: 'Hand a running production run to the next shift. The system adds up what your shift produced; you add the equipment condition and the open issues (write None if there are none). The run stands still until someone else accepts the handover. Both sides are e-signed.',
     bn: 'চলমান production run পরের শিফটের হাতে দাও। তোমার শিফটের উৎপাদন সিস্টেম নিজেই যোগ করে; তুমি যন্ত্রের অবস্থা ও বাকি সমস্যা লেখো (না থাকলে None)। অন্য একজন গ্রহণ না করা পর্যন্ত run-এ নতুন এন্ট্রি হয় না। দুই পক্ষেরই ই-স্বাক্ষর থাকে।',
   },
+  'Shipper Tracking': {
+    en: 'Set the packing plan of the batch once: units per carton, cartons per shipper, first number and standard shippers per hour. Then, at hours 2, 4, 6 and 8, enter only the last shipper number. The system gives the first number, counts the shippers and compares them with the standard. The next shift starts at the last number + 1. A damaged shipper keeps its number: enter it as voided with a remark.',
+    bn: 'ব্যাচের packing plan একবার ঠিক করো: প্রতি কার্টনে কত ইউনিট, প্রতি shipper-এ কত কার্টন, প্রথম নম্বর ও ঘণ্টায় standard shipper। এরপর ২, ৪, ৬ ও ৮ ঘণ্টায় শুধু শেষ shipper নম্বরটি লেখো। প্রথম নম্বর, মোট সংখ্যা ও দক্ষতার % সিস্টেম নিজে হিসাব করে। পরের শিফট শুরু হয় শেষ নম্বর + ১ থেকে। নষ্ট shipper-এর নম্বর বাদ যায় না: মন্তব্যসহ voided হিসেবে লেখো।',
+  },
 };
 
 // Only used if a topic key ever doesn't match one of the 9 tabs above.

@@ -13,6 +13,7 @@ import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.qa.QAReviewResponse;
 import com.pharmapack.qms.reconciliation.ReconciliationResponse;
 import com.pharmapack.qms.serialization.SerialCount;
+import com.pharmapack.qms.shipper.ShipperTracking;
 import com.pharmapack.qms.workforce.CrewAssignmentResponse;
 
 import java.math.BigDecimal;
@@ -29,6 +30,7 @@ public record BatchRecord(
         List<LineClearanceResponse> lineClearances,
         Production production,
         List<ShiftHandoverResponse> handovers,
+        ShipperTracking shippers,
         List<AqlInspectionResponse> aqlInspections,
         /* null until it has been calculated */
         ReconciliationResponse reconciliation,

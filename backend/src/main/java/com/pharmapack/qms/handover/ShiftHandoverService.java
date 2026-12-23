@@ -4,6 +4,7 @@ import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.auth.*;
 import com.pharmapack.qms.esignature.SignatureService;
 import com.pharmapack.qms.production.*;
+import com.pharmapack.qms.shipper.ShipperNumbers;
 import com.pharmapack.qms.workforce.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,16 +30,18 @@ public class ShiftHandoverService {
     private final ProductionRunRepository runs;
     private final ProductionEntryRepository entries;
     private final ShiftRepository shifts;
+    private final ShipperNumbers shippers;
     private final UserRepository users;
     private final AuditTrailService audit;
     private final SignatureService signatures;
 
     public ShiftHandoverService(ShiftHandoverRepository handovers, ProductionRunRepository runs, ProductionEntryRepository entries,
-                                ShiftRepository shifts, UserRepository users, AuditTrailService audit, SignatureService signatures) {
+                                ShiftRepository shifts, ShipperNumbers shippers, UserRepository users, AuditTrailService audit, SignatureService signatures) {
         this.handovers = handovers;
         this.runs = runs;
         this.entries = entries;
         this.shifts = shifts;
+        this.shippers = shippers;
         this.users = users;
         this.audit = audit;
         this.signatures = signatures;
@@ -81,6 +84,7 @@ public class ShiftHandoverService {
         h.setQuantityGood(sum(own, ProductionEntry::getQuantityGood));
         h.setQuantityReject(sum(own, ProductionEntry::getQuantityReject));
         h.setLastEntryId(own.isEmpty() ? since : own.getLast().getId());
+        h.setLastShipperNumber(shippers.lastNumber(run.getBatch().getId()));
         h.setEquipmentCondition(x.equipmentCondition());
         h.setOpenIssues(x.openIssues());
         h.setInstructions(x.instructions());

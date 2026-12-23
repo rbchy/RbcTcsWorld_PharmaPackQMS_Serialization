@@ -195,6 +195,11 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
 .form.lc-notes { padding: 0; box-shadow: none; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 560px) { .lc-items li, .form.lc-notes { grid-template-columns: 1fr; } }
 .form.handover { grid-template-columns: 1fr; gap: 8px; margin: 14px 0; }
+/* Shipper tracking: the number given by the system stands out from the ones to type */
+.number-given { display: grid; gap: 6px; font-weight: 600; }
+.number-given strong { font-size: 26px; line-height: 40px; font-variant-numeric: tabular-nums; }
+.progress { height: 10px; border-radius: 5px; background: #dbe3ec; overflow: hidden; margin: 10px 0 18px; }
+.progress div { height: 100%; background: #14532d; }
 @media print {
   header, nav, .topbar, .notice, .no-print { display: none !important; }
   main { max-width: none; padding: 0; }

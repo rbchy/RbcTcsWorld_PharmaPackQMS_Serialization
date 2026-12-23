@@ -54,3 +54,31 @@ Feature: Integrated platform screens
     When I accept the newest handover
     Then I see the notice "Handover accepted and signed"
     Given line 1 is free
+
+  @gmp @severity=critical
+  Scenario: The system gives the first shipper number
+    When I POST "/api/batches" with body:
+      """
+      {"batchNumber":"UISHP-{{ts}}","productId":1,"lotSize":14400,"manufacturingDate":"2026-09-01","expiryDate":"2028-09-01"}
+      """
+    Then the HTTP status is 201
+    And I capture the response field "id" as "batchId"
+    And I capture the response field "batchNumber" as "batchNumber"
+    When I PUT "/api/shipper-tracking/{{batchId}}/plan" with body:
+      """
+      {"unitsPerCarton":4,"cartonsPerShipper":36,"firstShipperNumber":1,"standardPerHour":10}
+      """
+    Then the HTTP status is 200
+    Given line 1 is cleared and approved for batch "{{batchId}}"
+    When I POST "/api/production/runs" with body:
+      """
+      {"batchId":{{batchId}},"lineId":1}
+      """
+    Then the HTTP status is 201
+    Given I am logged in as "operator" with password "operator123"
+    And I open the "Shipper Tracking" tab
+    When I choose the captured batch "{{batchNumber}}" for shipper tracking
+    Then the next shipper number is "1"
+    When I log shippers for "First Shift" at "Hour 2" up to number 21
+    Then the next shipper number is "22"
+    Given line 1 is free

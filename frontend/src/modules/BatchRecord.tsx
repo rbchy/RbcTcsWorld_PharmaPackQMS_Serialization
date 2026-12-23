@@ -80,9 +80,16 @@ function Record({ r, reason, setReason, release }: { r: any; reason: string; set
     <DataTable head={['Run', 'Time', 'Produced', 'Good', 'Reject', 'Remarks']} empty="No production entries."
       rows={r.production.entries.map((e: any) => ['#' + e.productionRunId, when(e.entryTime), e.quantityProduced, e.quantityGood, e.quantityReject, e.remarks])} />
 
+    <h3>Shippers</h3>
+    {r.shippers.plan ? <>
+      <p>{r.shippers.goodShippers} of {r.shippers.plannedShippers} planned shippers, {r.shippers.voided} voided. {r.shippers.cartonsPacked} cartons, {r.shippers.unitsPacked} units.</p>
+      <DataTable head={['Date', 'Shift', 'Line', 'First no.', 'Last no.', 'Voided', 'Good', 'Standard', '%']} empty="No shippers logged."
+        rows={r.shippers.shifts.map((s: any) => [s.workDate, s.shift, s.lineCode, s.firstNumber, s.lastNumber, s.voided, s.good, s.standard, s.efficiencyPercent])} />
+    </> : <p className="empty">No packing plan for this batch.</p>}
+
     <h3>Shift handovers</h3>
-    <DataTable head={['Time', 'From', 'To', 'Good', 'Reject', 'Open issues', 'Handed over by', 'Accepted by']} empty="No shift handover."
-      rows={r.handovers.map((h: any) => [when(h.handedOverAt), h.fromShift, h.toShift, h.quantityGood, h.quantityReject, h.openIssues, h.handedOverBy, h.acceptedBy ?? 'Not accepted yet'])} />
+    <DataTable head={['Time', 'From', 'To', 'Good', 'Reject', 'Last shipper', 'Open issues', 'Handed over by', 'Accepted by']} empty="No shift handover."
+      rows={r.handovers.map((h: any) => [when(h.handedOverAt), h.fromShift, h.toShift, h.quantityGood, h.quantityReject, h.lastShipperNumber, h.openIssues, h.handedOverBy, h.acceptedBy ?? 'Not accepted yet'])} />
 
     <h3>AQL results</h3>
     <DataTable head={['Time', 'Plan', 'Sample', 'Defects', 'Result']} empty="No AQL inspection."

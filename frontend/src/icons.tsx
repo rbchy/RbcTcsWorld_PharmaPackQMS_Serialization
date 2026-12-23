@@ -36,3 +36,5 @@ export const IconPlanning = ({ size }: IconProps) => <svg {...base(size)}><rect 
 export const IconClearance = ({ size }: IconProps) => <svg {...base(size)}><path d="m3 6 1.5 1.5L7 5" /><path d="m3 13 1.5 1.5L7 12" /><path d="M11 6h10" /><path d="M11 13h10" /><path d="M3 20h18" /></svg>;
 // Shift handover — two arrows changing sides.
 export const IconHandover = ({ size }: IconProps) => <svg {...base(size)}><circle cx="12" cy="12" r="9" /><path d="M8 10h7l-2-2" /><path d="M16 14H9l2 2" /></svg>;
+// Shipper tracking — a sealed shipping case.
+export const IconShipper = ({ size }: IconProps) => <svg {...base(size)}><path d="M3 8l9-5 9 5v9l-9 5-9-5Z" /><path d="M3 8l9 5 9-5" /><path d="M12 13v9" /></svg>;
