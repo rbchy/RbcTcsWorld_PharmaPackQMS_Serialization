@@ -5,6 +5,7 @@ import com.pharmapack.qms.audit.AuditTrail;
 import com.pharmapack.qms.batch.BatchResponse;
 import com.pharmapack.qms.capa.CapaActionResponse;
 import com.pharmapack.qms.clearance.LineClearanceResponse;
+import com.pharmapack.qms.closing.LotClosingResponse;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.esignature.ElectronicSignatureResponse;
 import com.pharmapack.qms.handover.ShiftHandoverResponse;
@@ -34,6 +35,8 @@ public record BatchRecord(
         List<AqlInspectionResponse> aqlInspections,
         /* null until it has been calculated */
         ReconciliationResponse reconciliation,
+        /* null until the lot has been closed once */
+        LotClosingResponse.Closing lotClosing,
         Serialization serialization,
         List<DeviationResponse> deviations,
         List<CapaActionResponse> capaActions,

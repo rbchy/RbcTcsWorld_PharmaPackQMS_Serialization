@@ -38,3 +38,5 @@ export const IconClearance = ({ size }: IconProps) => <svg {...base(size)}><path
 export const IconHandover = ({ size }: IconProps) => <svg {...base(size)}><circle cx="12" cy="12" r="9" /><path d="M8 10h7l-2-2" /><path d="M16 14H9l2 2" /></svg>;
 // Shipper tracking — a sealed shipping case.
 export const IconShipper = ({ size }: IconProps) => <svg {...base(size)}><path d="M3 8l9-5 9 5v9l-9 5-9-5Z" /><path d="M3 8l9 5 9-5" /><path d="M12 13v9" /></svg>;
+// Lot closing — a padlock.
+export const IconLot = ({ size }: IconProps) => <svg {...base(size)}><rect x="4" y="11" width="16" height="10" rx="1.5" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>;

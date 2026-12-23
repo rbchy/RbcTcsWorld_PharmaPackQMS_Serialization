@@ -75,6 +75,11 @@ public class ApiSteps {
         new com.pharmapack.automation.pages.ShipperPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));
     }
 
+    @When("I choose the captured batch {string} for lot closing")
+    public void chooseLot(String batchNumber) {
+        new com.pharmapack.automation.pages.LotClosingPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));
+    }
+
     /** Role checks: the rest of the scenario runs as this user instead of admin. */
     @Given("I use the API as {string} with password {string}")
     public void useApiAs(String user, String password) {

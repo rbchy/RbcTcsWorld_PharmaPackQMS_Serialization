@@ -62,6 +62,15 @@ public class PlatformUiSteps {
     @Then("the next shipper number is {string}")
     public void nextShipper(String number) { new ShipperPage(DriverManager.get()).waitForFirstNumber(number); }
 
+    @When("I enter {int} starting and {int} unused units")
+    public void enterUnits(int starting, int unused) { new LotClosingPage(DriverManager.get()).enter(starting, unused); }
+
+    @Then("the live yield shows {string}")
+    public void liveYield(String text) { new LotClosingPage(DriverManager.get()).waitForYield(text); }
+
+    @When("I close the lot")
+    public void closeLot() { new LotClosingPage(DriverManager.get()).close(); }
+
     @Then("I see the notice {string}")
     public void seeNotice(String text) { lineClearance().waitForNotice(text); }
 

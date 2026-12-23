@@ -9,7 +9,7 @@ type Batch = { id: number; batchNumber: string; batchStatus: string };
 
 const RECEIVE = { materialId: '', supplierId: '', lotNumber: '', quantity: '', expiryDate: '' };
 const INSPECT = { sampleSize: '20', defectsFound: '0', coaVerified: false, result: 'PASS', remarks: '' };
-const CLOSED_BATCH = ['RELEASED', 'REJECTED', 'HOLD'];
+const CLOSED_BATCH = ['PACKAGING_COMPLETED', 'QA_REVIEW', 'RELEASED', 'REJECTED', 'HOLD'];
 
 export default function MaterialsPmc({ api, notify, batches }: ModuleProps & { batches: Batch[] }) {
   const [lots, setLots] = useState<Lot[]>([]);

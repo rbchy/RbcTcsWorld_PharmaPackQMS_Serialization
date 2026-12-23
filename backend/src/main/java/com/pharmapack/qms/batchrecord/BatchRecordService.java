@@ -7,6 +7,7 @@ import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.batchrecord.BatchRecord.*;
 import com.pharmapack.qms.capa.*;
 import com.pharmapack.qms.clearance.*;
+import com.pharmapack.qms.closing.*;
 import com.pharmapack.qms.deviation.*;
 import com.pharmapack.qms.esignature.*;
 import com.pharmapack.qms.handover.*;
@@ -42,6 +43,7 @@ public class BatchRecordService {
     private final ProductionEntryRepository entries;
     private final AqlInspectionRepository aql;
     private final ReconciliationRepository reconciliations;
+    private final LotClosingRepository closings;
     private final SerializedUnitRepository units;
     private final SerializationEventRepository events;
     private final VisionResultRepository vision;
@@ -55,7 +57,7 @@ public class BatchRecordService {
     public BatchRecordService(BatchService batches, PackagingOrderRepository orders, PmcService pmc, CrewAssignmentRepository crew,
                               LineClearanceService clearances, ShiftHandoverService handovers, ShipperService shippers,
                               ProductionRunRepository runs, ProductionEntryRepository entries, AqlInspectionRepository aql,
-                              ReconciliationRepository reconciliations, SerializedUnitRepository units,
+                              ReconciliationRepository reconciliations, LotClosingRepository closings, SerializedUnitRepository units,
                               SerializationEventRepository events, VisionResultRepository vision, DeviationRepository deviations,
                               CapaRepository capas, QAReviewRepository reviews, ElectronicSignatureRepository signatures,
                               AuditTrailRepository audit, SignatureService signer) {
@@ -70,6 +72,7 @@ public class BatchRecordService {
         this.entries = entries;
         this.aql = aql;
         this.reconciliations = reconciliations;
+        this.closings = closings;
         this.units = units;
         this.events = events;
         this.vision = vision;
@@ -94,6 +97,7 @@ public class BatchRecordService {
         Production production = production(id);
         var inspections = aql.findByBatchIdOrderByIdAsc(id).stream().map(AqlInspectionResponse::from).toList();
         var reconciliation = reconciliations.findByBatchId(id).map(ReconciliationResponse::from).orElse(null);
+        var closing = closings.findByBatchId(id).map(LotClosingResponse.Closing::from).orElse(null);
         Serialization serialization = serialization(id);
         var deviationRows = deviations.findByBatchIdOrderByIdAsc(id).stream().map(DeviationResponse::from).toList();
         var capaRows = capas.findByDeviationBatchIdOrderByIdAsc(id).stream().map(CapaActionResponse::from).toList();
@@ -112,6 +116,7 @@ public class BatchRecordService {
         owned.put("ProductionEntry", ids(production.entries(), ProductionEntryResponse::id));
         owned.put("ShiftHandover", ids(handoverRows, ShiftHandoverResponse::id));
         owned.put("ShipperLog", ids(shipperLog.logs(), ShipperTracking.Log::id));
+        owned.put("LotClosing", closing == null ? List.of() : List.of(String.valueOf(closing.id())));
         owned.put("AqlInspection", ids(inspections, AqlInspectionResponse::id));
         owned.put("Deviation", ids(deviationRows, DeviationResponse::id));
         owned.put("CapaAction", ids(capaRows, CapaActionResponse::id));
@@ -131,9 +136,9 @@ public class BatchRecordService {
         signatureRows.sort(Comparator.comparing(ElectronicSignature::getId));
 
         Readiness readiness = ReleaseReadiness.evaluate(new ReleaseReadiness.Input(batch.batchStatus(), clearanceRows, production, shipperLog, movements,
-                materialRecs, inspections, reconciliation, deviationRows, capaRows, reviewRows, serialization.counts()));
+                materialRecs, inspections, reconciliation, closing, deviationRows, capaRows, reviewRows, serialization.counts()));
 
-        return new BatchRecord(batch, orderRows, movements, materialRecs, crewRows, clearanceRows, production, handoverRows, shipperLog, inspections, reconciliation,
+        return new BatchRecord(batch, orderRows, movements, materialRecs, crewRows, clearanceRows, production, handoverRows, shipperLog, inspections, reconciliation, closing,
                 serialization, deviationRows, capaRows, reviewRows,
                 signatureRows.stream().map(ElectronicSignatureResponse::from).toList(), trail, readiness);
     }

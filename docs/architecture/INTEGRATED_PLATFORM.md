@@ -32,6 +32,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | `production` | `/api/packaging-orders`, `/api/production/runs`, `/runs/{id}/finish`, `/entries` | Packaging orders, production runs |
 | `shipper` | `/api/shipper-tracking/{batchId}`, `/plan`, `/logs`, `/logs/{id}/correction` | Packing plan, shipper numbers per checkpoint and shift |
 | `handover` | `/api/shift-handovers`, `/{id}/accept` | Shift handover of a running run |
+| `closing` | `/api/lot-closings/{batchId}`, `/close`, `/reopen` | Lot closing, batch yield and batch reconciliation |
 | `capa` | `/api/capa/{id}/close`, `/api/deviations/{id}/close` | Signed closure |
 | `batchrecord` | `/api/batch-records/{batchId}`, `/release` | Digital Batch Record and release |
 | `dashboard` | `/api/dashboard` | KPIs |
@@ -66,17 +67,24 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | SHP-03 | Nothing packed, voided shippers, or more than planned need remarks | 400 | `ShipperServiceTest` | `shipper_tracking.feature` |
 | SHP-04 | The packing plan is fixed from the first logged shipper on | 409 | `ShipperServiceTest` | `shipper_tracking.feature` |
 | SHP-05 | Only the newest entry is corrected, with a reason, and not after a signed handover | 409 | `ShipperServiceTest` | `shipper_tracking.feature` |
+| LOT-01 | A lot closes only when every run is finished and every issued lot is reconciled | 409 | `LotClosingServiceTest` | `lot_closing.feature` |
+| LOT-02 | Good and reject come from production entries; yield = good / (starting - unused), compared with its limits before rounding | | `LotClosingServiceTest` | `lot_closing.feature`, `ui_platform.feature` |
+| LOT-03 | Variance, a yield outside its limits, or shippers that do not match need an explanation | 400 | `LotClosingServiceTest` | `lot_closing.feature` |
+| LOT-04 | A closed lot takes no material, clearance, production or manual reconciliation | 409 | `BatchControllerTest` | `lot_closing.feature` |
+| LOT-05 | Only QA or Admin reopens, with a reason; a released or rejected batch stays closed | 403 / 409 | `LotClosingServiceTest` | `lot_closing.feature` |
 | QMS-01 | A deviation closes only after all its CAPA actions | 409 | `ClosureControllerTest` | `batch_record.feature` |
 | DBR-01 | A batch is released only when every check passes | 409 | `ReleaseReadinessTest` | `batch_record.feature`, `ui_platform.feature` |
 | DBR-02 | The status endpoint cannot bypass DBR-01 | 409 | `BatchControllerTest` | `batch_record.feature` |
 | DBR-03 | Only QA or Admin releases, with an e-signature | 403 | | `batch_record.feature` |
 
-**Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, shippers logged (when the batch has a packing plan), every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS.
+**Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, shippers logged (when the batch has a packing plan), every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, lot closed (a yield outside its limits also needs a deviation), no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS and not older than the lot closing.
+
+**Yield limits:** 95 to 100 % for every product, set with `YIELD_MIN_PERCENT` and `YIELD_MAX_PERCENT`. Each closing keeps the limits that applied. They are example values: use the limits of your batch record.
 
 ## Not done yet
 
 - The source of the other two repositories (PharmaPackQMS and Pharmaceutical PMC / PPES) has not been merged. The PMC module here is new code, written to the platform design. PharmaPackQMS holds no line clearance code, only its tables and form design; the module here follows that design.
-- Lot closing; pallet and shipper labels.
+- Yield limits per product; pallet and shipper labels.
 - One shipper number sequence per batch: a batch that runs on two lines at the same time shares it.
 - Reports centre (Excel), user administration, password re-entry when signing.
 - The Java package stays `com.pharmapack.qms`; the design names `com.pharmapack.mis`.
