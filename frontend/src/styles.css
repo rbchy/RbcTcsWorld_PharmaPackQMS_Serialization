@@ -124,7 +124,7 @@ body { margin: 0; }
 
 /* ===================== App shell ===================== */
 header { background: var(--ink); color: white; padding: 0; }
-nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 6%; background: white; border-bottom: 1px solid #dbe3ec; }
+nav { display: flex; gap: 10px 22px; flex-wrap: wrap; padding: 12px 6%; background: white; border-bottom: 1px solid #dbe3ec; }
 nav button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: #edf2f7; padding: 9px 14px; border-radius: 7px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
 nav button.active { background: var(--ink); color: white; }
 main { max-width: 1200px; margin: 0 auto 24px; padding: 0 20px; }
@@ -153,3 +153,29 @@ td { padding: 10px; border-bottom: 1px solid #e5eaf0; }
 .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 20px; }
 @media (max-width: 900px) { .dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width: 560px) { .dashboard-grid { grid-template-columns:1fr; } }
+
+/* Phase 5 - integrated platform */
+.nav-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nav-group__label { flex-basis: 100%; font-size: 12px; font-weight: 600; color: #5c6c80; }
+.table-wrap { overflow-x: auto; margin-top: 18px; }
+.table-wrap table { margin-top: 0; }
+th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bottom: 2px solid #dbe3ec; white-space: nowrap; }
+.empty { margin: 18px 0; padding: 14px; background: white; border-radius: 10px; color: #5c6c80; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge--good { background: #dcf5e3; color: #14532d; }
+.badge--bad { background: #fde2e2; color: #8f1d1d; }
+.badge--neutral { background: #e6ecf4; color: #24405f; }
+.cards small { display: block; margin-top: 6px; color: #5c6c80; }
+.form input[type="checkbox"] { width: 20px; height: 20px; align-self: flex-start; }
+.checklist { list-style: none; margin: 0; padding: 0; background: white; border-radius: 10px; }
+.checklist li { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid #e5eaf0; align-items: center; }
+.checklist li:last-child { border-bottom: 0; }
+.checklist span.detail { grid-column: 2; font-size: 13.5px; color: #5c6c80; }
+@media (max-width: 560px) { .checklist li { grid-template-columns: 1fr; } .checklist span.detail { grid-column: 1; } }
+@media print {
+  header, nav, .topbar, .notice, .no-print { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .table-wrap { overflow: visible; }
+  td, th { padding: 4px 6px; font-size: 10pt; }
+  tr, .checklist li { break-inside: avoid; }
+}

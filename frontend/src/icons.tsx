@@ -27,3 +27,8 @@ export const IconGlobe = ({ size }: IconProps) => <svg {...base(size)}><circle c
 export const IconSerial = ({ size }: IconProps) => <svg {...base(size)}><path d="M4 4v16" /><path d="M8 4v16" /><path d="M11 4v16" /><path d="M13.5 4v16" /><path d="M17 4v16" /><path d="M20 4v16" /></svg>;
 export const IconAudit = ({ size }: IconProps) => <svg {...base(size)}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg>;
 export const IconSignature = ({ size }: IconProps) => <svg {...base(size)}><path d="M3 17c2-4 3-4 4 0s2 4 4 0 2-4 4 0 2-3.5 4-1" /><path d="M4 21h16" /></svg>;
+
+// Phase 5 icons — Batch Record (a checked document), Materials (stacked rolls), Planning (a calendar).
+export const IconRecord = ({ size }: IconProps) => <svg {...base(size)}><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M8.5 13.5 11 16l4.5-5" /></svg>;
+export const IconMaterial = ({ size }: IconProps) => <svg {...base(size)}><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" /><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" /></svg>;
+export const IconPlanning = ({ size }: IconProps) => <svg {...base(size)}><rect x="3" y="5" width="18" height="16" rx="1.5" /><path d="M3 10h18" /><path d="M8 3v4" /><path d="M16 3v4" /></svg>;

@@ -1,0 +1,127 @@
+package com.pharmapack.qms.batchrecord;
+
+import com.pharmapack.qms.aql.AqlInspectionResponse;
+import com.pharmapack.qms.batch.BatchStatus;
+import com.pharmapack.qms.batchrecord.BatchRecord.*;
+import com.pharmapack.qms.capa.CapaActionResponse;
+import com.pharmapack.qms.deviation.DeviationResponse;
+import com.pharmapack.qms.pmc.PmcResponses.*;
+import com.pharmapack.qms.pmc.TransactionType;
+import com.pharmapack.qms.qa.QAReviewResponse;
+import com.pharmapack.qms.reconciliation.ReconciliationResponse;
+import com.pharmapack.qms.serialization.SerialCount;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Starts from a batch that may be released, then breaks one rule at a time. */
+class ReleaseReadinessTest {
+
+    private BatchStatus status = BatchStatus.QA_REVIEW;
+    private Production production = output("950");
+    private List<Movement> materials = List.of(issue(1L, "ML-1"));
+    private List<Reconciled> materialRecs = List.of(reconciled(1L, "RECONCILED"));
+    private List<AqlInspectionResponse> aql = List.of(aql("ACCEPT"));
+    private ReconciliationResponse reconciliation = batchReconciliation("RECONCILED");
+    private List<DeviationResponse> deviations = List.of(deviation("CLOSED"));
+    private List<CapaActionResponse> capas = List.of(capa("CLOSED"));
+    private List<QAReviewResponse> reviews = List.of(review("FINAL", "PASS"));
+    private List<SerialCount> serials = List.of(new SerialCount("UNIT", "AGGREGATED", 10L));
+
+    private Readiness evaluate() {
+        return ReleaseReadiness.evaluate(new ReleaseReadiness.Input(status, production, materials, materialRecs, aql,
+                reconciliation, deviations, capas, reviews, serials));
+    }
+
+    /** The batch is blocked, and by this check alone. */
+    private void assertBlockedOnlyBy(String code) {
+        Readiness r = evaluate();
+        assertFalse(r.ready());
+        assertEquals(List.of(code), r.checks().stream().filter(c -> c.status() == CheckStatus.FAIL).map(Check::code).toList());
+    }
+
+    @Test void aCompleteRecordIsReady() { assertTrue(evaluate().ready()); }
+
+    @Test void aBatchOnHoldIsBlocked() { status = BatchStatus.HOLD; assertBlockedOnlyBy("BATCH_STATUS"); }
+
+    @Test void aBatchIsNotReleasedTwice() { status = BatchStatus.RELEASED; assertBlockedOnlyBy("BATCH_STATUS"); }
+
+    @Test void productionOutputIsNeeded() { production = output("0"); assertBlockedOnlyBy("PRODUCTION"); }
+
+    @Test void aBatchWithoutMaterialIsBlocked() { materials = List.of(); assertBlockedOnlyBy("MATERIALS"); }
+
+    @Test void everyIssuedLotMustBeReconciled() {
+        materials = List.of(issue(1L, "ML-1"), issue(2L, "ML-2"));
+        assertBlockedOnlyBy("MATERIALS");
+        materialRecs = List.of(reconciled(1L, "RECONCILED"), reconciled(2L, "RECALCULATION_REQUIRED"));
+        assertBlockedOnlyBy("MATERIALS");
+    }
+
+    @Test void theLatestAqlResultCounts() {
+        aql = List.of(aql("ACCEPT"), aql("REJECT"));
+        assertBlockedOnlyBy("AQL");
+        aql = List.of(aql("REJECT"), aql("ACCEPT"));
+        assertTrue(evaluate().ready());
+    }
+
+    @Test void theBatchMustBeReconciled() {
+        reconciliation = null;
+        assertBlockedOnlyBy("RECONCILIATION");
+        reconciliation = batchReconciliation("INVESTIGATION_REQUIRED");
+        assertBlockedOnlyBy("RECONCILIATION");
+    }
+
+    @Test void anOpenDeviationOrCapaBlocks() {
+        deviations = List.of(deviation("OPEN"));
+        assertBlockedOnlyBy("QUALITY_EVENTS");
+        deviations = List.of(deviation("CLOSED"));
+        capas = List.of(capa("OPEN"));
+        assertBlockedOnlyBy("QUALITY_EVENTS");
+    }
+
+    @Test void unfinishedUnitsBlockButCaseLabelsDoNot() {
+        serials = List.of(new SerialCount("UNIT", "COMMISSIONED", 9L), new SerialCount("UNIT", "PRINTED", 1L));
+        assertBlockedOnlyBy("SERIALIZATION");
+        serials = List.of(new SerialCount("UNIT", "AGGREGATED", 9L), new SerialCount("CASE", "CREATED", 1L));
+        assertTrue(evaluate().ready());
+    }
+
+    @Test void aBatchWithoutSerialsIsNotBlockedBySerialization() {
+        serials = List.of();
+        assertTrue(evaluate().ready());
+        assertEquals(CheckStatus.NOT_APPLICABLE, evaluate().checks().stream()
+                .filter(c -> c.code().equals("SERIALIZATION")).findFirst().orElseThrow().status());
+    }
+
+    @Test void onlyAFinalQaReviewCounts() { reviews = List.of(review("IPQC", "PASS")); assertBlockedOnlyBy("QA_REVIEW"); }
+
+    // ------------------------------------------------------------------ minimal rows
+    private static Production output(String good) {
+        BigDecimal g = new BigDecimal(good);
+        return new Production(List.of(), List.of(), g, g, BigDecimal.ZERO);
+    }
+    private static Movement issue(Long lotId, String lot) {
+        return new Movement(lotId, lotId, lot, "MAT-001", "Carton", "Demo", 1L, "B-1", TransactionType.ISSUE, BigDecimal.TEN, "EA", 1L, null, null);
+    }
+    private static Reconciled reconciled(Long lotId, String status) {
+        return new Reconciled(lotId, 1L, "B-1", lotId, "ML", "MAT-001", BigDecimal.TEN, BigDecimal.ZERO, BigDecimal.TEN, BigDecimal.ZERO, BigDecimal.ZERO, status, null, null);
+    }
+    private static AqlInspectionResponse aql(String result) {
+        return new AqlInspectionResponse(1L, 1L, "B-1", "P", "P", 1L, "AQL", null, null, 125, 0, result, null);
+    }
+    private static ReconciliationResponse batchReconciliation(String status) {
+        return new ReconciliationResponse(1L, 1L, "B-1", "P", "P", null, null, null, null, null, null, status, null, null, null);
+    }
+    private static DeviationResponse deviation(String status) {
+        return new DeviationResponse(1L, "DEV-1", 1L, "B-1", "P", "P", "t", "d", "MINOR", status, null, null, null);
+    }
+    private static CapaActionResponse capa(String status) {
+        return new CapaActionResponse(1L, 1L, "DEV-1", 1L, "B-1", "P", "P", "CORRECTIVE", "a", null, null, null, status, null);
+    }
+    private static QAReviewResponse review(String type, String decision) {
+        return new QAReviewResponse(1L, 1L, "B-1", "P", "P", null, type, decision, null, null);
+    }
+}

@@ -72,3 +72,16 @@ Product → Material → Batch → Production → AQL → Reconciliation → QA 
    `cd automation && mvn test -DbaseUrl=http://localhost:8080/api`
 
 The simulation intentionally separates the concepts of line control, vision verification, serialization events, aggregation and QMS/audit data so they can be tested independently with Selenium, REST Assured, Cucumber and JDBC.
+
+
+## Phase 5 setup — Integrated platform (PMC, planning, Digital Batch Record)
+
+1. Apply `database/phase5-integrated-platform.sql` once, after phase 4:
+   `mysql -u root -p < database/phase5-integrated-platform.sql`
+   Existing `AVAILABLE` material lots become `RELEASED`.
+2. Restart the backend and the UI. The desktop edition applies the same change by itself (`V3__integrated_platform.sql`).
+3. **Materials PMC**: receive a lot, inspect it, release it as QA, then issue it to a batch and reconcile it.
+4. **Planning**: create the packaging order and place the crew.
+5. **Batch Record**: choose the batch, clear the checklist, then release it as `qa_user` or `admin`.
+
+Or run everything in containers: `docker compose up --build`, then open `http://localhost:8080`.

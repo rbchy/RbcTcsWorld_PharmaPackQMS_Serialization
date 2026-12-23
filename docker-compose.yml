@@ -1,0 +1,38 @@
+# One-command demo:  docker compose up --build   ->  http://localhost:8080  (admin / admin123)
+# Demo passwords only. The database is created on the first start; `docker compose down -v` resets it.
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: pharmapack_qms
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql:ro
+      - ./database/phase2-migration.sql:/docker-entrypoint-initdb.d/3-phase2.sql:ro
+      - ./database/phase3-password-update.sql:/docker-entrypoint-initdb.d/4-phase3.sql:ro
+      - ./database/phase4-systech-serialization.sql:/docker-entrypoint-initdb.d/5-phase4.sql:ro
+      - ./database/phase5-integrated-platform.sql:/docker-entrypoint-initdb.d/6-phase5.sql:ro
+    healthcheck:
+      # Over TCP: the temporary server that runs the scripts above listens on its socket only.
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD pharmapack_qms -e 'SELECT 1 FROM shifts LIMIT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/pharmapack_qms?useSSL=false&serverTimezone=America/New_York&allowPublicKeyRetrieval=true
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    ports: ["8080:8080"]
+
+volumes:
+  db-data:

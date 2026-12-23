@@ -1,0 +1,101 @@
+package com.pharmapack.qms.batchrecord;
+
+import com.pharmapack.qms.aql.AqlInspectionResponse;
+import com.pharmapack.qms.batch.BatchStatus;
+import com.pharmapack.qms.batchrecord.BatchRecord.*;
+import com.pharmapack.qms.capa.CapaActionResponse;
+import com.pharmapack.qms.deviation.DeviationResponse;
+import com.pharmapack.qms.pmc.PmcResponses;
+import com.pharmapack.qms.pmc.TransactionType;
+import com.pharmapack.qms.qa.QAReviewResponse;
+import com.pharmapack.qms.reconciliation.ReconciliationResponse;
+import com.pharmapack.qms.serialization.SerialCount;
+
+import java.util.*;
+
+/**
+ * The release checklist. Pure function of what is in the batch record, so every rule can be unit tested.
+ * Lists arrive oldest first: a later inspection or review replaces an earlier one.
+ */
+public final class ReleaseReadiness {
+
+    /** A UNIT in one of these states has a finished history; anything else is still in process. */
+    private static final Set<String> FINISHED_UNIT = Set.of("COMMISSIONED", "AGGREGATED", "DECOMMISSIONED", "SHIPPED");
+
+    private ReleaseReadiness() {}
+
+    public record Input(BatchStatus batchStatus, Production production, List<PmcResponses.Movement> materials,
+                        List<PmcResponses.Reconciled> materialReconciliations, List<AqlInspectionResponse> aql,
+                        ReconciliationResponse reconciliation, List<DeviationResponse> deviations,
+                        List<CapaActionResponse> capas, List<QAReviewResponse> qaReviews, List<SerialCount> serials) {}
+
+    public static Readiness evaluate(Input in) {
+        List<Check> checks = List.of(status(in), production(in), materials(in), aql(in), reconciliation(in),
+                qualityEvents(in), serialization(in), qaReview(in));
+        return new Readiness(checks.stream().noneMatch(c -> c.status() == CheckStatus.FAIL), checks);
+    }
+
+    private static Check status(Input in) {
+        boolean ok = in.batchStatus() != BatchStatus.HOLD && in.batchStatus() != BatchStatus.REJECTED && in.batchStatus() != BatchStatus.RELEASED;
+        return check("BATCH_STATUS", "Batch is open for release", ok, "Status is " + in.batchStatus());
+    }
+
+    private static Check production(Input in) {
+        boolean ok = in.production().good().signum() > 0;
+        return check("PRODUCTION", "Production output recorded", ok,
+                ok ? in.production().entries().size() + " production entries" : "No good quantity recorded");
+    }
+
+    private static Check materials(Input in) {
+        Map<Long, String> issued = new LinkedHashMap<>();
+        in.materials().stream().filter(m -> m.type() == TransactionType.ISSUE).forEach(m -> issued.put(m.lotId(), m.lotNumber()));
+        if (issued.isEmpty()) return check("MATERIALS", "Packaging materials reconciled", false, "No material has been issued");
+        Set<Long> reconciled = new HashSet<>();
+        in.materialReconciliations().stream().filter(r -> "RECONCILED".equals(r.status())).forEach(r -> reconciled.add(r.lotId()));
+        List<String> open = issued.entrySet().stream().filter(e -> !reconciled.contains(e.getKey())).map(Map.Entry::getValue).toList();
+        return check("MATERIALS", "Packaging materials reconciled", open.isEmpty(),
+                open.isEmpty() ? issued.size() + " material lot(s) reconciled" : "Not reconciled: " + String.join(", ", open));
+    }
+
+    private static Check aql(Input in) {
+        if (in.aql().isEmpty()) return check("AQL", "AQL inspection accepted", false, "No AQL inspection");
+        AqlInspectionResponse last = in.aql().getLast();
+        return check("AQL", "AQL inspection accepted", "ACCEPT".equals(last.result()), "Latest result is " + last.result());
+    }
+
+    private static Check reconciliation(Input in) {
+        var r = in.reconciliation();
+        return check("RECONCILIATION", "Batch reconciled", r != null && "RECONCILED".equals(r.status()),
+                r == null ? "Not calculated" : r.status());
+    }
+
+    private static Check qualityEvents(Input in) {
+        long deviations = in.deviations().stream().filter(d -> !"CLOSED".equals(d.status())).count();
+        long capas = in.capas().stream().filter(c -> !"CLOSED".equals(c.status())).count();
+        return check("QUALITY_EVENTS", "Deviations and CAPA closed", deviations + capas == 0,
+                deviations + " open deviation(s), " + capas + " open CAPA action(s)");
+    }
+
+    private static Check serialization(Input in) {
+        long total = 0, unfinished = 0;
+        for (SerialCount c : in.serials()) {
+            if (!"UNIT".equals(c.level())) continue;
+            total += c.units();
+            if (!FINISHED_UNIT.contains(c.status())) unfinished += c.units();
+        }
+        if (total == 0) return new Check("SERIALIZATION", "Serialized units finished", CheckStatus.NOT_APPLICABLE, "This batch has no serialized units");
+        return check("SERIALIZATION", "Serialized units finished", unfinished == 0,
+                unfinished == 0 ? total + " unit(s) finished" : unfinished + " of " + total + " unit(s) still in process");
+    }
+
+    private static Check qaReview(Input in) {
+        var finals = in.qaReviews().stream().filter(q -> "FINAL".equals(q.reviewType())).toList();
+        if (finals.isEmpty()) return check("QA_REVIEW", "Final QA review passed", false, "No FINAL review");
+        String decision = finals.getLast().decision();
+        return check("QA_REVIEW", "Final QA review passed", "PASS".equals(decision), "Latest FINAL review is " + decision);
+    }
+
+    private static Check check(String code, String label, boolean ok, String detail) {
+        return new Check(code, label, ok ? CheckStatus.PASS : CheckStatus.FAIL, detail);
+    }
+}

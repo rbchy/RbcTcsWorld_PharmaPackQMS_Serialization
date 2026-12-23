@@ -59,6 +59,20 @@ public class ApiSteps {
         r = authed(RestAssured.given().contentType("application/json").body(resolve(body))).post(BASE + resolve(path));
     }
 
+    @When("I PATCH {string} with body:")
+    public void patchWithBody(String path, String body) {
+        r = authed(RestAssured.given().contentType("application/json").body(resolve(body))).patch(BASE + resolve(path));
+    }
+
+    /** Role checks: the rest of the scenario runs as this user instead of admin. */
+    @Given("I use the API as {string} with password {string}")
+    public void useApiAs(String user, String password) {
+        Response login = RestAssured.given().contentType("application/json")
+                .body(Map.of("username", user, "password", password)).post(BASE + "/api/auth/login");
+        assertEquals(200, login.statusCode(), "Could not log in as " + user + ": " + login.asString());
+        authToken = login.jsonPath().getString("token");
+    }
+
     @Then("the HTTP status is {int}")
     public void status(int code) { assertEquals(code, r.statusCode(), "Response body was: " + r.getBody().asString()); }
 

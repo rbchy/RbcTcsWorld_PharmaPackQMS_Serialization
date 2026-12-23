@@ -1,5 +1,6 @@
 package com.pharmapack.qms.aql;
 
+import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.batch.Batch;
 import com.pharmapack.qms.batch.BatchRepository;
 import com.pharmapack.qms.product.Product;
@@ -29,7 +30,7 @@ class AqlControllerTest {
         plans = mock(AqlPlanRepository.class);
         inspections = mock(AqlInspectionRepository.class);
         BatchRepository batches = mock(BatchRepository.class);
-        controller = new AqlController(plans, inspections, batches);
+        controller = new AqlController(plans, inspections, batches, mock(AuditTrailService.class));
 
         when(plans.findById(1L)).thenReturn(Optional.of(plan(1L, "AQL-II-1.0", 125, 3, 4)));
         // a plan with a gap between Ac and Re, so REVIEW is reachable
