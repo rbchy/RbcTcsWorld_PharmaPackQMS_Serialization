@@ -1,6 +1,6 @@
 -- Phase 5: integrated platform - PMC (packaging material control), planning and the Digital Batch Record.
--- Run once, after phase 4. Keep it in step with backend/src/main/resources/db/desktop/V3__integrated_platform.sql.
-USE pharmapack_qms;
+-- Flyway applies this file by itself when the backend starts, on MySQL and on the desktop edition (H2). Do not run it by hand.
+-- Never edit it once it has been released: add a new V6__... file instead.
 
 -- ---------------------------------------------------------------- suppliers
 CREATE TABLE suppliers(id BIGINT AUTO_INCREMENT PRIMARY KEY,supplier_code VARCHAR(80) NOT NULL UNIQUE,supplier_name VARCHAR(200) NOT NULL,contact_email VARCHAR(180),qualification_status VARCHAR(30) NOT NULL DEFAULT 'APPROVED');

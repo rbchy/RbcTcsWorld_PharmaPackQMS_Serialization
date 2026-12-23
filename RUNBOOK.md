@@ -76,10 +76,9 @@ The simulation intentionally separates the concepts of line control, vision veri
 
 ## Phase 5 setup — Integrated platform (PMC, planning, Digital Batch Record)
 
-1. Apply `database/phase5-integrated-platform.sql` once, after phase 4:
-   `mysql -u root -p < database/phase5-integrated-platform.sql`
-   Existing `AVAILABLE` material lots become `RELEASED`.
-2. Restart the backend and the UI. The desktop edition applies the same change by itself (`V3__integrated_platform.sql`).
+1. Start the backend. It updates the MySQL database itself (`db/common/V5__integrated_platform.sql`, recorded in `flyway_schema_history`); there is no SQL to run.
+   Take a backup first if the data matters: `mysqldump -u root -p pharmapack_qms > backup.sql`.
+2. Existing `AVAILABLE` material lots become `RELEASED`. Restart the UI as well.
 3. **Materials PMC**: receive a lot, inspect it, release it as QA, then issue it to a batch and reconcile it.
 4. **Planning**: create the packaging order and place the crew.
 5. **Batch Record**: choose the batch, clear the checklist, then release it as `qa_user` or `admin`.

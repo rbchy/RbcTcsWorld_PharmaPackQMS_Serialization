@@ -4,11 +4,11 @@
 
 ### Pharmaceutical packaging QMS with a simulated L3 serialization line, tested end to end with Cucumber, REST Assured, Selenium and JUnit
 
-[![Typing SVG](https://readme-typing-svg.demolab.com/?font=Fira+Code&size=18&pause=1500&color=FFC107&center=true&vCenter=true&width=900&repeat=true&lines=Spring+Boot+3.5+%C2%B7+React+19+%C2%B7+MySQL+8+%C2%B7+JWT;Provision+%E2%86%92+Print+%E2%86%92+Vision+%E2%86%92+Commission+%E2%86%92+Aggregate;126+%2F+126+tests+green+%C2%B7+unit+%2B+API+%2B+UI+in+CI)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.demolab.com/?font=Fira+Code&size=18&pause=1500&color=FFC107&center=true&vCenter=true&width=900&repeat=true&lines=Spring+Boot+3.5+%C2%B7+React+19+%C2%B7+MySQL+8+%C2%B7+JWT;Provision+%E2%86%92+Print+%E2%86%92+Vision+%E2%86%92+Commission+%E2%86%92+Aggregate;129+%2F+129+tests+green+%C2%B7+unit+%2B+API+%2B+UI+in+CI)](https://git.io/typing-svg)
 
 <!-- ============ STATUS BAR ============ -->
 [![CI](https://github.com/rbchy/RbcTcsWorld_PharmaPackQMS_Serialization/actions/workflows/ci.yml/badge.svg)](https://github.com/rbchy/RbcTcsWorld_PharmaPackQMS_Serialization/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/Tests-126%20%2F%20126%20passed-22c55e?style=for-the-badge&logo=checkmarx&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-129%20%2F%20129%20passed-22c55e?style=for-the-badge&logo=checkmarx&logoColor=white)
 [![Allure](https://img.shields.io/badge/Allure-live%20report-FF6C37?style=for-the-badge)](https://rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization/)
 ![Domain](https://img.shields.io/badge/Domain-Pharma%20Packaging%20%C2%B7%20GMP-155e75?style=for-the-badge)
 
@@ -50,8 +50,8 @@ Every push builds the backend, loads MySQL, starts the API and the React UI, and
 
 | | |
 |---|---|
-| 🧪 **Tests** | 63 unit · 52 Cucumber API · 7 Cucumber UI · 4 JUnit API |
-| ✅ **CI** | 126 / 126 on MySQL, plus the API suite on H2 and a Docker smoke test |
+| 🧪 **Tests** | 66 unit · 52 Cucumber API · 7 Cucumber UI · 4 JUnit API |
+| ✅ **CI** | 129 / 129 on MySQL, plus the API suite on H2 and a Docker smoke test |
 | 🔐 **Security** | JWT login · 5 roles · audit trail · e-signatures |
 | 🖥️ **Editions** | MySQL server · standalone desktop (Windows / macOS / Linux) |
 | 📊 **Reports** | Allure (live on Pages) · Cucumber HTML / JSON / JUnit |
@@ -67,17 +67,17 @@ Every push builds the backend, loads MySQL, starts the API and the React UI, and
 
 | Layer | Tests | What is asserted | Result |
 |---|---:|---|---|
-| 🧩 Backend unit (JUnit 5 + Mockito) | 63 | Material control rules · release checklist, one broken rule at a time · signed closures · Reconciliation: balanced → `RECONCILED`, shortfall or overage → `INVESTIGATION_REQUIRED` with the exact variance, audit entry written · AQL: Ac/Re boundaries → ACCEPT / REVIEW / REJECT · PLC: a faulty or offline device stops the line and blocks START | ![passed](https://img.shields.io/badge/-63%20passed-22c55e?style=flat-square) |
+| 🧩 Backend unit (JUnit 5 + Mockito) | 66 | Material control rules · release checklist, one broken rule at a time · signed closures · Reconciliation: balanced → `RECONCILED`, shortfall or overage → `INVESTIGATION_REQUIRED` with the exact variance, audit entry written · AQL: Ac/Re boundaries → ACCEPT / REVIEW / REJECT · PLC: a faulty or offline device stops the line and blocks START | ![passed](https://img.shields.io/badge/-66%20passed-22c55e?style=flat-square) |
 | 🌐 Cucumber API (REST Assured) | 52 | Material lot from quarantine to reconciliation · batch completed, blocked, then released · role checks (403) · Every module, with its seeded records · JWT login and 401s · full serialization chain with event history · GMP negative rules (wrong DataMatrix, no vision, stopped line, bad aggregation) · AQL 3 / 4 defect boundary · reconciliation variance | ![passed](https://img.shields.io/badge/-52%20passed-22c55e?style=flat-square) |
 | 🖥️ Cucumber UI (Selenium, headless Chrome) | 7 | Lot released before it can be issued · batch record blocks release · Invalid and valid login · START / STOP on the HMI · new serial printed while *Commission* stays disabled before vision · units table follows the batch just generated (DEF-06) | ![passed](https://img.shields.io/badge/-7%20passed-22c55e?style=flat-square) |
 | 🔌 JUnit API smoke | 4 | Line status lists all 4 devices · 401 without a token · all devices READY → `RUNNING` · a FAULT device → `FAULT`, then recovers | ![passed](https://img.shields.io/badge/-4%20passed-22c55e?style=flat-square) |
-| **Total** | **126** | | **100 %** |
+| **Total** | **129** | | **100 %** |
 
 <sub>GitHub Actions on Ubuntu: MySQL 8 service, Temurin 21, Node 20, headless Chrome ([workflow](.github/workflows/ci.yml)). Allure report: [rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization](https://rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization/).</sub>
 
 ```mermaid
-pie showData title 126 automated tests by layer
-    "Backend unit (JUnit 5 + Mockito)" : 63
+pie showData title 129 automated tests by layer
+    "Backend unit (JUnit 5 + Mockito)" : 66
     "Cucumber API (REST Assured)" : 52
     "Cucumber UI (Selenium)" : 7
     "JUnit API smoke" : 4
@@ -99,7 +99,7 @@ xychart-beta
 flowchart TB
     UI["🖥️ UI · 7<br/>Selenium, headless Chrome<br/>slowest, closest to the operator"]
     API["🌐 API · 56<br/>52 Cucumber + REST Assured · 4 JUnit smoke<br/>every module, GMP rules, JWT"]
-    UNIT["🧩 Unit · 63<br/>JUnit 5 + Mockito<br/>materials, release, reconciliation, AQL, PLC"]
+    UNIT["🧩 Unit · 66<br/>JUnit 5 + Mockito<br/>materials, release, reconciliation, AQL, PLC"]
     UI --- API --- UNIT
     style UI fill:#f59e0b,color:#111
     style API fill:#0ea5e9,color:#111
@@ -308,7 +308,7 @@ erDiagram
 ```mermaid
 flowchart LR
     T([push · PR · manual]) --> DB[(MySQL 8 service<br/>schema + seed + migrations)]
-    DB --> B[mvn package<br/>63 unit tests]
+    DB --> B[mvn package<br/>66 unit tests]
     B --> S[Start API :8080]
     S --> F[Start React UI :5173]
     F --> A[Cucumber API + UI<br/>headless Chrome · 59]
@@ -365,7 +365,7 @@ mysql -u root -p < database/create_app_user.sql
 mysql -u root -p < database/phase2-migration.sql
 mysql -u root -p < database/phase3-password-update.sql
 mysql -u root -p < database/phase4-systech-serialization.sql
-mysql -u root -p < database/phase5-integrated-platform.sql
+# later database changes are applied by the backend itself when it starts
 
 # 2. Backend (terminal 1) — runs the unit tests on package/test
 mvn spring-boot:run                     # http://localhost:8080/api

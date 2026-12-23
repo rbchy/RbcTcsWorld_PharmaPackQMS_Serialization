@@ -13,10 +13,9 @@ services:
       - ./database/phase2-migration.sql:/docker-entrypoint-initdb.d/3-phase2.sql:ro
       - ./database/phase3-password-update.sql:/docker-entrypoint-initdb.d/4-phase3.sql:ro
       - ./database/phase4-systech-serialization.sql:/docker-entrypoint-initdb.d/5-phase4.sql:ro
-      - ./database/phase5-integrated-platform.sql:/docker-entrypoint-initdb.d/6-phase5.sql:ro
     healthcheck:
       # Over TCP: the temporary server that runs the scripts above listens on its socket only.
-      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD pharmapack_qms -e 'SELECT 1 FROM shifts LIMIT 1'"]
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD pharmapack_qms -e 'SELECT 1 FROM vision_results LIMIT 1'"]
       interval: 5s
       timeout: 5s
       retries: 40

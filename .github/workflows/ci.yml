@@ -60,7 +60,6 @@ jobs:
           $M pharmapack_qms < database/phase2-migration.sql
           $M pharmapack_qms < database/phase3-password-update.sql
           $M pharmapack_qms < database/phase4-systech-serialization.sql
-          $M pharmapack_qms < database/phase5-integrated-platform.sql
           $M pharmapack_qms -e "SELECT COUNT(*) AS users FROM users; SELECT batch_number FROM batches;"
 
       - name: Build backend (+ unit tests)
@@ -94,6 +93,20 @@ jobs:
           -Dplatform=chrome -Dheadless=true
           -DbaseUrl=http://localhost:8080/api
           -DuiBaseUrl=http://localhost:5173
+
+      - name: Restart on a database whose phase 5 was applied by hand
+        run: |
+          pkill -f 'pharmapack-qms-.*jar'; sleep 3
+          M="mysql -h 127.0.0.1 -P 3306 -uroot -proot pharmapack_qms"
+          $M -e "SELECT version, description, success FROM flyway_schema_history; DROP TABLE flyway_schema_history;"
+          nohup java -jar target/pharmapack-qms-*.jar > backend2.log 2>&1 &
+          for i in $(seq 1 45); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/products || true)
+            [ "$code" = "401" ] && break; sleep 2
+          done
+          [ "$code" = "401" ] || { cat backend2.log; exit 1; }
+          test "$($M -N -e 'SELECT MAX(CAST(version AS UNSIGNED)) FROM flyway_schema_history')" = "5"
+          test "$($M -N -e 'SELECT COUNT(*) FROM shifts')" = "3"
 
       # Allure command-line (not the Maven plugin): it writes a self-contained report with index.html
       # at the root, which is what GitHub Pages serves. The Maven plugin wraps it in a Maven-site page.
