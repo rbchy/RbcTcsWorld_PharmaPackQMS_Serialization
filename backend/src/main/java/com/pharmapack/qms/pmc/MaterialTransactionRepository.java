@@ -11,6 +11,9 @@ public interface MaterialTransactionRepository extends JpaRepository<MaterialTra
     List<MaterialTransaction> findByBatchIdOrderByIdAsc(Long batchId);
 
     @EntityGraph(attributePaths = {"materialLot", "materialLot.material", "batch"})
+    List<MaterialTransaction> findByBatchIsNotNullOrderByIdAsc();
+
+    @EntityGraph(attributePaths = {"materialLot", "materialLot.material", "batch"})
     List<MaterialTransaction> findTop200ByOrderByIdDesc();
 
     @Query("select coalesce(sum(t.quantity), 0) from MaterialTransaction t "

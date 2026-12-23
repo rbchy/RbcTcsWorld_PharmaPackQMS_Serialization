@@ -71,6 +71,15 @@ public class PlatformUiSteps {
     @When("I close the lot")
     public void closeLot() { new LotClosingPage(DriverManager.get()).close(); }
 
+    @When("I choose the report {string}")
+    public void chooseReport(String report) { new ReportsPage(DriverManager.get()).choose(report); }
+
+    @Then("the report shows the column {string}")
+    public void reportColumn(String name) { new ReportsPage(DriverManager.get()).waitForColumn(name); }
+
+    @When("I download the report")
+    public void downloadReport() { new ReportsPage(DriverManager.get()).download(); }
+
     @Then("I see the notice {string}")
     public void seeNotice(String text) { lineClearance().waitForNotice(text); }
 

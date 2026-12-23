@@ -209,3 +209,5 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
   td, th { padding: 4px 6px; font-size: 10pt; }
   tr, .checklist li { break-inside: avoid; }
 }
+.form .secondary { grid-column: 1 / -1; min-height: 40px; padding: 10px 16px; border: 1px solid #123b63; border-radius: 7px; background: white; color: #123b63; font: inherit; font-weight: 700; cursor: pointer; }
+.form .secondary:disabled { opacity: .5; cursor: default; }

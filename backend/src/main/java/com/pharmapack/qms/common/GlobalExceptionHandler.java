@@ -3,6 +3,8 @@ package com.pharmapack.qms.common; import org.springframework.http.*; import org
  @ExceptionHandler(IllegalArgumentException.class) ResponseEntity<ApiError> bad(IllegalArgumentException e){return ResponseEntity.badRequest().body(new ApiError(Instant.now().toString(),400,"BAD_REQUEST",e.getMessage()));}
  // Malformed JSON or an unknown enum value is the caller's mistake, not a server error.
  @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class) ResponseEntity<ApiError> unreadable(org.springframework.http.converter.HttpMessageNotReadableException e){return ResponseEntity.badRequest().body(new ApiError(Instant.now().toString(),400,"BAD_REQUEST","The request body is not valid: check field types and allowed values"));}
+ // For example a date in the address that is not a date.
+ @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class) ResponseEntity<ApiError> mismatch(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException e){return ResponseEntity.badRequest().body(new ApiError(Instant.now().toString(),400,"BAD_REQUEST","'"+e.getValue()+"' is not a valid value for "+e.getName()));}
  // Respects the status/reason a controller (e.g. AuthController's login) deliberately chose, instead of
  // falling through to the generic 500 handler below - without this, "throw new ResponseStatusException(401, ...)"
  // was being reported to callers as a 500 Internal Server Error.

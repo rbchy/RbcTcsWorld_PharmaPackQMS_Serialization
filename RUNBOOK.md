@@ -86,6 +86,7 @@ The simulation intentionally separates the concepts of line control, vision veri
 7. **Shift Handover**: hand a running batch over; another user accepts it. Finish the run on the **Production** tab when the batch is done.
 8. **Lot Closing**: when all runs are finished and all material lots reconciled, enter the starting and unused units, check the yield, and close the lot. Do the FINAL QA review after this.
 9. **Batch Record**: choose the batch, clear the checklist, then release it as `qa_user` or `admin`.
+10. **Reports**: choose a report and a period, then download it as an Excel file. Leave both dates empty for all records.
 
 Or run everything in containers: `docker compose up --build`, then open `http://localhost:8080`.
 
