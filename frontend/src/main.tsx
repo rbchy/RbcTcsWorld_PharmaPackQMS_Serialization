@@ -6,11 +6,12 @@ import HelpButton from './Help';
 import {
   IconHome, IconDashboard, IconProduct, IconBatch, IconProduction, IconAql,
   IconReconciliation, IconQa, IconDeviation, IconCapa, IconSave, IconUser, IconLogout,
-  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance, IconHandover, IconShipper,
+  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance, IconHandover, IconShipper, IconLot,
 } from './icons';
 import { SF, TF, Table, when } from './ui';
 import DashboardPanel from './modules/Dashboard';
 import FinishRun from './modules/FinishRun';
+import LotClosing from './modules/LotClosing';
 import MaterialsPmc from './modules/MaterialsPmc';
 import LineClearance from './modules/LineClearance';
 import Planning from './modules/Planning';
@@ -58,14 +59,14 @@ const TAB_ICONS: Record<string, (p: { size?: number }) => React.ReactElement> = 
   Dashboard: IconDashboard, Products: IconProduct, Batches: IconBatch, Production: IconProduction,
   AQL: IconAql, Reconciliation: IconReconciliation, 'QA Review': IconQa, Deviations: IconDeviation, CAPA: IconCapa,
   Serialization: IconSerial, 'Audit Trail': IconAudit, 'E-Signatures': IconSignature,
-  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover, 'Shipper Tracking': IconShipper,
+  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover, 'Shipper Tracking': IconShipper, 'Lot Closing': IconLot,
 };
 // The packaging lifecycle, in the order a batch goes through it.
 const NAV: { group: string; tabs: string[] }[] = [
   { group: 'Overview', tabs: ['Dashboard', 'Batch Record'] },
   { group: 'Master data', tabs: ['Products', 'Batches'] },
   { group: 'Materials', tabs: ['Materials PMC'] },
-  { group: 'Operations', tabs: ['Planning', 'Line Clearance', 'Production', 'Shipper Tracking', 'Shift Handover'] },
+  { group: 'Operations', tabs: ['Planning', 'Line Clearance', 'Production', 'Shipper Tracking', 'Shift Handover', 'Lot Closing'] },
   { group: 'Quality', tabs: ['AQL', 'Reconciliation', 'QA Review', 'Deviations', 'CAPA'] },
   { group: 'Traceability', tabs: ['Serialization'] },
   { group: 'Governance', tabs: ['Audit Trail', 'E-Signatures'] },
@@ -526,6 +527,7 @@ function App() {
       {tab === 'Materials PMC' && <MaterialsPmc api={api} notify={notify} batches={batches} />}
       {tab === 'Planning' && <Planning api={api} notify={notify} batches={batches} lines={lines} />}
       {tab === 'Shipper Tracking' && <ShipperTracking api={api} notify={notify} batches={batches} />}
+      {tab === 'Lot Closing' && <LotClosing api={api} notify={notify} batches={batches} onChanged={load} />}
       {tab === 'Shift Handover' && <ShiftHandover api={api} notify={notify} runs={productionRuns} />}
       {tab === 'Line Clearance' && <LineClearance api={api} notify={notify} batches={batches} lines={lines} />}
 
@@ -614,6 +616,7 @@ function App() {
 
       {tab === 'Reconciliation' && <>
         <h2>Batch Reconciliation</h2>
+        <p>Closing the lot calculates this by itself. Use this form only for an interim check.</p>
         <form onSubmit={saveReconciliation} className="form">
           <SF label="Batch*" error={recfErrors.batchId}>
             <select value={recf.batchId} onChange={e => setRecf({ ...recf, batchId: e.target.value })}>

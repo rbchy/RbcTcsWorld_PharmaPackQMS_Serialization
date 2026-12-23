@@ -139,6 +139,10 @@ const HELP: Record<string, HelpText> = {
     en: 'Set the packing plan of the batch once: units per carton, cartons per shipper, first number and standard shippers per hour. Then, at hours 2, 4, 6 and 8, enter only the last shipper number. The system gives the first number, counts the shippers and compares them with the standard. The next shift starts at the last number + 1. A damaged shipper keeps its number: enter it as voided with a remark.',
     bn: 'ব্যাচের packing plan একবার ঠিক করো: প্রতি কার্টনে কত ইউনিট, প্রতি shipper-এ কত কার্টন, প্রথম নম্বর ও ঘণ্টায় standard shipper। এরপর ২, ৪, ৬ ও ৮ ঘণ্টায় শুধু শেষ shipper নম্বরটি লেখো। প্রথম নম্বর, মোট সংখ্যা ও দক্ষতার % সিস্টেম নিজে হিসাব করে। পরের শিফট শুরু হয় শেষ নম্বর + ১ থেকে। নষ্ট shipper-এর নম্বর বাদ যায় না: মন্তব্যসহ voided হিসেবে লেখো।',
   },
+  'Lot Closing': {
+    en: 'Close the lot when packaging is over. Finish every run and reconcile every material lot first. Enter the units brought to the line and the units taken back; good and reject come from the production entries. Yield = Good / (Starting - Unused). Variance = Starting - Good - Reject - Unused. Missing units, a yield outside its limits, or shippers that do not match need an explanation. After closing, only QA can reopen the lot.',
+    bn: 'প্যাকেজিং শেষ হলে lot বন্ধ করো। আগে সব run শেষ করো এবং সব material lot-এর হিসাব মেলাও। লাইনে আনা ইউনিট ও ফেরত নেওয়া ইউনিট লেখো; good ও reject আসে production entry থেকে। Yield = Good / (Starting - Unused)। Variance = Starting - Good - Reject - Unused। ইউনিট কম পড়লে, yield সীমার বাইরে গেলে বা shipper-এর হিসাব না মিললে ব্যাখ্যা লাগবে। বন্ধ করার পর শুধু QA আবার খুলতে পারে।',
+  },
 };
 
 // Only used if a topic key ever doesn't match one of the 9 tabs above.

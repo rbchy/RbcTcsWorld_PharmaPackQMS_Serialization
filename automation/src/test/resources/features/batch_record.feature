@@ -63,11 +63,13 @@ Feature: Digital Batch Record
       {"batchId":{{batchId}},"planId":1,"defectsFound":0}
       """
     Then the response field "result" equals "ACCEPT"
-    When I POST "/api/reconciliations" with body:
+    # lot closing reconciles the batch and gives the yield
+    When I POST "/api/lot-closings/{{batchId}}/close" with body:
       """
-      {"batchId":{{batchId}},"startingQuantity":100,"goodQuantity":98,"rejectQuantity":2,"unusedQuantity":0}
+      {"startingQuantity":100,"unusedQuantity":0}
       """
-    Then the response field "status" equals "RECONCILED"
+    Then the HTTP status is 200
+    And the response field "closing.yieldResult" equals "PASS"
     When I POST "/api/deviations" with body:
       """
       {"deviationNumber":"DEV-DBR-{{ts}}","batchId":{{batchId}},"title":"Print smudge","description":"Two cartons","severity":"MINOR"}
@@ -118,6 +120,8 @@ Feature: Digital Batch Record
     And the list field "materials.lotNumber" contains "ML-001"
     And the list field "lineClearances.status" contains "APPROVED"
     And the list field "signatures.entityName" contains "LineClearance"
+    And the list field "signatures.entityName" contains "LotClosing"
+    And the response field "reconciliation.status" equals "RECONCILED"
     # a released batch is closed for material
     When I POST "/api/pmc/lots/1/issue" with body:
       """

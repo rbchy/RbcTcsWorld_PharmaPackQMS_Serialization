@@ -31,7 +31,7 @@ class ReconciliationControllerTest {
         reconciliations = mock(ReconciliationRepository.class);
         batches = mock(BatchRepository.class);
         audit = mock(AuditTrailService.class);
-        controller = new ReconciliationController(reconciliations, batches, audit);
+        controller = new ReconciliationController(reconciliations, batches, audit, mock(com.pharmapack.qms.closing.LotClosingRepository.class));
 
         Product product = Product.builder().id(1L).productCode("PMP-001").productName("Demo tablets").build();
         Batch batch = Batch.builder().id(7L).batchNumber("BATCH-DEMO-007").product(product).lotSize(new BigDecimal("1000")).build();

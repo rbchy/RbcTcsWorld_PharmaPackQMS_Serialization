@@ -10,7 +10,7 @@ type Clearance = { id: number; batchNumber: string; lineCode: string; status: st
   comments: string | null; checks: { code: string; description: string; result: Result; evidence: string | null; remarks: string | null }[] };
 
 const BLANK: Answer = { evidence: '', remarks: '' };
-const CLOSED_BATCH = ['RELEASED', 'REJECTED', 'HOLD'];
+const CLOSED_BATCH = ['PACKAGING_COMPLETED', 'QA_REVIEW', 'RELEASED', 'REJECTED', 'HOLD'];
 const LABEL: Record<Result, string> = { PASS: 'Pass', FAIL: 'Fail', NA: 'N/A' };
 
 export default function LineClearance({ api, notify, batches, lines }: ModuleProps & { batches: Batch[]; lines: Line[] }) {

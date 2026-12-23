@@ -1,0 +1,4 @@
+-- Phase 8: lot closing with batch yield.
+-- Flyway applies this file by itself when the backend starts. Never edit it once released: add a new V9__... file instead.
+-- One row per batch; closing again after a reopening replaces the figures, and the audit trail keeps the earlier ones.
+CREATE TABLE lot_closings(id BIGINT AUTO_INCREMENT PRIMARY KEY,batch_id BIGINT NOT NULL UNIQUE,starting_quantity DECIMAL(15,3) NOT NULL,unused_quantity DECIMAL(15,3) NOT NULL,good_quantity DECIMAL(15,3) NOT NULL,reject_quantity DECIMAL(15,3) NOT NULL,variance DECIMAL(15,3) NOT NULL,yield_percent DECIMAL(9,2) NOT NULL,yield_min DECIMAL(6,2) NOT NULL,yield_max DECIMAL(6,2) NOT NULL,yield_result VARCHAR(10) NOT NULL,packed_units BIGINT,explanation VARCHAR(1000),status VARCHAR(20) NOT NULL,closed_by BIGINT NOT NULL,closed_at DATETIME NOT NULL,FOREIGN KEY(batch_id) REFERENCES batches(id),FOREIGN KEY(closed_by) REFERENCES users(id));

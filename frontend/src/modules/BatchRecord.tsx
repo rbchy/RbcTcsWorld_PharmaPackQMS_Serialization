@@ -95,6 +95,11 @@ function Record({ r, reason, setReason, release }: { r: any; reason: string; set
     <DataTable head={['Time', 'Plan', 'Sample', 'Defects', 'Result']} empty="No AQL inspection."
       rows={r.aqlInspections.map((a: any) => [when(a.inspectionTime), a.planCode, a.sampleSize, a.defectsFound, <Badge value={a.result} />])} />
 
+    <h3>Lot closing</h3>
+    <DataTable head={['Time', 'Starting', 'Unused', 'Good', 'Reject', 'Variance', 'Yield %', 'Limits', 'Result', 'Explanation', 'Closed by', 'Status']} empty="The lot is not closed."
+      rows={r.lotClosing ? [[when(r.lotClosing.closedAt), r.lotClosing.startingQuantity, r.lotClosing.unusedQuantity, r.lotClosing.goodQuantity, r.lotClosing.rejectQuantity, r.lotClosing.variance,
+        r.lotClosing.yieldPercent, `${r.lotClosing.yieldMin}-${r.lotClosing.yieldMax}`, <Badge value={r.lotClosing.yieldResult} />, r.lotClosing.explanation, r.lotClosing.closedBy, <Badge value={r.lotClosing.status} />]] : []} />
+
     <h3>Batch reconciliation</h3>
     <DataTable head={['Starting', 'Good', 'Reject', 'Unused', 'Variance', 'Status']} empty="Not calculated."
       rows={r.reconciliation ? [[r.reconciliation.startingQuantity, r.reconciliation.goodQuantity, r.reconciliation.rejectQuantity, r.reconciliation.unusedQuantity, r.reconciliation.variance, <Badge value={r.reconciliation.status} />]] : []} />

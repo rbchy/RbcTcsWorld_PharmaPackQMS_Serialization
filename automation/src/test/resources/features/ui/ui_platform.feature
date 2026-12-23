@@ -82,3 +82,47 @@ Feature: Integrated platform screens
     When I log shippers for "First Shift" at "Hour 2" up to number 21
     Then the next shipper number is "22"
     Given line 1 is free
+
+  @gmp @severity=critical
+  Scenario: The yield is shown before the lot is closed
+    When I POST "/api/batches" with body:
+      """
+      {"batchNumber":"UILOT-{{ts}}","productId":1,"lotSize":1000,"manufacturingDate":"2026-09-01","expiryDate":"2028-09-01"}
+      """
+    Then the HTTP status is 201
+    And I capture the response field "id" as "batchId"
+    And I capture the response field "batchNumber" as "batchNumber"
+    When I POST "/api/pmc/lots/1/issue" with body:
+      """
+      {"batchId":{{batchId}},"quantity":100}
+      """
+    Then the HTTP status is 201
+    When I POST "/api/pmc/lots/1/reconcile" with body:
+      """
+      {"batchId":{{batchId}},"usedQuantity":100,"rejectedQuantity":0}
+      """
+    Then the response field "status" equals "RECONCILED"
+    Given line 1 is cleared and approved for batch "{{batchId}}"
+    When I POST "/api/production/runs" with body:
+      """
+      {"batchId":{{batchId}},"lineId":1}
+      """
+    Then the HTTP status is 201
+    And I capture the response field "id" as "runId"
+    When I POST "/api/production/entries" with body:
+      """
+      {"runId":{{runId}},"produced":990,"good":970,"reject":20}
+      """
+    Then the HTTP status is 201
+    When I POST "/api/production/runs/{{runId}}/finish" with body:
+      """
+      {"remarks":"Batch complete"}
+      """
+    Then the HTTP status is 200
+    Given I am logged in as "supervisor" with password "super123"
+    And I open the "Lot Closing" tab
+    When I choose the captured batch "{{batchNumber}}" for lot closing
+    And I enter 1000 starting and 10 unused units
+    Then the live yield shows "97.98"
+    When I close the lot
+    Then I see the notice "Lot closed and signed"

@@ -5,6 +5,7 @@ import com.pharmapack.qms.batch.BatchStatus;
 import com.pharmapack.qms.batchrecord.BatchRecord.*;
 import com.pharmapack.qms.capa.CapaActionResponse;
 import com.pharmapack.qms.clearance.*;
+import com.pharmapack.qms.closing.LotClosingResponse;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.pmc.PmcResponses.*;
 import com.pharmapack.qms.pmc.TransactionType;
@@ -16,6 +17,7 @@ import com.pharmapack.qms.shipper.ShipperTracking;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,6 +33,7 @@ class ReleaseReadinessTest {
     private List<Reconciled> materialRecs = List.of(reconciled(1L, "RECONCILED"));
     private List<AqlInspectionResponse> aql = List.of(aql("ACCEPT"));
     private ReconciliationResponse reconciliation = batchReconciliation("RECONCILED");
+    private LotClosingResponse.Closing closing = closing("CLOSED", "PASS");
     private List<DeviationResponse> deviations = List.of(deviation("CLOSED"));
     private List<CapaActionResponse> capas = List.of(capa("CLOSED"));
     private List<QAReviewResponse> reviews = List.of(review("FINAL", "PASS"));
@@ -38,7 +41,7 @@ class ReleaseReadinessTest {
 
     private Readiness evaluate() {
         return ReleaseReadiness.evaluate(new ReleaseReadiness.Input(status, clearances, production, shippers, materials, materialRecs, aql,
-                reconciliation, deviations, capas, reviews, serials));
+                reconciliation, closing, deviations, capas, reviews, serials));
     }
 
     /** The batch is blocked, and by this check alone. */
@@ -120,6 +123,27 @@ class ReleaseReadinessTest {
                 .filter(c -> c.code().equals("SERIALIZATION")).findFirst().orElseThrow().status());
     }
 
+    @Test void theLotMustBeClosed() {
+        closing = null;
+        assertBlockedOnlyBy("LOT_CLOSING");
+        closing = closing("REOPENED", "PASS");
+        assertBlockedOnlyBy("LOT_CLOSING");
+    }
+
+    @Test void aYieldOutsideItsLimitsNeedsADeviation() {
+        closing = closing("CLOSED", "FAIL");
+        assertTrue(evaluate().ready());
+        deviations = List.of();
+        assertBlockedOnlyBy("LOT_CLOSING");
+    }
+
+    @Test void theFinalReviewMustFollowTheClosing() {
+        reviews = List.of(review("FINAL", "PASS", CLOSED_AT.minusSeconds(1)));
+        assertBlockedOnlyBy("QA_REVIEW");
+        reviews = List.of(review("FINAL", "PASS", CLOSED_AT));
+        assertTrue(evaluate().ready());
+    }
+
     @Test void onlyAFinalQaReviewCounts() { reviews = List.of(review("IPQC", "PASS")); assertBlockedOnlyBy("QA_REVIEW"); }
 
     // ------------------------------------------------------------------ minimal rows
@@ -156,7 +180,12 @@ class ReleaseReadinessTest {
     private static CapaActionResponse capa(String status) {
         return new CapaActionResponse(1L, 1L, "DEV-1", 1L, "B-1", "P", "P", "CORRECTIVE", "a", null, null, null, status, null);
     }
-    private static QAReviewResponse review(String type, String decision) {
-        return new QAReviewResponse(1L, 1L, "B-1", "P", "P", null, type, decision, null, null);
+    private static final LocalDateTime CLOSED_AT = LocalDateTime.of(2026, 12, 1, 15, 0);
+    private static LotClosingResponse.Closing closing(String status, String yield) {
+        return new LotClosingResponse.Closing(1L, null, null, null, null, null, BigDecimal.TEN, null, null, yield, null, null, status, "U", CLOSED_AT);
+    }
+    private static QAReviewResponse review(String type, String decision) { return review(type, decision, CLOSED_AT.plusHours(1)); }
+    private static QAReviewResponse review(String type, String decision, LocalDateTime at) {
+        return new QAReviewResponse(1L, 1L, "B-1", "P", "P", null, type, decision, at, null);
     }
 }

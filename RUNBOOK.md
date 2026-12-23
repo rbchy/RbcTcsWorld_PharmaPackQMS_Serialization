@@ -84,8 +84,11 @@ The simulation intentionally separates the concepts of line control, vision veri
 5. **Line Clearance**: answer the checklist as one user (for example `supervisor`), approve it as another (`qa_user`). Production cannot start before that.
 6. **Shipper Tracking**: save the packing plan of the batch, then enter the last shipper number at hours 2, 4, 6 and 8. Log before you hand over or finish the run.
 7. **Shift Handover**: hand a running batch over; another user accepts it. Finish the run on the **Production** tab when the batch is done.
-8. **Batch Record**: choose the batch, clear the checklist, then release it as `qa_user` or `admin`.
+8. **Lot Closing**: when all runs are finished and all material lots reconciled, enter the starting and unused units, check the yield, and close the lot. Do the FINAL QA review after this.
+9. **Batch Record**: choose the batch, clear the checklist, then release it as `qa_user` or `admin`.
 
 Or run everything in containers: `docker compose up --build`, then open `http://localhost:8080`.
 
 **After upgrading:** production runs from earlier versions could not be finished, so they are still running. Finish them on the **Production** tab; until then their line cannot be cleared for another batch.
+
+A batch needs a closed lot before release. Close the lot of every unreleased batch, then do its FINAL QA review again.

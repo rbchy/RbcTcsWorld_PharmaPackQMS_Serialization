@@ -6,6 +6,7 @@ import com.pharmapack.qms.batchrecord.BatchRecord.*;
 import com.pharmapack.qms.capa.CapaActionResponse;
 import com.pharmapack.qms.clearance.ClearanceStatus;
 import com.pharmapack.qms.clearance.LineClearanceResponse;
+import com.pharmapack.qms.closing.*;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.pmc.PmcResponses;
 import com.pharmapack.qms.pmc.TransactionType;
@@ -15,6 +16,7 @@ import com.pharmapack.qms.reconciliation.ReconciliationResponse;
 import com.pharmapack.qms.serialization.SerialCount;
 import com.pharmapack.qms.shipper.ShipperTracking;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -30,11 +32,11 @@ public final class ReleaseReadiness {
 
     public record Input(BatchStatus batchStatus, List<LineClearanceResponse> clearances, Production production, ShipperTracking shippers, List<PmcResponses.Movement> materials,
                         List<PmcResponses.Reconciled> materialReconciliations, List<AqlInspectionResponse> aql,
-                        ReconciliationResponse reconciliation, List<DeviationResponse> deviations,
+                        ReconciliationResponse reconciliation, LotClosingResponse.Closing lotClosing, List<DeviationResponse> deviations,
                         List<CapaActionResponse> capas, List<QAReviewResponse> qaReviews, List<SerialCount> serials) {}
 
     public static Readiness evaluate(Input in) {
-        List<Check> checks = List.of(status(in), lineClearance(in), production(in), shippers(in), materials(in), aql(in), reconciliation(in),
+        List<Check> checks = List.of(status(in), lineClearance(in), production(in), shippers(in), materials(in), aql(in), reconciliation(in), lotClosing(in),
                 qualityEvents(in), serialization(in), qaReview(in));
         return new Readiness(checks.stream().noneMatch(c -> c.status() == CheckStatus.FAIL), checks);
     }
@@ -94,6 +96,15 @@ public final class ReleaseReadiness {
                 r == null ? "Not calculated" : r.status());
     }
 
+    /** A yield outside its limits needs a deviation; the quality events check makes sure that it is closed. */
+    private static Check lotClosing(Input in) {
+        var c = in.lotClosing();
+        if (c == null || !LotClosing.CLOSED.equals(c.status())) return check("LOT_CLOSING", "Lot closed", false, c == null ? "Not closed" : "Reopened, not closed again");
+        boolean pass = "PASS".equals(c.yieldResult());
+        return check("LOT_CLOSING", "Lot closed", pass || !in.deviations().isEmpty(), "Yield " + c.yieldPercent() + " %"
+                + (pass ? "" : in.deviations().isEmpty() ? ", outside its limits and no deviation recorded" : ", outside its limits, covered by a deviation"));
+    }
+
     private static Check qualityEvents(Input in) {
         long deviations = in.deviations().stream().filter(d -> !"CLOSED".equals(d.status())).count();
         long capas = in.capas().stream().filter(c -> !"CLOSED".equals(c.status())).count();
@@ -117,6 +128,11 @@ public final class ReleaseReadiness {
         var finals = in.qaReviews().stream().filter(q -> "FINAL".equals(q.reviewType())).toList();
         if (finals.isEmpty()) return check("QA_REVIEW", "Final QA review passed", false, "No FINAL review");
         String decision = finals.getLast().decision();
+        // A review from before the closing did not see the final figures.
+        LocalDateTime reviewed = finals.getLast().reviewDate();
+        if (in.lotClosing() != null && reviewed != null && reviewed.isBefore(in.lotClosing().closedAt())) {
+            return check("QA_REVIEW", "Final QA review passed", false, "The FINAL review is older than the lot closing");
+        }
         return check("QA_REVIEW", "Final QA review passed", "PASS".equals(decision), "Latest FINAL review is " + decision);
     }
 
