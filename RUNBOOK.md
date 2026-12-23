@@ -82,6 +82,9 @@ The simulation intentionally separates the concepts of line control, vision veri
 3. **Materials PMC**: receive a lot, inspect it, release it as QA, then issue it to a batch and reconcile it.
 4. **Planning**: create the packaging order and place the crew.
 5. **Line Clearance**: answer the checklist as one user (for example `supervisor`), approve it as another (`qa_user`). Production cannot start before that.
-6. **Batch Record**: choose the batch, clear the checklist, then release it as `qa_user` or `admin`.
+6. **Shift Handover**: hand a running batch over; another user accepts it. Finish the run on the **Production** tab when the batch is done.
+7. **Batch Record**: choose the batch, clear the checklist, then release it as `qa_user` or `admin`.
 
 Or run everything in containers: `docker compose up --build`, then open `http://localhost:8080`.
+
+**After upgrading:** production runs from earlier versions could not be finished, so they are still running. Finish them on the **Production** tab; until then their line cannot be cleared for another batch.

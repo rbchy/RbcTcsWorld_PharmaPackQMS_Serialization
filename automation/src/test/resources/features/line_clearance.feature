@@ -9,6 +9,7 @@ Feature: Line clearance
       """
     Then the HTTP status is 201
     And I capture the response field "id" as "batchId"
+    And line 2 is free
 
   @gmp @severity=critical @regression
   Scenario: Production is refused until QA approves the line clearance

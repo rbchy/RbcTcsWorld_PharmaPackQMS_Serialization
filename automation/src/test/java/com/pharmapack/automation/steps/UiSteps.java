@@ -11,6 +11,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import io.cucumber.java.en.*;
 import io.restassured.response.Response;
+import org.openqa.selenium.By;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
@@ -42,7 +43,11 @@ public class UiSteps {
             // Screenshot on every UI scenario (failed ones are the important ones); embedded in Cucumber HTML + Allure.
             byte[] png = ((TakesScreenshot) DriverManager.get()).getScreenshotAs(OutputType.BYTES);
             scenario.attach(png, "image/png", (scenario.isFailed() ? "FAILED - " : "") + UiConfig.platform());
-            if (scenario.isFailed()) scenario.log("URL at failure: " + DriverManager.get().getCurrentUrl());
+            if (scenario.isFailed()) {
+                scenario.log("URL at failure: " + DriverManager.get().getCurrentUrl());
+                // The build log shows no pictures: what the user could read says most of it
+                scenario.log("Text on screen: " + DriverManager.get().findElement(By.tagName("body")).getText());
+            }
         } catch (Exception e) {
             scenario.log("Screenshot not captured: " + e.getMessage());
         } finally {

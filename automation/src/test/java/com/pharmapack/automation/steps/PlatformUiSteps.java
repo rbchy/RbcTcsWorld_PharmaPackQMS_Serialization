@@ -48,6 +48,14 @@ public class PlatformUiSteps {
     @When("I approve the newest line clearance")
     public void approveClearance() { lineClearance().approveNewest("Checked at the line"); }
 
+    @When("I hand the run of batch {string} on {string} over from {string} to {string}")
+    public void handOver(String batchNumber, String line, String from, String to) {
+        new ShiftHandoverPage(DriverManager.get()).handOver(batchNumber + " on " + line, from, to, "None");
+    }
+
+    @When("I accept the newest handover")
+    public void acceptHandover() { new ShiftHandoverPage(DriverManager.get()).acceptNewest(); }
+
     @Then("I see the notice {string}")
     public void seeNotice(String text) { lineClearance().waitForNotice(text); }
 

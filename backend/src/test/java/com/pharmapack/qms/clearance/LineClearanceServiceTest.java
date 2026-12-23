@@ -6,6 +6,7 @@ import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.clearance.LineClearanceService.*;
 import com.pharmapack.qms.esignature.SignatureService;
 import com.pharmapack.qms.master.*;
+import com.pharmapack.qms.production.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,9 +25,10 @@ class LineClearanceServiceTest {
     private final LineClearanceRepository clearances = mock(LineClearanceRepository.class);
     private final BatchRepository batches = mock(BatchRepository.class);
     private final LineRepository lines = mock(LineRepository.class);
+    private final ProductionRunRepository runs = mock(ProductionRunRepository.class);
     private final UserRepository users = mock(UserRepository.class);
     private final SignatureService signatures = mock(SignatureService.class);
-    private final LineClearanceService service = new LineClearanceService(clearances, batches, lines, users, mock(AuditTrailService.class), signatures);
+    private final LineClearanceService service = new LineClearanceService(clearances, batches, lines, runs, users, mock(AuditTrailService.class), signatures);
 
     private final User lead = User.builder().id(1L).username("lead").fullName("Lead").build();
     private final User qa = User.builder().id(2L).username("qa").fullName("QA").build();
@@ -41,7 +43,7 @@ class LineClearanceServiceTest {
         line.setLineCode("LINE-03");
         when(batches.findById(7L)).thenReturn(Optional.of(batch));
         when(batches.findById(8L)).thenReturn(Optional.of(other));
-        when(lines.findById(3L)).thenReturn(Optional.of(line));
+        when(lines.findForUpdate(3L)).thenReturn(Optional.of(line));
         when(users.findById(1L)).thenReturn(Optional.of(lead));
         when(users.findById(2L)).thenReturn(Optional.of(qa));
         when(clearances.save(any())).thenAnswer(i -> {
@@ -144,6 +146,13 @@ class LineClearanceServiceTest {
     }
 
     // ------------------------------------------------------------------ production gate
+    @Test
+    void aLineWithARunningBatchCannotBeCleared() {
+        when(runs.findFirstByLineIdAndStatus(3L, "IN_PROGRESS")).thenReturn(Optional.of(ProductionRun.builder().id(4L).batch(other).line(line).build()));
+        assertRefused(409, () -> perform(batch));
+        assertTrue(stored.isEmpty());
+    }
+
     @Test
     void productionNeedsAnApprovedClearance() {
         assertRefused(409, () -> service.requireCleared(batch, line));

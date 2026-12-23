@@ -1,11 +1,32 @@
 package com.pharmapack.qms.production;
-import com.pharmapack.qms.audit.AuditTrailService; import com.pharmapack.qms.batch.*; import com.pharmapack.qms.clearance.LineClearanceService; import com.pharmapack.qms.master.*; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.math.*; import java.time.*; import java.util.*;
-@RestController @RequestMapping("/api/production") public class ProductionController { final ProductionRunRepository rr; final ProductionEntryRepository er; final BatchRepository br; final LineRepository lr; final EquipmentRepository eqr; final AuditTrailService at; final LineClearanceService clearance; public ProductionController(ProductionRunRepository r,ProductionEntryRepository e,BatchRepository b,LineRepository l,EquipmentRepository eq,AuditTrailService a,LineClearanceService c){clearance=c;rr=r;er=e;br=b;lr=l;eqr=eq;at=a;}
- @GetMapping("/runs") public List<ProductionRunResponse> runs(){return rr.findAllWithRefs().stream().map(this::dto).toList();}
- public record RunCreate(Long batchId,Long lineId,Long equipmentId){} @PostMapping("/runs") @ResponseStatus(HttpStatus.CREATED) public ProductionRunResponse run(@RequestBody RunCreate x){if(x.batchId()==null)throw new IllegalArgumentException("batchId is required"); Batch b=br.findById(x.batchId()).orElseThrow(()->new IllegalArgumentException("Batch not found")); if(x.lineId()==null)throw new IllegalArgumentException("lineId is required"); PackagingLine l=lr.findById(x.lineId()).orElseThrow(()->new IllegalArgumentException("Packaging line not found")); Equipment eq=x.equipmentId()==null?null:eqr.findById(x.equipmentId()).orElseThrow(()->new IllegalArgumentException("Equipment not found")); clearance.requireCleared(b,l); ProductionRun saved=rr.save(ProductionRun.builder().batch(b).line(l).equipment(eq).startedAt(LocalDateTime.now()).status("IN_PROGRESS").build()); at.log("CREATE","ProductionRun",saved.getId(),"line",null,l.getLineCode()); return dto(rr.findById(saved.getId()).orElseThrow());}
- public record EntryCreate(Long runId,BigDecimal produced,BigDecimal good,BigDecimal reject,Long operatorId,String remarks){}
- @PostMapping("/entries") @ResponseStatus(HttpStatus.CREATED) public ProductionEntryResponse entry(@RequestBody EntryCreate x){ if(x.produced()==null||x.good()==null||x.reject()==null||x.produced().signum()<0||x.good().signum()<0||x.reject().signum()<0)throw new IllegalArgumentException("Production quantities must be non-negative"); if(x.good().add(x.reject()).compareTo(x.produced())>0)throw new IllegalArgumentException("Good + Reject cannot exceed Produced"); ProductionRun r=rr.findById(x.runId()).orElseThrow(()->new IllegalArgumentException("Production run not found")); ProductionEntry e=new ProductionEntry();e.setProductionRun(r);e.setEntryTime(LocalDateTime.now());e.setQuantityProduced(x.produced());e.setQuantityGood(x.good());e.setQuantityReject(x.reject());e.setOperatorId(x.operatorId());e.setRemarks(x.remarks());ProductionEntry saved=er.save(e);at.log("CREATE","ProductionEntry",saved.getId(),"quantityGood",null,x.good());return entryDto(er.findById(saved.getId()).orElseThrow());}
- @GetMapping("/runs/{id}/entries") public List<ProductionEntryResponse> entries(@PathVariable Long id){return er.findByProductionRunIdOrderByEntryTimeAsc(id).stream().map(this::entryDto).toList();}
- ProductionRunResponse dto(ProductionRun r){return ProductionRunResponse.from(r);}
- ProductionEntryResponse entryDto(ProductionEntry e){return ProductionEntryResponse.from(e);}
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/production")
+public class ProductionController {
+
+    private final ProductionService production;
+
+    public ProductionController(ProductionService production) { this.production = production; }
+
+    @GetMapping("/runs")
+    public List<ProductionRunResponse> runs() { return production.runs(); }
+
+    @PostMapping("/runs")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductionRunResponse start(@RequestBody ProductionService.RunCreate x) { return production.start(x); }
+
+    @PostMapping("/runs/{id}/finish")
+    public ProductionRunResponse finish(@PathVariable Long id, @RequestBody ProductionService.Finish x) { return production.finish(id, x); }
+
+    @GetMapping("/runs/{id}/entries")
+    public List<ProductionEntryResponse> entries(@PathVariable Long id) { return production.entries(id); }
+
+    @PostMapping("/entries")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductionEntryResponse record(@RequestBody ProductionService.EntryCreate x) { return production.record(x); }
 }

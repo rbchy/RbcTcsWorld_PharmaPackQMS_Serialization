@@ -131,6 +131,10 @@ const HELP: Record<string, HelpText> = {
     en: 'Clear the line before a batch starts. Answer every checklist item: PASS, FAIL or N/A; FAIL and N/A need remarks. A second person from QA then approves it with an e-signature. Production cannot start without that approval. Clearing the line for another batch ends the earlier approval.',
     bn: 'ব্যাচ শুরুর আগে লাইন পরিষ্কার নিশ্চিত করো। চেকলিস্টের প্রতিটি প্রশ্নের উত্তর দাও: PASS, FAIL বা N/A; FAIL ও N/A হলে মন্তব্য লিখতে হবে। এরপর QA-র অন্য একজন ই-স্বাক্ষর দিয়ে অনুমোদন করবে। অনুমোদন ছাড়া উৎপাদন শুরু হয় না। অন্য ব্যাচের জন্য লাইন clear করলে আগের অনুমোদন আর চলে না।',
   },
+  'Shift Handover': {
+    en: 'Hand a running production run to the next shift. The system adds up what your shift produced; you add the equipment condition and the open issues (write None if there are none). The run stands still until someone else accepts the handover. Both sides are e-signed.',
+    bn: 'চলমান production run পরের শিফটের হাতে দাও। তোমার শিফটের উৎপাদন সিস্টেম নিজেই যোগ করে; তুমি যন্ত্রের অবস্থা ও বাকি সমস্যা লেখো (না থাকলে None)। অন্য একজন গ্রহণ না করা পর্যন্ত run-এ নতুন এন্ট্রি হয় না। দুই পক্ষেরই ই-স্বাক্ষর থাকে।',
+  },
 };
 
 // Only used if a topic key ever doesn't match one of the 9 tabs above.

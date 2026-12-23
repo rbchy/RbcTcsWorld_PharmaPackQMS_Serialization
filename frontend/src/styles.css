@@ -194,6 +194,7 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
 .lc-answers button[aria-pressed="true"][data-answer="NA"] { background: #44546a; border-color: #44546a; color: white; }
 .form.lc-notes { padding: 0; box-shadow: none; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 560px) { .lc-items li, .form.lc-notes { grid-template-columns: 1fr; } }
+.form.handover { grid-template-columns: 1fr; gap: 8px; margin: 14px 0; }
 @media print {
   header, nav, .topbar, .notice, .no-print { display: none !important; }
   main { max-width: none; padding: 0; }

@@ -64,6 +64,8 @@ class ReleaseReadinessTest {
         assertTrue(evaluate().ready());
     }
 
+    @Test void everyRunMustBeFinished() { production = output("950", run(1L), run(1L, "IN_PROGRESS")); assertBlockedOnlyBy("PRODUCTION"); }
+
     @Test void aBatchWithoutMaterialIsBlocked() { materials = List.of(); assertBlockedOnlyBy("MATERIALS"); }
 
     @Test void everyIssuedLotMustBeReconciled() {
@@ -116,8 +118,9 @@ class ReleaseReadinessTest {
         BigDecimal g = new BigDecimal(good);
         return new Production(List.of(runs), List.of(), g, g, BigDecimal.ZERO);
     }
-    private static ProductionRunResponse run(Long lineId) {
-        return new ProductionRunResponse(lineId, 1L, "B-1", "P", "P", lineId, "LINE-" + lineId, "Line", null, null, null, null, null, "IN_PROGRESS");
+    private static ProductionRunResponse run(Long lineId) { return run(lineId, "COMPLETED"); }
+    private static ProductionRunResponse run(Long lineId, String status) {
+        return new ProductionRunResponse(lineId, 1L, "B-1", "P", "P", lineId, "LINE-" + lineId, "Line", null, null, null, null, null, status);
     }
     private static LineClearanceResponse clearance(Long lineId, ClearanceStatus status) {
         return new LineClearanceResponse(lineId, 1L, "B-1", lineId, "LINE-" + lineId, status, "u", "U", null, null, null, null, List.of());

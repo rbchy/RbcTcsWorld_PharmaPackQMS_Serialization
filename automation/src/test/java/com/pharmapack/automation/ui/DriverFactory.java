@@ -72,10 +72,15 @@ public final class DriverFactory {
     }
 
     // ------------------------------------------------------------------ desktop options
+    /** The demo passwords are on public breach lists; the browser's "change your password" dialog would swallow every click. */
+    private static final java.util.Map<String, Object> NO_PASSWORD_WARNING = java.util.Map.of(
+            "profile.password_manager_leak_detection", false, "credentials_enable_service", false);
+
     private static ChromeOptions chrome() {
         ChromeOptions o = new ChromeOptions();
         o.addArguments("--window-size=1440,900", "--disable-search-engine-choice-screen");
         if (headless()) o.addArguments("--headless=new");
+        o.setExperimentalOption("prefs", NO_PASSWORD_WARNING);
         return o;
     }
 
@@ -89,6 +94,7 @@ public final class DriverFactory {
         EdgeOptions o = new EdgeOptions();
         o.addArguments("--window-size=1440,900");
         if (headless()) o.addArguments("--headless=new");
+        o.setExperimentalOption("prefs", NO_PASSWORD_WARNING);
         return o;
     }
 

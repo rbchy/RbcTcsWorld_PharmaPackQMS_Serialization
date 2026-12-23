@@ -9,6 +9,7 @@ import com.pharmapack.qms.clearance.LineClearanceResponse;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.pmc.PmcResponses;
 import com.pharmapack.qms.pmc.TransactionType;
+import com.pharmapack.qms.production.ProductionRun;
 import com.pharmapack.qms.qa.QAReviewResponse;
 import com.pharmapack.qms.reconciliation.ReconciliationResponse;
 import com.pharmapack.qms.serialization.SerialCount;
@@ -55,8 +56,10 @@ public final class ReleaseReadiness {
     }
 
     private static Check production(Input in) {
+        List<String> running = in.production().runs().stream().filter(r -> ProductionRun.IN_PROGRESS.equals(r.status())).map(r -> "#" + r.id()).toList();
+        if (!running.isEmpty()) return check("PRODUCTION", "Production finished", false, "Still running: " + String.join(", ", running));
         boolean ok = in.production().good().signum() > 0;
-        return check("PRODUCTION", "Production output recorded", ok,
+        return check("PRODUCTION", "Production finished", ok,
                 ok ? in.production().entries().size() + " production entries" : "No good quantity recorded");
     }
 

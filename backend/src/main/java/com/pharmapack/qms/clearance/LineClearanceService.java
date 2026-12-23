@@ -5,6 +5,7 @@ import com.pharmapack.qms.auth.*;
 import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.esignature.SignatureService;
 import com.pharmapack.qms.master.*;
+import com.pharmapack.qms.production.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,15 +27,17 @@ public class LineClearanceService {
     private final LineClearanceRepository clearances;
     private final BatchRepository batches;
     private final LineRepository lines;
+    private final ProductionRunRepository runs;
     private final UserRepository users;
     private final AuditTrailService audit;
     private final SignatureService signatures;
 
     public LineClearanceService(LineClearanceRepository clearances, BatchRepository batches, LineRepository lines,
-                                UserRepository users, AuditTrailService audit, SignatureService signatures) {
+                                ProductionRunRepository runs, UserRepository users, AuditTrailService audit, SignatureService signatures) {
         this.clearances = clearances;
         this.batches = batches;
         this.lines = lines;
+        this.runs = runs;
         this.users = users;
         this.audit = audit;
         this.signatures = signatures;
@@ -54,7 +57,8 @@ public class LineClearanceService {
     @Transactional
     public LineClearanceResponse perform(Perform x) {
         Batch batch = batches.findById(required(x.batchId(), "batchId")).orElseThrow(() -> new IllegalArgumentException("Batch not found"));
-        PackagingLine line = lines.findById(required(x.lineId(), "lineId")).orElseThrow(() -> new IllegalArgumentException("Packaging line not found"));
+        PackagingLine line = lines.findForUpdate(required(x.lineId(), "lineId")).orElseThrow(() -> new IllegalArgumentException("Packaging line not found"));
+        runs.findFirstByLineIdAndStatus(line.getId(), ProductionRun.IN_PROGRESS).ifPresent(r -> { throw conflict(ProductionRun.stillRunning(r)); });
         requireOpen(batch);
         Map<ClearanceCheckItem, Answer> answers = completeAnswers(x.checks());
 

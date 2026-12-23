@@ -2,4 +2,6 @@ package com.pharmapack.qms.production; import org.springframework.data.jpa.repos
  @EntityGraph(attributePaths={"productionRun","productionRun.batch"}) List<ProductionEntry> findByProductionRunBatchIdOrderByIdAsc(Long batchId);
  @Query("select coalesce(sum(e.quantityProduced),0) from ProductionEntry e") java.math.BigDecimal totalProduced();
  @Query("select coalesce(sum(e.quantityGood),0) from ProductionEntry e") java.math.BigDecimal totalGood();
+ boolean existsByProductionRunId(Long runId);
+ List<ProductionEntry> findByProductionRunIdAndIdGreaterThanOrderByIdAsc(Long runId,Long id);
 }

@@ -11,6 +11,7 @@ flowchart LR
     ORD[Packaging order] --> B
     CREW[Crew · shift · overtime] --> B
     LC[Line clearance<br/>QA approved] -->|allows| PROD[Production]
+    PROD <-->|shift handover| PROD2[Next shift]
     PROD --> B
     QUAL[AQL · reconciliation · deviation · CAPA · QA review] --> B
     SER[Serialization · vision] --> B
@@ -28,7 +29,8 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | `pmc` | `/api/pmc/lots`, `/transactions`, `/reconciliations` | Receiving, inspection, disposition, issue, return, reconciliation |
 | `workforce` | `/api/workforce/employees`, `/shifts`, `/assignments` | Employees, shifts, crew placement, overtime |
 | `clearance` | `/api/line-clearances`, `/checklist`, `/{id}/decision` | Line clearance and the production gate |
-| `production` | `/api/packaging-orders` | Packaging orders |
+| `production` | `/api/packaging-orders`, `/api/production/runs`, `/runs/{id}/finish`, `/entries` | Packaging orders, production runs |
+| `handover` | `/api/shift-handovers`, `/{id}/accept` | Shift handover of a running run |
 | `capa` | `/api/capa/{id}/close`, `/api/deviations/{id}/close` | Signed closure |
 | `batchrecord` | `/api/batch-records/{batchId}`, `/release` | Digital Batch Record and release |
 | `dashboard` | `/api/dashboard` | KPIs |
@@ -52,18 +54,23 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | LCL-03 | QA or Admin approves, with an e-signature, and never their own clearance | 403 / 409 | `LineClearanceServiceTest` | `line_clearance.feature`, `ui_platform.feature` |
 | LCL-04 | Production starts only if the latest clearance of the line is approved for that batch | 409 | `LineClearanceServiceTest`, `ProductionControllerTest` | `line_clearance.feature` |
 | LCL-05 | A batch that is released, rejected or on hold cannot be cleared or started | 409 | `LineClearanceServiceTest` | |
+| PRD-01 | One running batch per line; the line is not cleared or started again before that run is finished | 409 | `ProductionServiceTest`, `LineClearanceServiceTest` | `shift_handover.feature` |
+| PRD-02 | A finished run takes no entries; an empty run is finished only with remarks | 409 / 400 | `ProductionServiceTest` | `shift_handover.feature` |
+| HND-01 | A handover holds the totals of the outgoing shift only, and names the open issues | 400 | `ShiftHandoverServiceTest` | `shift_handover.feature` |
+| HND-02 | Another person accepts; both sides sign | 409 | `ShiftHandoverServiceTest` | `shift_handover.feature`, `ui_platform.feature` |
+| HND-03 | No entries and no finish while a handover waits | 409 | `ProductionServiceTest` | `shift_handover.feature` |
+| HND-04 | Only the shift that has the run hands it over | 409 | `ShiftHandoverServiceTest` | |
 | QMS-01 | A deviation closes only after all its CAPA actions | 409 | `ClosureControllerTest` | `batch_record.feature` |
 | DBR-01 | A batch is released only when every check passes | 409 | `ReleaseReadinessTest` | `batch_record.feature`, `ui_platform.feature` |
 | DBR-02 | The status endpoint cannot bypass DBR-01 | 409 | `BatchControllerTest` | `batch_record.feature` |
 | DBR-03 | Only QA or Admin releases, with an e-signature | 403 | | `batch_record.feature` |
 
-**Release checklist:** batch open, line clearance approved for every line used, production output recorded, every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS.
+**Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS.
 
 ## Not done yet
 
 - The source of the other two repositories (PharmaPackQMS and Pharmaceutical PMC / PPES) has not been merged. The PMC module here is new code, written to the platform design. PharmaPackQMS holds no line clearance code, only its tables and form design; the module here follows that design.
-- Ending a production run, so a line cannot be cleared while another batch is still running on it.
-- Carton and shipper tracking, shift handover, lot closing.
+- Carton and shipper tracking, lot closing.
 - Reports centre (Excel), user administration, password re-entry when signing.
 - The Java package stays `com.pharmapack.qms`; the design names `com.pharmapack.mis`.
 - The inspector and the releaser of a lot may be the same person.
