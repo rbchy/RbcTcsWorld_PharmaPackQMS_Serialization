@@ -94,6 +94,20 @@ jobs:
           -DbaseUrl=http://localhost:8080/api
           -DuiBaseUrl=http://localhost:5173
 
+      - name: Restart on a database whose phase 5 was applied by hand
+        run: |
+          pkill -f 'pharmapack-qms-.*jar'; sleep 3
+          M="mysql -h 127.0.0.1 -P 3306 -uroot -proot pharmapack_qms"
+          $M -e "SELECT version, description, success FROM flyway_schema_history; DROP TABLE flyway_schema_history;"
+          nohup java -jar target/pharmapack-qms-*.jar > backend2.log 2>&1 &
+          for i in $(seq 1 45); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/products || true)
+            [ "$code" = "401" ] && break; sleep 2
+          done
+          [ "$code" = "401" ] || { cat backend2.log; exit 1; }
+          test "$($M -N -e 'SELECT MAX(CAST(version AS UNSIGNED)) FROM flyway_schema_history')" = "5"
+          test "$($M -N -e 'SELECT COUNT(*) FROM shifts')" = "3"
+
       # Allure command-line (not the Maven plugin): it writes a self-contained report with index.html
       # at the root, which is what GitHub Pages serves. The Maven plugin wraps it in a Maven-site page.
       - name: Generate Allure report
@@ -144,6 +158,39 @@ jobs:
             **/target/surefire-reports/*.xml
             **/target/failsafe-reports/*.xml
           if-no-files-found: ignore
+
+  # The same app on its two other databases/packagings: embedded H2 (desktop edition) and docker compose.
+  editions:
+    name: Desktop profile & Docker smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: maven }
+      - name: Desktop profile (H2) - API regression
+        run: |
+          mvn -B -ntp -q clean package -DskipTests
+          OPEN_BROWSER=false java -Dspring.profiles.active=desktop -Djava.awt.headless=true -Duser.home="$RUNNER_TEMP" \
+            -jar target/pharmapack-qms-*.jar > desktop.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -H "Content-Type: application/json" \
+              -d '{"username":"admin","password":"admin123"}' http://localhost:8080/api/auth/login || true)
+            [ "$code" = "200" ] && break; sleep 2
+          done
+          [ "$code" = "200" ] || { cat desktop.log; exit 1; }
+          (cd automation && mvn -B -ntp test -DbaseUrl=http://localhost:8080/api) || { tail -100 desktop.log; exit 1; }
+          pkill -f spring.profiles.active=desktop
+      - name: docker compose
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 60); do
+            token=$(curl -s -H "Content-Type: application/json" -d '{"username":"admin","password":"admin123"}' \
+              http://localhost:8080/api/auth/login | jq -r '.token // empty' || true)
+            [ -n "$token" ] && break; sleep 3
+          done
+          curl -sf http://localhost:8080/ > /dev/null && curl -sf -H "Authorization: Bearer $token" http://localhost:8080/api/batch-records/1 | jq -e '.readiness' \
+            || { docker compose logs; exit 1; }
 
   publish-report:
     name: Publish Allure report to GitHub Pages

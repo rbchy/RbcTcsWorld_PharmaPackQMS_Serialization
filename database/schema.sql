@@ -1,7 +1,7 @@
 CREATE DATABASE IF NOT EXISTS pharmapack_qms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE pharmapack_qms;
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS serialized_units,capa_actions,deviations,audit_trails,electronic_signatures,qa_reviews,reconciliations,inspection_defects,defects,aql_inspections,aql_plans,production_entries,production_runs,material_verifications,line_clearance_checks,line_clearances,packaging_orders,batches,packaging_lines,equipment,material_lots,materials,user_roles,users,roles,products;
+DROP TABLE IF EXISTS flyway_schema_history,crew_assignments,shifts,employees,material_reconciliations,material_transactions,material_inspections,suppliers,vision_results,serialization_events,serialized_units,capa_actions,deviations,audit_trails,electronic_signatures,qa_reviews,reconciliations,inspection_defects,defects,aql_inspections,aql_plans,production_entries,production_runs,material_verifications,line_clearance_checks,line_clearances,packaging_orders,batches,packaging_lines,equipment,material_lots,materials,user_roles,users,roles,products;
 SET FOREIGN_KEY_CHECKS=1;
 
 CREATE TABLE roles(id BIGINT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(50) NOT NULL UNIQUE,description VARCHAR(255));

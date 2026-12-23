@@ -72,3 +72,15 @@ Product → Material → Batch → Production → AQL → Reconciliation → QA 
    `cd automation && mvn test -DbaseUrl=http://localhost:8080/api`
 
 The simulation intentionally separates the concepts of line control, vision verification, serialization events, aggregation and QMS/audit data so they can be tested independently with Selenium, REST Assured, Cucumber and JDBC.
+
+
+## Phase 5 setup — Integrated platform (PMC, planning, Digital Batch Record)
+
+1. Start the backend. It updates the MySQL database itself (`db/common/V5__integrated_platform.sql`, recorded in `flyway_schema_history`); there is no SQL to run.
+   Take a backup first if the data matters: `mysqldump -u root -p pharmapack_qms > backup.sql`.
+2. Existing `AVAILABLE` material lots become `RELEASED`. Restart the UI as well.
+3. **Materials PMC**: receive a lot, inspect it, release it as QA, then issue it to a batch and reconcile it.
+4. **Planning**: create the packaging order and place the crew.
+5. **Batch Record**: choose the batch, clear the checklist, then release it as `qa_user` or `admin`.
+
+Or run everything in containers: `docker compose up --build`, then open `http://localhost:8080`.

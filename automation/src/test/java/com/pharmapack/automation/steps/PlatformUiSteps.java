@@ -1,0 +1,52 @@
+package com.pharmapack.automation.steps;
+
+import com.pharmapack.automation.pages.*;
+import com.pharmapack.automation.ui.DriverManager;
+import io.cucumber.java.en.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** UI steps for the integrated-platform screens; UiSteps starts and stops the browser. */
+public class PlatformUiSteps {
+
+    private String lotNumber;
+
+    private MaterialsPmcPage pmc() { return new MaterialsPmcPage(DriverManager.get()); }
+    private BatchRecordPage record() { return new BatchRecordPage(DriverManager.get()); }
+
+    @Given("I open the {string} tab")
+    public void openTab(String tab) { new AppShell(DriverManager.get()).goTo(tab); }
+
+    @When("I receive {int} of material {string} from supplier {string}")
+    public void receive(int quantity, String material, String supplier) {
+        lotNumber = "UI-" + System.currentTimeMillis();
+        pmc().receive(material, supplier, lotNumber, quantity);
+        assertTrue(pmc().waitForNotice("QUARANTINE"));
+        pmc().choose(lotNumber);
+    }
+
+    @Then("the lot cannot be issued")
+    public void cannotIssue() { assertFalse(pmc().issueOffered(), "A quarantined lot must not offer Issue"); }
+
+    @When("the lot passes inspection and is released")
+    public void passAndRelease() {
+        pmc().inspectAsPassed();
+        assertTrue(pmc().waitForNotice("Inspection recorded"));
+        pmc().release("Meets specification");
+    }
+
+    @Then("the lot can be issued")
+    public void canIssue() { pmc().waitForIssueForm(); }
+
+    @When("I open the batch record of {string}")
+    public void openRecord(String batchNumber) { record().open(batchNumber); }
+
+    @Then("the release check {string} is {string}")
+    public void releaseCheck(String code, String status) { assertEquals(status, record().checkStatus(code)); }
+
+    @Then("the batch cannot be released")
+    public void cannotRelease() {
+        record().typeReason("Trying to release early");
+        assertFalse(record().releaseEnabled(), "Release must stay disabled while a check fails");
+    }
+}

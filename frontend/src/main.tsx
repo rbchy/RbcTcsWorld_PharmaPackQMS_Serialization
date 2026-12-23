@@ -6,8 +6,14 @@ import HelpButton from './Help';
 import {
   IconHome, IconDashboard, IconProduct, IconBatch, IconProduction, IconAql,
   IconReconciliation, IconQa, IconDeviation, IconCapa, IconSave, IconUser, IconLogout,
-  IconSerial, IconAudit, IconSignature,
+  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord,
 } from './icons';
+import { SF, TF, Table } from './ui';
+import DashboardPanel from './modules/Dashboard';
+import MaterialsPmc from './modules/MaterialsPmc';
+import Planning from './modules/Planning';
+import BatchRecordScreen from './modules/BatchRecord';
+import CloseRecord from './modules/CloseRecord';
 import { FieldRule, fieldHandler, validateAll, validateDateOrder } from './validation';
 
 // Dev server (vite, :5173) -> API on :8080 of the same host. Bundled desktop/server build -> same origin.
@@ -44,52 +50,22 @@ function storeAuth(auth: AuthUser | null) {
   } catch { /* private-browsing / storage disabled: session still works, just won't persist across reloads */ }
 }
 
-function Table({ rows }: { rows: any[][] }) {
-  return <table><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c ?? ''}</td>)}</tr>)}</tbody></table>;
-}
-
-// Phase 3B — one reusable text/number/date field: renders the label, the input,
-// marks it invalid, and shows the inline error message under it. Every form below
-// is built from this plus plain <select> blocks (selects keep their own markup
-// because their options come from live data — products, batches, plans, etc.).
-function TF({ label, value, error, onChange, onBlur, type = 'text', step, min, placeholder, testId }: {
-  label: string; value: string; error?: string; onChange: (v: string) => void; onBlur?: () => void;
-  type?: string; step?: string; min?: string; placeholder?: string; testId?: string;
-}) {
-  return (
-    <label>
-      {label}
-      <input
-        type={type} step={step} min={min} placeholder={placeholder} value={value} data-testid={testId}
-        className={error ? 'field-invalid' : ''}
-        onChange={e => onChange(e.target.value)}
-        onBlur={onBlur}
-      />
-      {error && <span className="field-error">{error}</span>}
-    </label>
-  );
-}
-// Wraps a <select> (passed as children) with the same invalid/error treatment as TF.
-function SF({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <label>
-      {label}
-      {React.isValidElement(children)
-        ? React.cloneElement(children as React.ReactElement<any>, { className: [((children as React.ReactElement<any>).props.className || ''), error ? 'field-invalid' : ''].filter(Boolean).join(' ') })
-        : children}
-      {error && <span className="field-error">{error}</span>}
-    </label>
-  );
-}
-
 const TAB_ICONS: Record<string, (p: { size?: number }) => React.ReactElement> = {
   Dashboard: IconDashboard, Products: IconProduct, Batches: IconBatch, Production: IconProduction,
   AQL: IconAql, Reconciliation: IconReconciliation, 'QA Review': IconQa, Deviations: IconDeviation, CAPA: IconCapa,
   Serialization: IconSerial, 'Audit Trail': IconAudit, 'E-Signatures': IconSignature,
+  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning,
 };
-function TABS() {
-  return ['Dashboard', 'Products', 'Batches', 'Production', 'AQL', 'Reconciliation', 'QA Review', 'Deviations', 'CAPA', 'Serialization', 'Audit Trail', 'E-Signatures'];
-}
+// The packaging lifecycle, in the order a batch goes through it.
+const NAV: { group: string; tabs: string[] }[] = [
+  { group: 'Overview', tabs: ['Dashboard', 'Batch Record'] },
+  { group: 'Master data', tabs: ['Products', 'Batches'] },
+  { group: 'Materials', tabs: ['Materials PMC'] },
+  { group: 'Operations', tabs: ['Planning', 'Production'] },
+  { group: 'Quality', tabs: ['AQL', 'Reconciliation', 'QA Review', 'Deviations', 'CAPA'] },
+  { group: 'Traceability', tabs: ['Serialization'] },
+  { group: 'Governance', tabs: ['Audit Trail', 'E-Signatures'] },
+];
 
 // ---- Phase 3B field rules — one object per form, used for validate-on-change,
 // validate-on-blur and validate-on-submit alike (see validation.ts). ----
@@ -518,10 +494,13 @@ function App() {
         </div>
       </div>
     </header>
-    <nav>{TABS().map(x => {
-      const Icon = TAB_ICONS[x];
-      return <button key={x} data-testid={'nav-' + x.toLowerCase().replace(/\s+/g, '-')} className={tab === x ? 'active' : ''} onClick={() => setTab(x)}><Icon size={15} />{x}</button>;
-    })}</nav>
+    <nav>{NAV.map(g => <div className="nav-group" key={g.group} role="group" aria-label={g.group}>
+      <span className="nav-group__label">{g.group}</span>
+      {g.tabs.map(x => {
+        const Icon = TAB_ICONS[x];
+        return <button key={x} data-testid={'nav-' + x.toLowerCase().replace(/\s+/g, '-')} className={tab === x ? 'active' : ''} onClick={() => { setTab(x); notify(''); }}><Icon size={15} />{x}</button>;
+      })}
+    </div>)}</nav>
     <main>
       <div className="topbar">
         <div className="topbar__left">
@@ -536,16 +515,10 @@ function App() {
 
       {msg && <div data-testid="notice" data-kind={msgKind} className={'notice' + (msgKind === 'error' ? ' error' : '')}>{msg}</div>}
 
-      {tab === 'Dashboard' && <>
-        <div className="cards">
-          <div>Products<strong>{products.length}</strong></div>
-          <div>Batches<strong>{batches.length}</strong></div>
-          <div>Open Deviations<strong>{deviations.filter(d => d.status === 'OPEN').length}</strong></div>
-          <div>Backend<strong>MySQL</strong></div>
-        </div>
-        <h2>Workflow</h2>
-        <p>Product → Material → Batch → Line Clearance → Production → AQL → Reconciliation → QA Review → Deviation/CAPA</p>
-      </>}
+      {tab === 'Dashboard' && <DashboardPanel api={api} notify={notify} products={products.length} />}
+      {tab === 'Batch Record' && <BatchRecordScreen api={api} notify={notify} batches={batches} onReleased={load} />}
+      {tab === 'Materials PMC' && <MaterialsPmc api={api} notify={notify} batches={batches} />}
+      {tab === 'Planning' && <Planning api={api} notify={notify} batches={batches} lines={lines} />}
 
       {tab === 'Products' && <>
         <h2>Product Master</h2>
@@ -601,6 +574,8 @@ function App() {
           <button className="primary btn-icon"><IconSave size={16} /> Log Deviation</button>
         </form>
         <Table rows={deviations.map(d => [d.id, d.deviationNumber, d.batchNumber || '', d.title, d.severity, d.status, d.openedAt])} />
+        <CloseRecord api={api} notify={notify} onClosed={load} title="Close a deviation (QA)" path="deviations" field="reason" fieldLabel="Closure reason*"
+          options={deviations.filter(d => d.status !== 'CLOSED').map(d => ({ id: d.id, label: `${d.deviationNumber} - ${d.title}` }))} />
       </>}
 
       {tab === 'QA Review' && <>
@@ -666,6 +641,8 @@ function App() {
           <button className="primary btn-icon"><IconSave size={16} /> Log CAPA Action</button>
         </form>
         <Table rows={capaActions.map(c => [c.id, c.deviationNumber || '', c.actionType, c.status, c.dueDate || '', c.actionDescription])} />
+        <CloseRecord api={api} notify={notify} onClosed={load} title="Close a CAPA action (QA)" path="capa" field="effectivenessResult" fieldLabel="Effectiveness result*"
+          options={capaActions.filter(c => c.status !== 'CLOSED').map(c => ({ id: c.id, label: `#${c.id} ${c.deviationNumber ?? ''} - ${c.actionDescription}` }))} />
       </>}
 
       {tab === 'AQL' && <>

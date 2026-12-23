@@ -115,6 +115,18 @@ const HELP: Record<string, HelpText> = {
     fr: "Enregistrez une signature électronique de style CGMP pour n'importe quel enregistrement : choisissez le Type d'Enregistrement et saisissez son ID, choisissez l'Action (APPROVE / REJECT / RELEASE / CLOSE / REVIEW) et, si vous le souhaitez, expliquez le motif. Le signataire est toujours vous, l'utilisateur connecté ; il est déterminé par votre session et ne peut pas être saisi manuellement, si bien qu'une signature ne peut jamais être enregistrée au nom de quelqu'un d'autre.",
     zh: '为任意记录采集一次CGMP风格的电子签名：选择记录类型并输入其记录ID，选择操作（Action：APPROVE / REJECT / RELEASE / CLOSE / REVIEW），并可选择说明签署理由。签署人始终是当前登录用户本人——该信息取自你的登录会话，无法手动输入更改，因此签名永远无法以他人名义记录。',
   },
+  'Batch Record': {
+    en: 'Choose a batch to see its complete history on one page: order, materials, crew, production, AQL, reconciliation, serialization, deviations, CAPA, QA review, signatures and audit trail. The checklist shows what still blocks release. QA or Admin can release the batch once every check passes; the release is e-signed.',
+    bn: 'একটি ব্যাচ বেছে নিলে তার পুরো ইতিহাস এক পাতায় দেখা যায়: অর্ডার, ম্যাটেরিয়াল, কর্মী, উৎপাদন, AQL, reconciliation, serialization, deviation, CAPA, QA review, স্বাক্ষর ও audit trail। চেকলিস্টে দেখা যায় কোন কারণে release আটকে আছে। সব চেক PASS হলে QA বা Admin ই-স্বাক্ষর দিয়ে ব্যাচ release করতে পারে।',
+  },
+  'Materials PMC': {
+    en: 'Packaging Material Control. A received lot starts in QUARANTINE. Inspect it, then QA releases or rejects it. Only a RELEASED lot that has not expired can be issued to a batch. Return what was not used, then reconcile: Issued = Returned + Used + Rejected.',
+    bn: 'Packaging Material Control। নতুন লট এলে তা QUARANTINE-এ থাকে। পরীক্ষার পর QA সেটা release বা reject করে। শুধু মেয়াদ থাকা RELEASED লট ব্যাচে issue করা যায়। যা ব্যবহার হয়নি তা ফেরত দাও, তারপর হিসাব মেলাও: Issued = Returned + Used + Rejected।',
+  },
+  Planning: {
+    en: 'Create packaging orders for a batch and place employees on a line and shift. The planned quantity cannot exceed the batch lot size. An employee can be placed only once per shift and day; overtime is recorded in minutes.',
+    bn: 'ব্যাচের জন্য packaging order তৈরি করো এবং কর্মীদের লাইন ও শিফটে বসাও। পরিকল্পিত পরিমাণ ব্যাচের lot size-এর বেশি হতে পারবে না। একজন কর্মীকে একই দিনে একই শিফটে একবারই বসানো যায়; ওভারটাইম মিনিটে লেখা হয়।',
+  },
 };
 
 // Only used if a topic key ever doesn't match one of the 9 tabs above.
