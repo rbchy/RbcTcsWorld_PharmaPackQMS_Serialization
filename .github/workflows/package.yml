@@ -52,7 +52,7 @@ jobs:
           mvn -B -ntp clean package -DskipTests
           mkdir -p staging
           cp target/pharmapack-qms-*.jar staging/app.jar
-          unzip -l staging/app.jar | grep -q "BOOT-INF/classes/static/index.html" && echo "UI bundled OK"
+          jar tf staging/app.jar | grep "BOOT-INF/classes/static/index.html" && echo "UI bundled OK"   # not unzip: the Windows runner has none
 
       - name: Smoke test (embedded database, headless)
         run: |
