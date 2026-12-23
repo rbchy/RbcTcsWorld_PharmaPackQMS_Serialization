@@ -68,7 +68,7 @@ public class ApiSteps {
     @Given("I use the API as {string} with password {string}")
     public void useApiAs(String user, String password) {
         Response login = RestAssured.given().contentType("application/json")
-                .body(Map.of("username", user, "password", password)).post(BASE + "/api/auth/login");
+                .body("{\"username\":\"" + user + "\",\"password\":\"" + password + "\"}").post(BASE + "/api/auth/login");
         assertEquals(200, login.statusCode(), "Could not log in as " + user + ": " + login.asString());
         authToken = login.jsonPath().getString("token");
     }
