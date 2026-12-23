@@ -32,3 +32,5 @@ export const IconSignature = ({ size }: IconProps) => <svg {...base(size)}><path
 export const IconRecord = ({ size }: IconProps) => <svg {...base(size)}><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M8.5 13.5 11 16l4.5-5" /></svg>;
 export const IconMaterial = ({ size }: IconProps) => <svg {...base(size)}><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" /><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" /></svg>;
 export const IconPlanning = ({ size }: IconProps) => <svg {...base(size)}><rect x="3" y="5" width="18" height="16" rx="1.5" /><path d="M3 10h18" /><path d="M8 3v4" /><path d="M16 3v4" /></svg>;
+// Line clearance — a ticked checklist.
+export const IconClearance = ({ size }: IconProps) => <svg {...base(size)}><path d="m3 6 1.5 1.5L7 5" /><path d="m3 13 1.5 1.5L7 12" /><path d="M11 6h10" /><path d="M11 13h10" /><path d="M3 20h18" /></svg>;

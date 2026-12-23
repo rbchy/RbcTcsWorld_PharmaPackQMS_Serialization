@@ -13,5 +13,11 @@ public final class TestLogin {
                 "test-user", "n/a", AuthorityUtils.createAuthorityList("ROLE_" + role)));
     }
 
+    /** A known user, for rules that compare people. */
+    public static void as(User user, String role) {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                new AppUserPrincipal(user), "n/a", AuthorityUtils.createAuthorityList("ROLE_" + role)));
+    }
+
     public static void clear() { SecurityContextHolder.clearContext(); }
 }

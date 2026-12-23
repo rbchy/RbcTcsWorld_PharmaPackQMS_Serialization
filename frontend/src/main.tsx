@@ -6,11 +6,12 @@ import HelpButton from './Help';
 import {
   IconHome, IconDashboard, IconProduct, IconBatch, IconProduction, IconAql,
   IconReconciliation, IconQa, IconDeviation, IconCapa, IconSave, IconUser, IconLogout,
-  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord,
+  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance,
 } from './icons';
 import { SF, TF, Table } from './ui';
 import DashboardPanel from './modules/Dashboard';
 import MaterialsPmc from './modules/MaterialsPmc';
+import LineClearance from './modules/LineClearance';
 import Planning from './modules/Planning';
 import BatchRecordScreen from './modules/BatchRecord';
 import CloseRecord from './modules/CloseRecord';
@@ -54,14 +55,14 @@ const TAB_ICONS: Record<string, (p: { size?: number }) => React.ReactElement> = 
   Dashboard: IconDashboard, Products: IconProduct, Batches: IconBatch, Production: IconProduction,
   AQL: IconAql, Reconciliation: IconReconciliation, 'QA Review': IconQa, Deviations: IconDeviation, CAPA: IconCapa,
   Serialization: IconSerial, 'Audit Trail': IconAudit, 'E-Signatures': IconSignature,
-  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning,
+  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance,
 };
 // The packaging lifecycle, in the order a batch goes through it.
 const NAV: { group: string; tabs: string[] }[] = [
   { group: 'Overview', tabs: ['Dashboard', 'Batch Record'] },
   { group: 'Master data', tabs: ['Products', 'Batches'] },
   { group: 'Materials', tabs: ['Materials PMC'] },
-  { group: 'Operations', tabs: ['Planning', 'Production'] },
+  { group: 'Operations', tabs: ['Planning', 'Line Clearance', 'Production'] },
   { group: 'Quality', tabs: ['AQL', 'Reconciliation', 'QA Review', 'Deviations', 'CAPA'] },
   { group: 'Traceability', tabs: ['Serialization'] },
   { group: 'Governance', tabs: ['Audit Trail', 'E-Signatures'] },
@@ -135,6 +136,8 @@ const DOSAGE_FORMS = ['Tablet', 'Capsule', 'Syrup', 'Injection', 'Ointment', 'Cr
 function App() {
   const [auth, setAuth] = useState<AuthUser | null>(() => loadStoredAuth());
   const [tab, setTab] = useState('Dashboard');
+  // On a phone the menu scrolls sideways: keep the active tab in sight.
+  useEffect(() => { document.querySelector('nav button.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [tab]);
   const [msg, setMsg] = useState('');
   const [msgKind, setMsgKind] = useState<'ok' | 'error'>('ok');
 
@@ -519,6 +522,7 @@ function App() {
       {tab === 'Batch Record' && <BatchRecordScreen api={api} notify={notify} batches={batches} onReleased={load} />}
       {tab === 'Materials PMC' && <MaterialsPmc api={api} notify={notify} batches={batches} />}
       {tab === 'Planning' && <Planning api={api} notify={notify} batches={batches} lines={lines} />}
+      {tab === 'Line Clearance' && <LineClearance api={api} notify={notify} batches={batches} lines={lines} />}
 
       {tab === 'Products' && <>
         <h2>Product Master</h2>
@@ -672,6 +676,7 @@ function App() {
 
       {tab === 'Production' && <>
         <h2>Production Run</h2>
+        <p>A run starts only on a line whose latest line clearance is for this batch and approved by QA.</p>
         <form onSubmit={saveRun} className="form">
           <SF label="Batch*" error={runfErrors.batchId}>
             <select value={runf.batchId} onChange={e => setRunf({ ...runf, batchId: e.target.value })}>

@@ -4,9 +4,11 @@ import com.pharmapack.qms.aql.AqlInspectionResponse;
 import com.pharmapack.qms.batch.BatchStatus;
 import com.pharmapack.qms.batchrecord.BatchRecord.*;
 import com.pharmapack.qms.capa.CapaActionResponse;
+import com.pharmapack.qms.clearance.*;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.pmc.PmcResponses.*;
 import com.pharmapack.qms.pmc.TransactionType;
+import com.pharmapack.qms.production.ProductionRunResponse;
 import com.pharmapack.qms.qa.QAReviewResponse;
 import com.pharmapack.qms.reconciliation.ReconciliationResponse;
 import com.pharmapack.qms.serialization.SerialCount;
@@ -21,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class ReleaseReadinessTest {
 
     private BatchStatus status = BatchStatus.QA_REVIEW;
-    private Production production = output("950");
+    private List<LineClearanceResponse> clearances = List.of(clearance(1L, ClearanceStatus.APPROVED));
+    private Production production = output("950", run(1L));
     private List<Movement> materials = List.of(issue(1L, "ML-1"));
     private List<Reconciled> materialRecs = List.of(reconciled(1L, "RECONCILED"));
     private List<AqlInspectionResponse> aql = List.of(aql("ACCEPT"));
@@ -32,7 +35,7 @@ class ReleaseReadinessTest {
     private List<SerialCount> serials = List.of(new SerialCount("UNIT", "AGGREGATED", 10L));
 
     private Readiness evaluate() {
-        return ReleaseReadiness.evaluate(new ReleaseReadiness.Input(status, production, materials, materialRecs, aql,
+        return ReleaseReadiness.evaluate(new ReleaseReadiness.Input(status, clearances, production, materials, materialRecs, aql,
                 reconciliation, deviations, capas, reviews, serials));
     }
 
@@ -49,7 +52,17 @@ class ReleaseReadinessTest {
 
     @Test void aBatchIsNotReleasedTwice() { status = BatchStatus.RELEASED; assertBlockedOnlyBy("BATCH_STATUS"); }
 
-    @Test void productionOutputIsNeeded() { production = output("0"); assertBlockedOnlyBy("PRODUCTION"); }
+    @Test void productionOutputIsNeeded() { production = output("0", run(1L)); assertBlockedOnlyBy("PRODUCTION"); }
+
+    @Test void everyLineUsedNeedsAnApprovedClearance() {
+        clearances = List.of(clearance(1L, ClearanceStatus.PENDING));
+        assertBlockedOnlyBy("LINE_CLEARANCE");
+        clearances = List.of(clearance(1L, ClearanceStatus.APPROVED));
+        production = output("950", run(1L), run(2L));
+        assertBlockedOnlyBy("LINE_CLEARANCE");
+        clearances = List.of(clearance(1L, ClearanceStatus.APPROVED), clearance(2L, ClearanceStatus.REJECTED), clearance(2L, ClearanceStatus.APPROVED));
+        assertTrue(evaluate().ready());
+    }
 
     @Test void aBatchWithoutMaterialIsBlocked() { materials = List.of(); assertBlockedOnlyBy("MATERIALS"); }
 
@@ -99,9 +112,15 @@ class ReleaseReadinessTest {
     @Test void onlyAFinalQaReviewCounts() { reviews = List.of(review("IPQC", "PASS")); assertBlockedOnlyBy("QA_REVIEW"); }
 
     // ------------------------------------------------------------------ minimal rows
-    private static Production output(String good) {
+    private static Production output(String good, ProductionRunResponse... runs) {
         BigDecimal g = new BigDecimal(good);
-        return new Production(List.of(), List.of(), g, g, BigDecimal.ZERO);
+        return new Production(List.of(runs), List.of(), g, g, BigDecimal.ZERO);
+    }
+    private static ProductionRunResponse run(Long lineId) {
+        return new ProductionRunResponse(lineId, 1L, "B-1", "P", "P", lineId, "LINE-" + lineId, "Line", null, null, null, null, null, "IN_PROGRESS");
+    }
+    private static LineClearanceResponse clearance(Long lineId, ClearanceStatus status) {
+        return new LineClearanceResponse(lineId, 1L, "B-1", lineId, "LINE-" + lineId, status, "u", "U", null, null, null, null, List.of());
     }
     private static Movement issue(Long lotId, String lot) {
         return new Movement(lotId, lotId, lot, "MAT-001", "Carton", "Demo", 1L, "B-1", TransactionType.ISSUE, BigDecimal.TEN, "EA", 1L, null, null);

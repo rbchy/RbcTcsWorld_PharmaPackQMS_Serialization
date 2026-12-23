@@ -12,6 +12,7 @@ public class PlatformUiSteps {
     private String lotNumber;
 
     private MaterialsPmcPage pmc() { return new MaterialsPmcPage(DriverManager.get()); }
+    private LineClearancePage lineClearance() { return new LineClearancePage(DriverManager.get()); }
     private BatchRecordPage record() { return new BatchRecordPage(DriverManager.get()); }
 
     @Given("I open the {string} tab")
@@ -37,6 +38,21 @@ public class PlatformUiSteps {
 
     @Then("the lot can be issued")
     public void canIssue() { pmc().waitForIssueForm(); }
+
+    @When("I clear {string} for batch {string}")
+    public void clearLine(String line, String batchNumber) {
+        lineClearance().performAllPass(batchNumber, line);
+        lineClearance().waitForNotice("waiting for QA");
+    }
+
+    @When("I approve the newest line clearance")
+    public void approveClearance() { lineClearance().approveNewest("Checked at the line"); }
+
+    @Then("I see the notice {string}")
+    public void seeNotice(String text) { lineClearance().waitForNotice(text); }
+
+    @When("I log out")
+    public void logOut() { new AppShell(DriverManager.get()).logout(); }
 
     @When("I open the batch record of {string}")
     public void openRecord(String batchNumber) { record().open(batchNumber); }

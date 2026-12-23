@@ -12,9 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 import static com.pharmapack.qms.common.Checks.*;
 
@@ -24,9 +22,6 @@ import static com.pharmapack.qms.common.Checks.*;
  */
 @Service
 public class PmcService {
-
-    /** A batch in one of these states takes no more material movements. */
-    private static final Set<BatchStatus> CLOSED_BATCH = EnumSet.of(BatchStatus.RELEASED, BatchStatus.REJECTED, BatchStatus.HOLD);
 
     private final MaterialLotRepository lots;
     private final MaterialInspectionRepository inspections;
@@ -232,7 +227,7 @@ public class PmcService {
     private Batch openBatch(Long batchId) {
         required(batchId, "batchId");
         Batch b = batches.findById(batchId).orElseThrow(() -> new IllegalArgumentException("Batch not found"));
-        if (CLOSED_BATCH.contains(b.getBatchStatus())) {
+        if (b.getBatchStatus() != null && b.getBatchStatus().isClosed()) {
             throw conflict("Batch " + b.getBatchNumber() + " is " + b.getBatchStatus() + "; its material can no longer change");
         }
         return b;

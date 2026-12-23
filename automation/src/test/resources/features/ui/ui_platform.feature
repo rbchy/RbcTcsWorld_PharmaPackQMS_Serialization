@@ -19,3 +19,16 @@ Feature: Integrated platform screens
     Then the release check "BATCH_STATUS" is "PASS"
     And the release check "QA_REVIEW" is "FAIL"
     And the batch cannot be released
+
+  @gmp @severity=critical
+  Scenario: A line clearance needs a second person
+    Given I am logged in as "admin" with password "admin123"
+    And I open the "Line Clearance" tab
+    When I clear "LINE-02 - Packaging Line 02" for batch "BATCH-DEMO-002"
+    And I approve the newest line clearance
+    Then I see the notice "A second person must decide"
+    When I log out
+    Given I am logged in as "qa_user" with password "qa123"
+    And I open the "Line Clearance" tab
+    When I approve the newest line clearance
+    Then I see the notice "Line clearance approved and signed"

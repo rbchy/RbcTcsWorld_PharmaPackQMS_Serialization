@@ -183,6 +183,17 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
   .nav-group__label { display: none; }
   nav button { white-space: nowrap; }
 }
+/* Line clearance checklist: one question per card row, answers as large touch targets */
+.lc-items { list-style: none; margin: 0 0 14px; padding: 0; background: white; border-radius: 10px; }
+.lc-items li { padding: 14px 16px; border-bottom: 1px solid #e5eaf0; display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; }
+.lc-items li:last-child { border-bottom: 0; }
+.lc-answers { display: flex; gap: 6px; }
+.lc-answers button { min-width: 58px; min-height: 40px; border: 1px solid #b9c5d3; border-radius: 8px; background: white; font-weight: 700; cursor: pointer; }
+.lc-answers button[aria-pressed="true"][data-answer="PASS"] { background: #14532d; border-color: #14532d; color: white; }
+.lc-answers button[aria-pressed="true"][data-answer="FAIL"] { background: #8f1d1d; border-color: #8f1d1d; color: white; }
+.lc-answers button[aria-pressed="true"][data-answer="NA"] { background: #44546a; border-color: #44546a; color: white; }
+.form.lc-notes { padding: 0; box-shadow: none; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .lc-items li, .form.lc-notes { grid-template-columns: 1fr; } }
 @media print {
   header, nav, .topbar, .notice, .no-print { display: none !important; }
   main { max-width: none; padding: 0; }
