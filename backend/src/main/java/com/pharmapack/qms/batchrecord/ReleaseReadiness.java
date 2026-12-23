@@ -13,6 +13,7 @@ import com.pharmapack.qms.production.ProductionRun;
 import com.pharmapack.qms.qa.QAReviewResponse;
 import com.pharmapack.qms.reconciliation.ReconciliationResponse;
 import com.pharmapack.qms.serialization.SerialCount;
+import com.pharmapack.qms.shipper.ShipperTracking;
 
 import java.util.*;
 
@@ -27,13 +28,13 @@ public final class ReleaseReadiness {
 
     private ReleaseReadiness() {}
 
-    public record Input(BatchStatus batchStatus, List<LineClearanceResponse> clearances, Production production, List<PmcResponses.Movement> materials,
+    public record Input(BatchStatus batchStatus, List<LineClearanceResponse> clearances, Production production, ShipperTracking shippers, List<PmcResponses.Movement> materials,
                         List<PmcResponses.Reconciled> materialReconciliations, List<AqlInspectionResponse> aql,
                         ReconciliationResponse reconciliation, List<DeviationResponse> deviations,
                         List<CapaActionResponse> capas, List<QAReviewResponse> qaReviews, List<SerialCount> serials) {}
 
     public static Readiness evaluate(Input in) {
-        List<Check> checks = List.of(status(in), lineClearance(in), production(in), materials(in), aql(in), reconciliation(in),
+        List<Check> checks = List.of(status(in), lineClearance(in), production(in), shippers(in), materials(in), aql(in), reconciliation(in),
                 qualityEvents(in), serialization(in), qaReview(in));
         return new Readiness(checks.stream().noneMatch(c -> c.status() == CheckStatus.FAIL), checks);
     }
@@ -61,6 +62,13 @@ public final class ReleaseReadiness {
         boolean ok = in.production().good().signum() > 0;
         return check("PRODUCTION", "Production finished", ok,
                 ok ? in.production().entries().size() + " production entries" : "No good quantity recorded");
+    }
+
+    /** Applies only to a batch with a packing plan. */
+    private static Check shippers(Input in) {
+        if (in.shippers().plan() == null) return new Check("SHIPPERS", "Shippers logged", CheckStatus.NOT_APPLICABLE, "This batch has no packing plan");
+        return check("SHIPPERS", "Shippers logged", in.shippers().goodShippers() > 0,
+                in.shippers().goodShippers() + " of " + in.shippers().plannedShippers() + " planned shippers, " + in.shippers().voided() + " voided");
     }
 
     private static Check materials(Input in) {

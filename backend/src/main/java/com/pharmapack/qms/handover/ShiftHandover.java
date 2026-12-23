@@ -40,6 +40,10 @@ public class ShiftHandover {
     @Column(name = "last_entry_id", nullable = false)
     private Long lastEntryId;
 
+    /** The last shipper number at handover; the next shift starts at this number + 1. Null without a packing plan. */
+    @Column(name = "last_shipper_number")
+    private Long lastShipperNumber;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "equipment_condition", nullable = false)
     private EquipmentCondition equipmentCondition;

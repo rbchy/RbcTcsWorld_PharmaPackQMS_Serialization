@@ -56,6 +56,12 @@ public class PlatformUiSteps {
     @When("I accept the newest handover")
     public void acceptHandover() { new ShiftHandoverPage(DriverManager.get()).acceptNewest(); }
 
+    @When("I log shippers for {string} at {string} up to number {int}")
+    public void logShippers(String shift, String checkpoint, int last) { new ShipperPage(DriverManager.get()).log(shift, checkpoint, last); }
+
+    @Then("the next shipper number is {string}")
+    public void nextShipper(String number) { new ShipperPage(DriverManager.get()).waitForFirstNumber(number); }
+
     @Then("I see the notice {string}")
     public void seeNotice(String text) { lineClearance().waitForNotice(text); }
 

@@ -3,7 +3,7 @@ import { Badge, DataTable, ModuleProps, SF, TF, num, when } from '../ui';
 
 type Run = { id: number; batchNumber: string | null; lineCode: string | null; status: string };
 type Shift = { id: number; shiftName: string };
-type Handover = { id: number; runId: number; batchNumber: string; lineCode: string; fromShift: string; toShift: string; quantityProduced: number; quantityGood: number; quantityReject: number;
+type Handover = { id: number; runId: number; batchNumber: string; lineCode: string; fromShift: string; toShift: string; quantityProduced: number; quantityGood: number; quantityReject: number; lastShipperNumber: number | null;
   equipmentCondition: string; openIssues: string; instructions: string | null; status: string; handedOverBy: string; handedOverAt: string; acceptedBy: string | null; acceptedAt: string | null };
 
 const EMPTY = { runId: '', fromShiftId: '', toShiftId: '', equipmentCondition: 'RUNNING', openIssues: '', instructions: '' };
@@ -45,6 +45,7 @@ export default function ShiftHandover({ api, notify, runs: known }: ModuleProps 
       {pending.map(p => <div className="form handover" key={p.id}>
         <strong>{p.batchNumber} on {p.lineCode}: {p.fromShift} to {p.toShift}</strong>
         <div>Produced {p.quantityProduced}, good {p.quantityGood}, reject {p.quantityReject}. Equipment <Badge value={p.equipmentCondition} /></div>
+        {p.lastShipperNumber !== null && <div>Last shipper number {p.lastShipperNumber}, your shift starts at {p.lastShipperNumber + 1}</div>}
         <div>Open issues: {p.openIssues}</div>
         {p.instructions && <div>Instructions: {p.instructions}</div>}
         <div>Handed over by {p.handedOverBy} at {when(p.handedOverAt)}</div>

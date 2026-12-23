@@ -7,6 +7,7 @@ import com.pharmapack.qms.esignature.SignatureService;
 import com.pharmapack.qms.handover.ShiftHandoverService.*;
 import com.pharmapack.qms.master.PackagingLine;
 import com.pharmapack.qms.production.*;
+import com.pharmapack.qms.shipper.ShipperNumbers;
 import com.pharmapack.qms.workforce.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.function.Executable;
@@ -25,9 +26,10 @@ class ShiftHandoverServiceTest {
     private final ProductionRunRepository runs = mock(ProductionRunRepository.class);
     private final ProductionEntryRepository entries = mock(ProductionEntryRepository.class);
     private final ShiftRepository shifts = mock(ShiftRepository.class);
+    private final ShipperNumbers shippers = mock(ShipperNumbers.class);
     private final UserRepository users = mock(UserRepository.class);
     private final SignatureService signatures = mock(SignatureService.class);
-    private final ShiftHandoverService service = new ShiftHandoverService(handovers, runs, entries, shifts, users, mock(AuditTrailService.class), signatures);
+    private final ShiftHandoverService service = new ShiftHandoverService(handovers, runs, entries, shifts, shippers, users, mock(AuditTrailService.class), signatures);
 
     private final User outgoing = User.builder().id(1L).username("out").fullName("Outgoing").build();
     private final User incoming = User.builder().id(2L).username("in").fullName("Incoming").build();
@@ -83,7 +85,9 @@ class ShiftHandoverServiceTest {
     void eachShiftHandsOverOnlyItsOwnOutput() {
         produce("100", "98", "2");
         produce("50", "50", "0");
+        when(shippers.lastNumber(1L)).thenReturn(40L);
         var first = handOver(1, 2);
+        assertEquals(40L, first.lastShipperNumber());
         assertEquals(new BigDecimal("150"), first.quantityProduced());
         assertEquals(new BigDecimal("2"), first.quantityReject());
         accept(first.id());

@@ -30,6 +30,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | `workforce` | `/api/workforce/employees`, `/shifts`, `/assignments` | Employees, shifts, crew placement, overtime |
 | `clearance` | `/api/line-clearances`, `/checklist`, `/{id}/decision` | Line clearance and the production gate |
 | `production` | `/api/packaging-orders`, `/api/production/runs`, `/runs/{id}/finish`, `/entries` | Packaging orders, production runs |
+| `shipper` | `/api/shipper-tracking/{batchId}`, `/plan`, `/logs`, `/logs/{id}/correction` | Packing plan, shipper numbers per checkpoint and shift |
 | `handover` | `/api/shift-handovers`, `/{id}/accept` | Shift handover of a running run |
 | `capa` | `/api/capa/{id}/close`, `/api/deviations/{id}/close` | Signed closure |
 | `batchrecord` | `/api/batch-records/{batchId}`, `/release` | Digital Batch Record and release |
@@ -60,17 +61,23 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | HND-02 | Another person accepts; both sides sign | 409 | `ShiftHandoverServiceTest` | `shift_handover.feature`, `ui_platform.feature` |
 | HND-03 | No entries and no finish while a handover waits | 409 | `ProductionServiceTest` | `shift_handover.feature` |
 | HND-04 | Only the shift that has the run hands it over | 409 | `ShiftHandoverServiceTest` | |
+| SHP-01 | The first shipper number is the last recorded number of the batch + 1; the user cannot enter it | | `ShipperServiceTest` | `shipper_tracking.feature`, `ui_platform.feature` |
+| SHP-02 | Checkpoints go forward only; another shift logs only after a handover | 409 | `ShipperServiceTest` | `shipper_tracking.feature` |
+| SHP-03 | Nothing packed, voided shippers, or more than planned need remarks | 400 | `ShipperServiceTest` | `shipper_tracking.feature` |
+| SHP-04 | The packing plan is fixed from the first logged shipper on | 409 | `ShipperServiceTest` | `shipper_tracking.feature` |
+| SHP-05 | Only the newest entry is corrected, with a reason, and not after a signed handover | 409 | `ShipperServiceTest` | `shipper_tracking.feature` |
 | QMS-01 | A deviation closes only after all its CAPA actions | 409 | `ClosureControllerTest` | `batch_record.feature` |
 | DBR-01 | A batch is released only when every check passes | 409 | `ReleaseReadinessTest` | `batch_record.feature`, `ui_platform.feature` |
 | DBR-02 | The status endpoint cannot bypass DBR-01 | 409 | `BatchControllerTest` | `batch_record.feature` |
 | DBR-03 | Only QA or Admin releases, with an e-signature | 403 | | `batch_record.feature` |
 
-**Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS.
+**Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, shippers logged (when the batch has a packing plan), every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS.
 
 ## Not done yet
 
 - The source of the other two repositories (PharmaPackQMS and Pharmaceutical PMC / PPES) has not been merged. The PMC module here is new code, written to the platform design. PharmaPackQMS holds no line clearance code, only its tables and form design; the module here follows that design.
-- Carton and shipper tracking, lot closing.
+- Lot closing; pallet and shipper labels.
+- One shipper number sequence per batch: a batch that runs on two lines at the same time shares it.
 - Reports centre (Excel), user administration, password re-entry when signing.
 - The Java package stays `com.pharmapack.qms`; the design names `com.pharmapack.mis`.
 - The inspector and the releaser of a lot may be the same person.
