@@ -10,7 +10,16 @@ public class AppShell extends BasePage {
     public boolean isLoaded() { return visible("nav-dashboard").isDisplayed() && visible("logout").isDisplayed(); }
 
     /** tab = the visible tab name, e.g. "Serialization", "Audit Trail". */
-    public void goTo(String tab) { click("nav-" + tab.toLowerCase().replaceAll("\\s+", "-")); }
+    public void goTo(String tab) {
+        String id = "nav-" + tab.toLowerCase().replaceAll("\\s+", "-");
+        // The menu can re-wrap while the page settles after login, so a click may land beside the button: check and repeat.
+        wait.until(d -> {
+            if (!isActive(id)) click(id);
+            return isActive(id);
+        });
+    }
+
+    private boolean isActive(String id) { return "page".equals(visible(id).getAttribute("aria-current")); }
 
     public void logout() { click("logout"); }
 

@@ -503,7 +503,7 @@ function App() {
       <span className="nav-group__label">{g.group}</span>
       {g.tabs.map(x => {
         const Icon = TAB_ICONS[x];
-        return <button key={x} data-testid={'nav-' + x.toLowerCase().replace(/\s+/g, '-')} className={tab === x ? 'active' : ''} onClick={() => { setTab(x); notify(''); }}><Icon size={15} />{x}</button>;
+        return <button key={x} data-testid={'nav-' + x.toLowerCase().replace(/\s+/g, '-')} aria-current={tab === x ? 'page' : undefined} className={tab === x ? 'active' : ''} onClick={() => { setTab(x); notify(''); }}><Icon size={15} />{x}</button>;
       })}
     </div>)}</nav>
     <main>
