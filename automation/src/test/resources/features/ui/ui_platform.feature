@@ -22,6 +22,7 @@ Feature: Integrated platform screens
 
   @gmp @severity=critical
   Scenario: A line clearance needs a second person
+    Given line 2 is free
     Given I am logged in as "admin" with password "admin123"
     And I open the "Line Clearance" tab
     When I clear "LINE-02 - Packaging Line 02" for batch "BATCH-DEMO-002"
@@ -32,3 +33,24 @@ Feature: Integrated platform screens
     And I open the "Line Clearance" tab
     When I approve the newest line clearance
     Then I see the notice "Line clearance approved and signed"
+
+  @gmp @severity=critical
+  Scenario: The next shift accepts a running batch
+    Given line 1 is cleared and approved for batch "1"
+    When I POST "/api/production/runs" with body:
+      """
+      {"batchId":1,"lineId":1}
+      """
+    Then the HTTP status is 201
+    Given I am logged in as "supervisor" with password "super123"
+    And I open the "Shift Handover" tab
+    When I hand the run of batch "BATCH-DEMO-001" on "LINE-01" over from "First Shift" to "Second Shift"
+    Then I see the notice "waiting for the next shift"
+    When I accept the newest handover
+    Then I see the notice "The next shift must accept"
+    When I log out
+    Given I am logged in as "operator" with password "operator123"
+    And I open the "Shift Handover" tab
+    When I accept the newest handover
+    Then I see the notice "Handover accepted and signed"
+    Given line 1 is free

@@ -27,3 +27,9 @@ Feature: Production
   When I GET "/api/production/runs/{{runId}}/entries"
   Then the HTTP status is 200
   And the response body is JSON
+  When I POST "/api/production/runs/{{runId}}/finish" with body:
+    """
+    {"remarks":"Automated run finished"}
+    """
+  Then the HTTP status is 200
+  And the response field "status" equals "COMPLETED"

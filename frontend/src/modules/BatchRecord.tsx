@@ -80,6 +80,10 @@ function Record({ r, reason, setReason, release }: { r: any; reason: string; set
     <DataTable head={['Run', 'Time', 'Produced', 'Good', 'Reject', 'Remarks']} empty="No production entries."
       rows={r.production.entries.map((e: any) => ['#' + e.productionRunId, when(e.entryTime), e.quantityProduced, e.quantityGood, e.quantityReject, e.remarks])} />
 
+    <h3>Shift handovers</h3>
+    <DataTable head={['Time', 'From', 'To', 'Good', 'Reject', 'Open issues', 'Handed over by', 'Accepted by']} empty="No shift handover."
+      rows={r.handovers.map((h: any) => [when(h.handedOverAt), h.fromShift, h.toShift, h.quantityGood, h.quantityReject, h.openIssues, h.handedOverBy, h.acceptedBy ?? 'Not accepted yet'])} />
+
     <h3>AQL results</h3>
     <DataTable head={['Time', 'Plan', 'Sample', 'Defects', 'Result']} empty="No AQL inspection."
       rows={r.aqlInspections.map((a: any) => [when(a.inspectionTime), a.planCode, a.sampleSize, a.defectsFound, <Badge value={a.result} />])} />

@@ -17,6 +17,15 @@ import java.time.LocalDateTime;
 @Builder
 public class ProductionRun {
 
+    public static final String IN_PROGRESS = "IN_PROGRESS";
+    public static final String COMPLETED = "COMPLETED";
+
+    /** The refusal shown when a line is needed for something else; reads the lazy batch and line. */
+    public static String stillRunning(ProductionRun r) {
+        return "Production run #" + r.getId() + " of batch " + r.getBatch().getBatchNumber() + " is still running on line "
+                + r.getLine().getLineCode() + "; finish it first";
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

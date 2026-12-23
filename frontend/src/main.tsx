@@ -6,13 +6,15 @@ import HelpButton from './Help';
 import {
   IconHome, IconDashboard, IconProduct, IconBatch, IconProduction, IconAql,
   IconReconciliation, IconQa, IconDeviation, IconCapa, IconSave, IconUser, IconLogout,
-  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance,
+  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance, IconHandover,
 } from './icons';
-import { SF, TF, Table } from './ui';
+import { SF, TF, Table, when } from './ui';
 import DashboardPanel from './modules/Dashboard';
+import FinishRun from './modules/FinishRun';
 import MaterialsPmc from './modules/MaterialsPmc';
 import LineClearance from './modules/LineClearance';
 import Planning from './modules/Planning';
+import ShiftHandover from './modules/ShiftHandover';
 import BatchRecordScreen from './modules/BatchRecord';
 import CloseRecord from './modules/CloseRecord';
 import { FieldRule, fieldHandler, validateAll, validateDateOrder } from './validation';
@@ -55,14 +57,14 @@ const TAB_ICONS: Record<string, (p: { size?: number }) => React.ReactElement> = 
   Dashboard: IconDashboard, Products: IconProduct, Batches: IconBatch, Production: IconProduction,
   AQL: IconAql, Reconciliation: IconReconciliation, 'QA Review': IconQa, Deviations: IconDeviation, CAPA: IconCapa,
   Serialization: IconSerial, 'Audit Trail': IconAudit, 'E-Signatures': IconSignature,
-  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance,
+  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover,
 };
 // The packaging lifecycle, in the order a batch goes through it.
 const NAV: { group: string; tabs: string[] }[] = [
   { group: 'Overview', tabs: ['Dashboard', 'Batch Record'] },
   { group: 'Master data', tabs: ['Products', 'Batches'] },
   { group: 'Materials', tabs: ['Materials PMC'] },
-  { group: 'Operations', tabs: ['Planning', 'Line Clearance', 'Production'] },
+  { group: 'Operations', tabs: ['Planning', 'Line Clearance', 'Production', 'Shift Handover'] },
   { group: 'Quality', tabs: ['AQL', 'Reconciliation', 'QA Review', 'Deviations', 'CAPA'] },
   { group: 'Traceability', tabs: ['Serialization'] },
   { group: 'Governance', tabs: ['Audit Trail', 'E-Signatures'] },
@@ -522,6 +524,7 @@ function App() {
       {tab === 'Batch Record' && <BatchRecordScreen api={api} notify={notify} batches={batches} onReleased={load} />}
       {tab === 'Materials PMC' && <MaterialsPmc api={api} notify={notify} batches={batches} />}
       {tab === 'Planning' && <Planning api={api} notify={notify} batches={batches} lines={lines} />}
+      {tab === 'Shift Handover' && <ShiftHandover api={api} notify={notify} runs={productionRuns} />}
       {tab === 'Line Clearance' && <LineClearance api={api} notify={notify} batches={batches} lines={lines} />}
 
       {tab === 'Products' && <>
@@ -695,13 +698,14 @@ function App() {
           </SF>
           <button className="primary btn-icon"><IconSave size={16} /> Start Production Run</button>
         </form>
-        <Table rows={productionRuns.map(r => [r.id, r.batchNumber || '', r.lineCode || '', r.equipmentCode || '', r.status, r.startedAt || ''])} />
+        <Table rows={productionRuns.map(r => [r.id, r.batchNumber || '', r.lineCode || '', r.equipmentCode || '', r.status, when(r.startedAt), when(r.endedAt)])} />
+        <FinishRun api={api} notify={notify} runs={productionRuns} onFinished={load} />
 
         <h2>Production Entry</h2>
         <form onSubmit={saveEntry} className="form">
           <SF label="Production Run*" error={entryfErrors.runId}>
             <select value={entryf.runId} onChange={e => setEntryf({ ...entryf, runId: e.target.value })}>
-              <option value="">Select</option>{productionRuns.map(r => <option key={r.id} value={r.id}>#{r.id} - {r.batchNumber} ({r.status})</option>)}
+              <option value="">Select</option>{productionRuns.filter(r => r.status === 'IN_PROGRESS').map(r => <option key={r.id} value={r.id}>#{r.id} - {r.batchNumber} on {r.lineCode}</option>)}
             </select>
           </SF>
           <TF label="Produced*" type="number" step="0.001" min="0" value={entryf.produced} error={entryfErrors.produced} onChange={v => entryfChange('produced')(v)} />

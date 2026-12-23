@@ -52,6 +52,11 @@ Feature: Digital Batch Record
       {"runId":{{runId}},"produced":100,"good":98,"reject":2}
       """
     Then the HTTP status is 201
+    When I POST "/api/production/runs/{{runId}}/finish" with body:
+      """
+      {"remarks":"Batch complete"}
+      """
+    Then the response field "status" equals "COMPLETED"
     # quality
     When I POST "/api/aql/inspections" with body:
       """

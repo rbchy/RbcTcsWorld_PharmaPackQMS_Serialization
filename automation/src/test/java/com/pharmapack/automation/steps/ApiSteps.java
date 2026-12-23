@@ -81,9 +81,30 @@ public class ApiSteps {
         postWithBody("/api/line-clearances", "{\"batchId\":" + batch + ",\"lineId\":" + lineId + ",\"checks\":[" + checks + "]}");
     }
 
+    /** Finishes whatever an earlier scenario left running on the line, accepting an open handover first. */
+    @Given("line {int} is free")
+    public void lineIsFree(int lineId) {
+        String token = authToken;
+        java.util.List<Object> running = authed(RestAssured.given()).get(BASE + "/api/production/runs").jsonPath()
+                .getList("findAll { it.lineId == " + lineId + " && it.status == 'IN_PROGRESS' }.id");
+        for (Object run : running) {
+            java.util.List<Object> waiting = authed(RestAssured.given()).get(BASE + "/api/shift-handovers").jsonPath()
+                    .getList("findAll { it.runId == " + run + " && it.status == 'PENDING' }.id");
+            for (Object h : waiting) {
+                useApiAs("inspector", "inspect123");
+                postWithBody("/api/shift-handovers/" + h + "/accept", "{}");
+                status(200);
+                authToken = token;
+            }
+            postWithBody("/api/production/runs/" + run + "/finish", "{\"remarks\":\"Finished by the test setup\"}");
+            status(200);
+        }
+    }
+
     /** Performed by the current user, approved by qa_user; the scenario then goes on as the current user. */
     @Given("line {int} is cleared and approved for batch {string}")
     public void clearedAndApproved(int lineId, String batch) {
+        lineIsFree(lineId);
         performClearance(lineId, batch);
         status(201);
         String id = r.jsonPath().getString("id");
