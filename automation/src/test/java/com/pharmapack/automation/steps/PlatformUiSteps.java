@@ -118,6 +118,12 @@ public class PlatformUiSteps {
     @Then("the release check {string} is {string}")
     public void releaseCheck(String code, String status) { assertEquals(status, record().checkStatus(code)); }
 
+    @When("I make a demo batch to release myself")
+    public void makeDemo() { new DashboardPage(DriverManager.get()).makeDemoToRelease(); }
+
+    @When("I release the open batch record")
+    public void releaseRecord() { record().release("Shown in the presentation"); }
+
     @Then("the batch cannot be released")
     public void cannotRelease() {
         record().typeReason("Trying to release early");

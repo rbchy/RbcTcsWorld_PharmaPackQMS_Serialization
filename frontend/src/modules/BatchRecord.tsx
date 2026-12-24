@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Badge, DataTable, ModuleProps, SF, TF, when } from '../ui';
 
 type Batch = { id: number; batchNumber: string };
 type Check = { code: string; label: string; status: 'PASS' | 'FAIL' | 'NOT_APPLICABLE'; detail: string };
 
 /** One page with everything recorded against a batch, and the QA release at the top. */
-export default function BatchRecordScreen({ api, notify, batches, onReleased }: ModuleProps & { batches: Batch[]; onReleased: () => void }) {
+export default function BatchRecordScreen({ api, notify, batches, onReleased, initialBatchId }: ModuleProps & { batches: Batch[]; onReleased: () => void; initialBatchId: number | null }) {
   const [batchId, setBatchId] = useState('');
   const [r, setR] = useState<any>(null);
   const [reason, setReason] = useState('');
@@ -15,6 +15,7 @@ export default function BatchRecordScreen({ api, notify, batches, onReleased }: 
     if (!id) return;
     try { setR(await api(`/batch-records/${id}`)); } catch (x: any) { notify(x.message, 'error'); }
   };
+  useEffect(() => { if (initialBatchId !== null) open(String(initialBatchId)); }, []);
   const release = async (e: React.FormEvent) => {
     e.preventDefault();
     try {

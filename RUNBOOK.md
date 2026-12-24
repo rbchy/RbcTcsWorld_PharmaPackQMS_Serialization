@@ -98,3 +98,5 @@ A batch needs a closed lot before release. Close the lot of every unreleased bat
 **User administration:** `admin` opens the **Users** tab, adds a user with a temporary password and passes it on. The user must choose an own password at the first login. Every action that signs a record asks for the password again. API clients send it percent-encoded in the `X-Signature-Password` header.
 
 **Locked users:** five wrong passwords in a row lock a user for 15 minutes. An administrator can unlock earlier in the **Users** tab. Change the numbers with `LOGIN_MAX_FAILURES` and `LOGIN_LOCK_MINUTES`.
+
+**Presentation:** log in as `admin` and press **Make one for me to release** on the Dashboard. The batch record opens with every check passed: show the record, enter a reason, release and sign. The batch stays in the records. Set `DEMO_ENABLED=false` on a system with real records.

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import DemoBatch from './DemoBatch';
 import { DataTable, Badge, ModuleProps } from '../ui';
 
 type Data = { batchesByStatus: Record<string, number>; lotsInQuarantine: number; openDeviations: number; overdueCapa: number;
@@ -6,7 +7,7 @@ type Data = { batchesByStatus: Record<string, number>; lotsInQuarantine: number;
 
 const percent = (v: number | null) => (v === null ? 'No data' : `${v}%`);
 
-export default function DashboardPanel({ api, notify, products }: ModuleProps & { products: number }) {
+export default function DashboardPanel({ api, notify, products, onDemo }: ModuleProps & { products: number; onDemo?: (batchId: number) => void }) {
   const [d, setD] = useState<Data | null>(null);
   useEffect(() => { api('/dashboard').then(setD).catch(e => notify(e.message, 'error')); }, []);
   if (!d) return <p className="empty">Loading…</p>;
@@ -21,6 +22,7 @@ export default function DashboardPanel({ api, notify, products }: ModuleProps & 
       <div>Good yield<strong>{percent(d.goodYieldPercent)}</strong><small>good / produced</small></div>
       <div>AQL acceptance<strong>{percent(d.aqlAcceptPercent)}</strong><small>of all inspections</small></div>
     </div>
+    {onDemo && <DemoBatch api={api} notify={notify} onMade={onDemo} />}
     <h3>Batches by status</h3>
     <DataTable head={['Status', 'Batches']} rows={Object.entries(d.batchesByStatus).filter(([, n]) => n > 0).map(([s, n]) => [<Badge value={s} />, n])} />
     <h3>Lifecycle</h3>

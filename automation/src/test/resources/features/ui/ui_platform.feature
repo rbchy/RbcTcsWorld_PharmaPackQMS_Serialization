@@ -188,3 +188,11 @@ Feature: Integrated platform screens
     When I set the yield limits of the captured product "{{productCode}}" to "97.5" and "101"
     Then I see the notice "Yield limits saved and signed"
     And the product list shows "97.5-101" for the captured product "{{productCode}}"
+
+  @gmp @severity=critical
+  Scenario: A demo batch is made on the dashboard and released on screen
+    Given I am logged in as "admin" with password "admin123"
+    When I make a demo batch to release myself
+    Then the release check "QA_REVIEW" is "PASS"
+    When I release the open batch record
+    Then I see the notice "Batch released and signed"

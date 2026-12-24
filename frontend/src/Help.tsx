@@ -20,8 +20,8 @@ type HelpText = Partial<Record<LangCode, string>>;
 
 const HELP: Record<string, HelpText> = {
   Dashboard: {
-    en: 'Overview of products, batches and open deviations. Use the tabs above to navigate each module of the packaging QMS.',
-    bn: 'প্রোডাক্ট, ব্যাচ এবং খোলা ডেভিয়েশনের সারসংক্ষেপ। উপরের ট্যাব ব্যবহার করে QMS-এর প্রতিটা মডিউলে যাও।',
+    en: 'Overview of products, batches and open deviations. Use the tabs above to navigate each module of the packaging QMS. An administrator can make a complete demo batch here, to show the whole system in a few minutes.',
+    bn: 'প্রোডাক্ট, ব্যাচ এবং খোলা ডেভিয়েশনের সারসংক্ষেপ। উপরের ট্যাব ব্যবহার করে QMS-এর প্রতিটা মডিউলে যাও। Administrator এখান থেকে একটি পূর্ণ demo batch বানাতে পারে, যাতে কয়েক মিনিটে পুরো system দেখানো যায়।',
     hi: 'उत्पादों, बैचों और खुले डिविएशन (deviations) का सारांश। पैकेजिंग QMS के हर मॉड्यूल में जाने के लिए ऊपर दिए गए टैब का उपयोग करें।',
     es: 'Resumen de productos, lotes y desviaciones abiertas. Usa las pestañas de arriba para navegar por cada módulo del sistema de gestión de calidad (QMS) de empaquetado.',
     fr: "Aperçu des produits, des lots et des écarts (déviations) ouverts. Utilisez les onglets ci-dessus pour naviguer dans chaque module du système de gestion de la qualité (QMS) de conditionnement.",
