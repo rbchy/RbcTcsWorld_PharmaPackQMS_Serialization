@@ -189,3 +189,15 @@ Feature: Planning and quality records on screen
       | {{batchNumber}}        |
       | 497                    |
       | INVESTIGATION_REQUIRED |
+
+  @gmp @severity=critical
+  Scenario: The screens offer only what the role may do
+    Given I am logged in as "operator" with password "operator123"
+    And I open the "QA Review" tab
+    Then the screen says "Only an inspector, QA" instead of the form
+    And I open the "Products" tab
+    Then the screen says "Only QA" instead of the form
+    When I log out
+    Given I am logged in as "inspector" with password "inspect123"
+    And I open the "QA Review" tab
+    Then the form "Save QA Review" offers only "IPQC" as "Review Type"

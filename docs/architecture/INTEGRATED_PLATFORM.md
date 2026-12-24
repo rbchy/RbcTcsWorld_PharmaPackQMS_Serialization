@@ -93,6 +93,11 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | USR-02 | A password set by an administrator opens nothing but the change of password | 403 | `JwtAuthFilterTest` | `users.feature`, `ui_platform.feature` |
 | USR-03 | Disabling a user, or a new password, ends all sessions at once | 401 | `JwtAuthFilterTest`, `UserServiceTest` | `users.feature` |
 | USR-05 | Five wrong passwords in a row, at login, signature or change of password, lock a user for 15 minutes; Admin can unlock earlier | 423 | `LoginAttemptsTest`, `SignatureServiceTest` | `users.feature` |
+| ACC-01 | Every change has one rule in `AccessPolicy` that names its roles; a change without a rule is refused | 403 | `AccessPolicyTest` | `access_control.feature` |
+| ACC-02 | An inspector records IPQC reviews; FINAL and LINE_CLEARANCE reviews need QA or Admin | 403 | `QAReviewControllerTest` | `access_control.feature`, `ui_operations.feature` |
+| ACC-03 | Reviewer, inspector, and who opened or calculated a record come from the login, never from the request | | `QAReviewControllerTest` | `access_control.feature` |
+| ACC-04 | A line leader puts a batch on HOLD; only QA lets it go on, rejects it or takes back a released one; a rejection is final | 403 / 409 | `BatchServiceTest` | `access_control.feature` |
+| ACC-05 | An id in a create request never overwrites a product, material, machine or line | | `ProductServiceTest`, `MasterControllerTest` | `access_control.feature` |
 | USR-04 | VIEWER reads everything and changes nothing | 403 | | `users.feature` |
 | DEMO-01 | A demo batch takes the same steps through the same rules as the screens; a broken rule leaves nothing behind | | | `demo_batch.feature` |
 | DEMO-02 | It uses its own product, line, stock and people. The demo people cannot log in, and no demo signature carries the name of a real user | 409 | `DemoActorsTest` | `demo_batch.feature` |

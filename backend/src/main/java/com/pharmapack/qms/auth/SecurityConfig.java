@@ -84,19 +84,21 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/actuator/health").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/**").authenticated()
-                        // VIEWER reads only
-                        .requestMatchers("/api/**").hasAnyRole("ADMIN", "QA", "SUPERVISOR", "OPERATOR", "INSPECTOR")
-                        // everything else is the bundled React UI (index.html, /assets/**) - public static files
-                        .anyRequest().permitAll())
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers("/api/auth/**").permitAll();
+                    auth.requestMatchers("/actuator/health").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/**").authenticated();
+                    AccessPolicy.RULES.forEach(r -> auth.requestMatchers(r.method(), r.path()).hasAnyRole(r.roles()));
+                    // a change without a rule in AccessPolicy is refused
+                    auth.requestMatchers("/api/**").denyAll();
+                    // everything else is the bundled React UI (index.html, /assets/**) - public static files
+                    auth.anyRequest().permitAll();
+                })
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((req, res, e) ->
                                 writeJsonError(res, 401, "UNAUTHORIZED", "Authentication required. Please log in."))
                         .accessDeniedHandler((req, res, e) ->
-                                writeJsonError(res, 403, "FORBIDDEN", "You do not have permission to perform this action.")))
+                                writeJsonError(res, 403, "FORBIDDEN", "Your role does not allow this action.")))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

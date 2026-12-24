@@ -72,6 +72,12 @@ public class ApiSteps {
         r = authed(RestAssured.given().contentType("application/json").body(resolve(body))).put(BASE + resolve(path));
     }
 
+    /** For role checks: the role is refused before the empty body is looked at. */
+    @When("I send {word} {string} without data")
+    public void sendWithoutData(String method, String path) {
+        r = authed(RestAssured.given().contentType("application/json").body("{}")).request(method, BASE + resolve(path));
+    }
+
     /** Lives here because only this class knows the captured values. */
     @When("I choose the captured batch {string} for shipper tracking")
     public void chooseShipperBatch(String batchNumber) {

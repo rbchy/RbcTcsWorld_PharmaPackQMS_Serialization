@@ -27,6 +27,10 @@ public class FormPage extends BasePage {
         }
     }
 
+    public java.util.List<String> options(String label) {
+        return find("//label[starts-with(normalize-space(.), '" + label + "')]//select").findElements(By.tagName("option")).stream().map(o -> o.getText().trim()).toList();
+    }
+
     public void press() { click(find("//button[normalize-space(.)='" + button + "']")); }
 
     public void waitForFieldError(String text) { wait.until(d -> find("").getText().contains(text)); }

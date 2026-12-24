@@ -11,5 +11,5 @@ import com.pharmapack.qms.closing.*; import com.pharmapack.qms.common.Checks; im
   if(st==BatchStatus.RELEASED)throw Checks.conflict("Use POST /api/batch-records/"+id+"/release to release a batch");
   if(st==BatchStatus.PACKAGING_COMPLETED)throw Checks.conflict("Use POST /api/lot-closings/"+id+"/close to complete packaging");
   if(!st.isClosed()&&closings.existsByBatchIdAndStatus(id,LotClosing.CLOSED))throw Checks.conflict("The lot is closed; QA must reopen it before packaging can go on");
-  return s.status(id,st);}
+  return s.changeByHand(id,st);}
 }

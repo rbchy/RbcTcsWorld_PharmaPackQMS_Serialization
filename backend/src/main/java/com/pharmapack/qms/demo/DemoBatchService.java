@@ -167,7 +167,7 @@ public class DemoBatchService {
         actors.as(operator, () -> production.record(new ProductionService.EntryCreate(run, dec("11700"), dec("11500"), dec("200"), operator.user().getId(), "First shift")));
         serialise(operator, id, number, batch.expiryDate());
         Long deviation = actors.as(lead, () -> deviations.create(new DeviationController.Create("DEV-" + number, id, "Blister seal fault at start-up",
-                "Weak seals on 120 blisters after the start. The blisters were rejected and the sealing temperature was corrected.", "MINOR", lead.user().getId())).id());
+                "Weak seals on 120 blisters after the start. The blisters were rejected and the sealing temperature was corrected.", "MINOR")).id());
 
         // ---- handover, second shift
         Long handover = actors.as(lead, () -> handovers.handOver(new ShiftHandoverService.HandOver(run, early.getId(), late.getId(), EquipmentCondition.RUNNING,
@@ -192,7 +192,7 @@ public class DemoBatchService {
 
         // ---- quality: AQL, deviation with its CAPA, lot closing, final review
         actors.as(qa, () -> {
-            aql.create(new AqlController.Create(id, master.aqlPlan().getId(), qa.user().getId(), null, 1, "One print smudge"));
+            aql.create(new AqlController.Create(id, master.aqlPlan().getId(), null, 1, "One print smudge"));
             Long capa = capas.create(new CapaController.Create(deviation, "CORRECTIVE", "Add the sealing temperature to the start-up check", qa.user().getId(), today.plusDays(14))).id();
             closures.closeCapa(capa, new ClosureController.CloseCapa("No weak seal in the 300 blisters checked afterwards"));
             return closures.closeDeviation(deviation, new ClosureController.CloseDeviation("Cause found and corrected"));
@@ -203,7 +203,7 @@ public class DemoBatchService {
         });
         BatchStatus end = actors.as(qa, () -> {
             batches.status(id, BatchStatus.QA_REVIEW);
-            reviews.create(new QAReviewController.Create(id, qa.user().getId(), "FINAL", "PASS", "Record complete"));
+            reviews.create(new QAReviewController.Create(id, "FINAL", "PASS", "Record complete"));
             return release ? records.release(id, "Every check of the batch record passes").batch().batchStatus() : BatchStatus.QA_REVIEW;
         });
         return new Result(id, number, end);

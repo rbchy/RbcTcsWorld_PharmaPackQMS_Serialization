@@ -17,6 +17,13 @@ public final class Checks {
         return value;
     }
 
+    public static String oneOf(String value, String field, String... allowed) {
+        if (!java.util.List.of(allowed).contains(required(value, field))) {
+            throw new IllegalArgumentException(field + " must be one of: " + String.join(", ", allowed));
+        }
+        return value;
+    }
+
     public static BigDecimal positive(BigDecimal value, String field) {
         if (required(value, field).signum() <= 0) throw new IllegalArgumentException(field + " must be greater than zero");
         return value;

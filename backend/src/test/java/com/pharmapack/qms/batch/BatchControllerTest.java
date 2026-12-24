@@ -27,7 +27,7 @@ class BatchControllerTest {
         assertThrows(ResponseStatusException.class, () -> controller.status(1L, new BatchController.Status("PACKAGING_IN_PROGRESS")));
         verifyNoInteractions(service);
         controller.status(1L, new BatchController.Status("HOLD"));
-        verify(service).status(1L, BatchStatus.HOLD);
+        verify(service).changeByHand(1L, BatchStatus.HOLD);
     }
 
     @Test
@@ -35,6 +35,6 @@ class BatchControllerTest {
         assertThrows(IllegalArgumentException.class, () -> controller.status(1L, new BatchController.Status("FLYING")));
         assertThrows(IllegalArgumentException.class, () -> controller.status(1L, new BatchController.Status(null)));
         controller.status(1L, new BatchController.Status("QA_REVIEW"));
-        verify(service).status(1L, BatchStatus.QA_REVIEW);
+        verify(service).changeByHand(1L, BatchStatus.QA_REVIEW);
     }
 }

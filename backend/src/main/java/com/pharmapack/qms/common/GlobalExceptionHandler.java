@@ -5,6 +5,8 @@ package com.pharmapack.qms.common; import org.springframework.http.*; import org
  @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class) ResponseEntity<ApiError> unreadable(org.springframework.http.converter.HttpMessageNotReadableException e){return ResponseEntity.badRequest().body(new ApiError(Instant.now().toString(),400,"BAD_REQUEST","The request body is not valid: check field types and allowed values"));}
  // For example a date in the address that is not a date.
  @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class) ResponseEntity<ApiError> mismatch(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException e){return ResponseEntity.badRequest().body(new ApiError(Instant.now().toString(),400,"BAD_REQUEST","'"+e.getValue()+"' is not a valid value for "+e.getName()));}
+ // For example deleting a product that has batches, or a code that exists already. The database message stays inside.
+ @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class) ResponseEntity<ApiError> integrity(org.springframework.dao.DataIntegrityViolationException e){return ResponseEntity.status(409).body(new ApiError(Instant.now().toString(),409,"CONFLICT","Refused: the record is in use, the value exists already, or a required value is missing"));}
  // Respects the status/reason a controller (e.g. AuthController's login) deliberately chose, instead of
  // falling through to the generic 500 handler below - without this, "throw new ResponseStatusException(401, ...)"
  // was being reported to callers as a 500 Internal Server Error.

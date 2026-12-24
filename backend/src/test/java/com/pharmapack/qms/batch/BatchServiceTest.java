@@ -1,5 +1,7 @@
 package com.pharmapack.qms.batch;
 
+import com.pharmapack.qms.auth.TestLogin;
+import org.springframework.web.server.ResponseStatusException;
 import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.product.*;
 import org.junit.jupiter.api.*;
@@ -62,5 +64,52 @@ class BatchServiceTest {
         service.create("B-1", 1L, new BigDecimal("500"), MADE, EXPIRES);
         assertEquals(BatchStatus.HOLD, service.status(5L, BatchStatus.HOLD).batchStatus());
         verify(audit).log("STATUS_CHANGE", "Batch", 5L, "batchStatus", BatchStatus.CREATED, BatchStatus.HOLD);
+    }
+
+    // ------------------------------------------------------------------ a status chosen by hand
+
+    @AfterEach
+    void logOut() { TestLogin.clear(); }
+
+    private void given(BatchStatus status) {
+        service.create("B-1", 1L, new BigDecimal("500"), MADE, EXPIRES);
+        stored.setBatchStatus(status);
+    }
+
+    private int refusal(BatchStatus to) {
+        BatchStatus before = stored.getBatchStatus();
+        int code = assertThrows(ResponseStatusException.class, () -> service.changeByHand(5L, to)).getStatusCode().value();
+        assertEquals(before, stored.getBatchStatus());
+        return code;
+    }
+
+    @Test
+    void aLineLeaderStopsABatchButOnlyQaLetsItGoOn() {
+        given(BatchStatus.PACKAGING_IN_PROGRESS);
+        TestLogin.as("SUPERVISOR");
+        service.changeByHand(5L, BatchStatus.HOLD);
+        assertEquals(403, refusal(BatchStatus.PACKAGING_IN_PROGRESS));
+        TestLogin.as("QA");
+        assertEquals(BatchStatus.PACKAGING_IN_PROGRESS, service.changeByHand(5L, BatchStatus.PACKAGING_IN_PROGRESS).batchStatus());
+    }
+
+    @Test
+    void onlyQaRejectsABatchAndTheRejectionIsFinal() {
+        given(BatchStatus.PACKAGING_IN_PROGRESS);
+        TestLogin.as("SUPERVISOR");
+        assertEquals(403, refusal(BatchStatus.REJECTED));
+        TestLogin.as("QA");
+        service.changeByHand(5L, BatchStatus.REJECTED);
+        assertEquals(409, refusal(BatchStatus.HOLD));
+    }
+
+    @Test
+    void aReleasedBatchCanOnlyBeTakenBackByQa() {
+        given(BatchStatus.RELEASED);
+        TestLogin.as("SUPERVISOR");
+        assertEquals(403, refusal(BatchStatus.HOLD));
+        TestLogin.as("QA");
+        assertEquals(409, refusal(BatchStatus.PACKAGING_IN_PROGRESS));
+        assertEquals(BatchStatus.HOLD, service.changeByHand(5L, BatchStatus.HOLD).batchStatus());
     }
 }
