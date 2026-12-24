@@ -462,7 +462,7 @@ Run from `automation/` with the backend running, and the frontend too for UI tes
 
 See [`automation/README.md`](automation/README.md). For the Bangla guide with commands for every device, see [`docs/RUN_GUIDE_BN.md`](docs/RUN_GUIDE_BN.md).
 
-For the GMP side, from start-up to lot closing with OEB 1 to 5, QA, supervisor and validation tasks, see the [GMP batch guide](docs/gmp/README.md).
+For the GMP side, from start-up to lot closing with OEB 1 to 5, QA, supervisor and validation tasks, see the [GMP batch guide](docs/gmp/README.md). For the people on the line, see the [line leader and packer guide](docs/gmp/LINE_LEADER_PACKER_GUIDE.md).
 
 </details>
 
