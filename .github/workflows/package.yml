@@ -1,7 +1,7 @@
 # Builds the standalone desktop edition (React UI + Spring Boot + embedded H2 database + its own Java runtime)
 # for Windows, macOS and Linux with jpackage. Nothing needs to be installed on the user's machine.
 #   * Manual run  : Actions > Package desktop apps > Run workflow  -> downloadable artifacts
-#   * Tag  v1.0.0 : same, plus a GitHub Release with the files attached
+#   * Tag  v1.2.3 : same with that version number, plus a GitHub Release with the files attached
 name: Package desktop apps
 
 on:
@@ -39,6 +39,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with: { node-version: "20", cache: npm, cache-dependency-path: frontend/package-lock.json }
+
+      - name: Take the version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          [[ "$V" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]] || { echo "Tag $GITHUB_REF_NAME must look like v1.2.3"; exit 1; }
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
 
       - name: Build React UI
         working-directory: frontend
