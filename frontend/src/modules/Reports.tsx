@@ -54,7 +54,7 @@ export default function Reports({ api, notify }: ModuleProps) {
   return <>
     <h2>Reports</h2>
     <form className="form" onSubmit={e => { e.preventDefault(); download(type); }}>
-      <SF label="Report"><select data-testid="report-type" value={type} onChange={e => { setReport(null); setType(e.target.value); }}>
+      <SF label="Report"><select data-testid="report-type" value={type} onChange={e => setType(e.target.value)}>
         {TYPES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></SF>
       <TF label="From" testId="report-from" type="date" value={from} onChange={setFrom} />
