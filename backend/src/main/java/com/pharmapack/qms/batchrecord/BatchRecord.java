@@ -9,6 +9,7 @@ import com.pharmapack.qms.closing.LotClosingResponse;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.esignature.ElectronicSignatureResponse;
 import com.pharmapack.qms.handover.ShiftHandoverResponse;
+import com.pharmapack.qms.label.BatchLabels;
 import com.pharmapack.qms.pmc.PmcResponses;
 import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.qa.QAReviewResponse;
@@ -32,6 +33,7 @@ public record BatchRecord(
         Production production,
         List<ShiftHandoverResponse> handovers,
         ShipperTracking shippers,
+        BatchLabels labels,
         List<AqlInspectionResponse> aqlInspections,
         /* null until it has been calculated */
         ReconciliationResponse reconciliation,

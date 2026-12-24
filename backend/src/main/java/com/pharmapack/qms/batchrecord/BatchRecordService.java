@@ -11,6 +11,7 @@ import com.pharmapack.qms.closing.*;
 import com.pharmapack.qms.deviation.*;
 import com.pharmapack.qms.esignature.*;
 import com.pharmapack.qms.handover.*;
+import com.pharmapack.qms.label.*;
 import com.pharmapack.qms.pmc.*;
 import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.qa.*;
@@ -39,6 +40,7 @@ public class BatchRecordService {
     private final LineClearanceService clearances;
     private final ShiftHandoverService handovers;
     private final ShipperService shippers;
+    private final LabelService labels;
     private final ProductionRunRepository runs;
     private final ProductionEntryRepository entries;
     private final AqlInspectionRepository aql;
@@ -55,7 +57,7 @@ public class BatchRecordService {
     private final SignatureService signer;
 
     public BatchRecordService(BatchService batches, PackagingOrderRepository orders, PmcService pmc, CrewAssignmentRepository crew,
-                              LineClearanceService clearances, ShiftHandoverService handovers, ShipperService shippers,
+                              LineClearanceService clearances, ShiftHandoverService handovers, ShipperService shippers, LabelService labels,
                               ProductionRunRepository runs, ProductionEntryRepository entries, AqlInspectionRepository aql,
                               ReconciliationRepository reconciliations, LotClosingRepository closings, SerializedUnitRepository units,
                               SerializationEventRepository events, VisionResultRepository vision, DeviationRepository deviations,
@@ -68,6 +70,7 @@ public class BatchRecordService {
         this.clearances = clearances;
         this.handovers = handovers;
         this.shippers = shippers;
+        this.labels = labels;
         this.runs = runs;
         this.entries = entries;
         this.aql = aql;
@@ -94,6 +97,7 @@ public class BatchRecordService {
         var clearanceRows = clearances.list(id);
         var handoverRows = handovers.list(id);
         ShipperTracking shipperLog = shippers.get(id);
+        BatchLabels labelled = labels.get(id);
         Production production = production(id);
         var inspections = aql.findByBatchIdOrderByIdAsc(id).stream().map(AqlInspectionResponse::from).toList();
         var reconciliation = reconciliations.findByBatchId(id).map(ReconciliationResponse::from).orElse(null);
@@ -116,6 +120,8 @@ public class BatchRecordService {
         owned.put("ProductionEntry", ids(production.entries(), ProductionEntryResponse::id));
         owned.put("ShiftHandover", ids(handoverRows, ShiftHandoverResponse::id));
         owned.put("ShipperLog", ids(shipperLog.logs(), ShipperTracking.Log::id));
+        owned.put("Pallet", ids(labelled.pallets(), BatchLabels.PalletRow::id));
+        owned.put("LabelPrint", ids(labelled.prints(), BatchLabels.Print::id));
         owned.put("LotClosing", closing == null ? List.of() : List.of(String.valueOf(closing.id())));
         owned.put("AqlInspection", ids(inspections, AqlInspectionResponse::id));
         owned.put("Deviation", ids(deviationRows, DeviationResponse::id));
@@ -138,7 +144,7 @@ public class BatchRecordService {
         Readiness readiness = ReleaseReadiness.evaluate(new ReleaseReadiness.Input(batch.batchStatus(), clearanceRows, production, shipperLog, movements,
                 materialRecs, inspections, reconciliation, closing, deviationRows, capaRows, reviewRows, serialization.counts()));
 
-        return new BatchRecord(batch, orderRows, movements, materialRecs, crewRows, clearanceRows, production, handoverRows, shipperLog, inspections, reconciliation, closing,
+        return new BatchRecord(batch, orderRows, movements, materialRecs, crewRows, clearanceRows, production, handoverRows, shipperLog, labelled, inspections, reconciliation, closing,
                 serialization, deviationRows, capaRows, reviewRows,
                 signatureRows.stream().map(ElectronicSignatureResponse::from).toList(), trail, readiness);
     }

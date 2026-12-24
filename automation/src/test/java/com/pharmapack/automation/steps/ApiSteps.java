@@ -78,6 +78,11 @@ public class ApiSteps {
         new com.pharmapack.automation.pages.ShipperPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));
     }
 
+    @When("I choose the captured batch {string} for labels")
+    public void chooseLabels(String batchNumber) {
+        new com.pharmapack.automation.pages.LabelsPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));
+    }
+
     @When("I choose the captured batch {string} for lot closing")
     public void chooseLot(String batchNumber) {
         new com.pharmapack.automation.pages.LotClosingPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));

@@ -87,6 +87,12 @@ function Record({ r, reason, setReason, release }: { r: any; reason: string; set
         rows={r.shippers.shifts.map((s: any) => [s.workDate, s.shift, s.lineCode, s.firstNumber, s.lastNumber, s.voided, s.good, s.standard, s.efficiencyPercent])} />
     </> : <p className="empty">No packing plan for this batch.</p>}
 
+    <h3>Pallets and labels</h3>
+    <DataTable head={['Pallet', 'First shipper', 'Last shipper', 'Voided', 'Shippers', 'Units', 'Made by', 'Time']} empty="No pallets."
+      rows={r.labels.pallets.map((p: any) => [p.palletNumber, p.firstShipper, p.lastShipper, p.voided, p.shippers, p.units, p.createdBy, when(p.createdAt)])} />
+    <DataTable head={['Time', 'Label', 'From', 'To', 'Copies', 'Units each', 'Kind', 'Reason', 'Made by']} empty="No labels."
+      rows={r.labels.prints.map((p: any) => [when(p.printedAt), p.type, p.firstNumber, p.lastNumber, p.copies, p.unitsEach, p.reprint ? 'Reprint' : 'First', p.reason, p.printedBy])} />
+
     <h3>Shift handovers</h3>
     <DataTable head={['Time', 'From', 'To', 'Good', 'Reject', 'Last shipper', 'Open issues', 'Handed over by', 'Accepted by']} empty="No shift handover."
       rows={r.handovers.map((h: any) => [when(h.handedOverAt), h.fromShift, h.toShift, h.quantityGood, h.quantityReject, h.lastShipperNumber, h.openIssues, h.handedOverBy, h.acceptedBy ?? 'Not accepted yet'])} />

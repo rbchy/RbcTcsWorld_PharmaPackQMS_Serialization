@@ -4,6 +4,7 @@ import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.auth.*;
 import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.handover.*;
+import com.pharmapack.qms.label.*;
 import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.workforce.*;
 import org.springframework.http.HttpStatus;
@@ -37,9 +38,12 @@ public class ShipperService {
     private final ProductionService production;
     private final UserRepository users;
     private final AuditTrailService audit;
+    private final PalletRepository pallets;
+    private final LabelPrintRepository labels;
 
     public ShipperService(ShipperPlanRepository plans, ShipperLogRepository logs, BatchRepository batches, ShiftRepository shifts,
-                          ShiftHandoverRepository handovers, ProductionService production, UserRepository users, AuditTrailService audit) {
+                          ShiftHandoverRepository handovers, ProductionService production, UserRepository users, AuditTrailService audit,
+                          PalletRepository pallets, LabelPrintRepository labels) {
         this.plans = plans;
         this.logs = logs;
         this.batches = batches;
@@ -48,6 +52,8 @@ public class ShipperService {
         this.production = production;
         this.users = users;
         this.audit = audit;
+        this.pallets = pallets;
+        this.labels = labels;
     }
 
     public record PlanInput(Integer unitsPerCarton, Integer cartonsPerShipper, Long firstShipperNumber, BigDecimal standardPerHour) {}
@@ -79,6 +85,7 @@ public class ShipperService {
         ShipperPlan plan = plans.findForUpdate(batchId).orElseGet(ShipperPlan::new);
         boolean isNew = plan.getId() == null;
         if (!isNew && !logs.findByPlanIdOrderByIdAsc(plan.getId()).isEmpty()) throw conflict("The packing plan cannot change after shippers have been logged");
+        if (!isNew && labels.existsByBatchId(batchId)) throw conflict("The packing plan cannot change after labels have been printed");
         plan.setBatch(batch);
         plan.setUnitsPerCarton(x.unitsPerCarton());
         plan.setCartonsPerShipper(x.cartonsPerShipper());
@@ -139,6 +146,11 @@ public class ShipperService {
         if (signedOver) throw conflict("This entry is part of a signed shift handover and can no longer be corrected");
         String old = range(entry);
         applyNumbers(entry, x.lastNumber(), x.voided(), x.reason(), batch, plan, all.subList(0, all.size() - 1));
+        List<Pallet> stacked = pallets.findByBatchIdOrderByPalletNumberAsc(batch.getId());
+        if (!stacked.isEmpty() && (entry.getLastNumber() < stacked.getLast().getLastShipper()
+                || all.stream().mapToLong(ShipperLog::getVoided).sum() < stacked.stream().mapToLong(Pallet::getVoided).sum())) {
+            throw conflict("Pallet " + stacked.getLast().getPalletNumber() + " already holds shippers up to " + stacked.getLast().getLastShipper() + "; correct the pallet first");
+        }
         logs.save(entry);
         audit.log("CORRECT", "ShipperLog", id, "shippers", old, range(entry) + ": " + x.reason());
         return tracking(batch, plan, all);

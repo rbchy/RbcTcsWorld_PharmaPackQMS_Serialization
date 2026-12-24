@@ -4,6 +4,7 @@ import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.auth.*;
 import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.handover.*;
+import com.pharmapack.qms.label.*;
 import com.pharmapack.qms.master.PackagingLine;
 import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.shipper.ShipperService.*;
@@ -33,7 +34,10 @@ class ShipperServiceTest {
     private final ShiftHandoverRepository handovers = mock(ShiftHandoverRepository.class);
     private final ProductionService production = mock(ProductionService.class);
     private final UserRepository users = mock(UserRepository.class);
-    private final ShipperService service = new ShipperService(plans, logs, batches, shifts, handovers, production, users, mock(AuditTrailService.class));
+    private final PalletRepository pallets = mock(PalletRepository.class);
+    private final LabelPrintRepository labels = mock(LabelPrintRepository.class);
+    private final ShipperService service = new ShipperService(plans, logs, batches, shifts, handovers, production, users, mock(AuditTrailService.class),
+            pallets, labels);
 
     private final User lead = User.builder().id(1L).username("lead").fullName("Lead").build();
     private final Batch batch = Batch.builder().id(7L).batchNumber("B-7").lotSize(new BigDecimal("14400")).build();
@@ -207,5 +211,18 @@ class ShipperServiceTest {
         log(1, 2, 10);
         handedOverTo(2);
         assertRefused(() -> service.correct(1L, new Correction(12L, 0, "too late")));
+    }
+
+    @Test
+    void shippersOnAPalletStayLogged() {
+        log(1, 2, 10);
+        Pallet p = new Pallet();
+        p.setPalletNumber(1);
+        p.setFirstShipper(1L);
+        p.setLastShipper(8L);
+        p.setVoided(0);
+        when(pallets.findByBatchIdOrderByPalletNumberAsc(7L)).thenReturn(List.of(p));
+        assertRefused(() -> service.correct(1L, new Correction(7L, 0, "Miscounted")));
+        assertEquals(9L, service.correct(1L, new Correction(8L, 0, "Miscounted")).nextNumber());
     }
 }

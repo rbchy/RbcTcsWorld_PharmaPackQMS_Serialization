@@ -80,6 +80,23 @@ public class PlatformUiSteps {
     @When("I replace the password {string} by {string}")
     public void replacePassword(String current, String next) { new LoginPage(DriverManager.get()).chooseNewPassword(current, next); }
 
+    private LabelsPage labels() { return new LabelsPage(DriverManager.get()); }
+
+    @When("I make shipper labels up to number {int}")
+    public void makeLabels(int last) { labels().makeShipperLabels(last); }
+
+    @Then("the preview shows a barcode for number {string}")
+    public void preview(String number) {
+        assertTrue(labels().previewCode().endsWith("-" + number), "Preview code was " + labels().previewCode());
+        assertTrue(labels().barsInPreview() > 20, "The preview has no barcode");
+    }
+
+    @When("I check the label in the preview")
+    public void checkPreview() { labels().check(labels().previewCode()); }
+
+    @Then("the check says {string}")
+    public void checkSays(String text) { labels().waitForScan(text); }
+
     @When("I choose the report {string}")
     public void chooseReport(String report) { new ReportsPage(DriverManager.get()).choose(report); }
 

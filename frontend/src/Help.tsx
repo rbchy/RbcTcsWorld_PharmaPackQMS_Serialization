@@ -155,6 +155,10 @@ const HELP: Record<string, HelpText> = {
     en: 'Choose a password of at least 8 characters with a letter and a digit, without your user name in it. You also type it for every electronic signature. Changing it logs you out on all other devices.',
     bn: 'অন্তত ৮ অক্ষরের password বেছে নাও, যাতে একটি অক্ষর ও একটি সংখ্যা থাকে এবং user name না থাকে। প্রতিটি electronic signature-এও এটি লিখতে হয়। বদলালে অন্য সব device থেকে logout হয়ে যাবে।',
   },
+  'Labels': {
+    en: 'Make labels for shippers and pallets. The batch needs a packing plan from Shipper Tracking. Enter the shipper numbers, make the labels, check the preview, then print. Every label is recorded: a number that was labelled before needs a reason. For a part shipper, make its label alone and enter its units. A pallet starts at the shipper after the last pallet and holds only shippers that are logged as packed. To check a label, scan its barcode or type the code below it.',
+    bn: 'Shipper ও pallet-এর label বানাও। Batch-এ আগে Shipper Tracking থেকে packing plan লাগবে। Shipper নম্বর লেখো, label বানাও, preview দেখে নাও, তারপর print করো। প্রতিটি label-এর রেকর্ড থাকে: যে নম্বরের label আগে হয়েছে, সেটি আবার করতে কারণ লাগবে। আংশিক ভরা shipper-এর label আলাদা করে বানাও এবং তার ইউনিট লেখো। আগের pallet-এর শেষ shipper-এর পর থেকে নতুন pallet শুরু হয়, আর তাতে শুধু packed হিসেবে লেখা shipper থাকে। Label যাচাই করতে barcode scan করো বা নিচের code লেখো।',
+  },
 };
 
 // Only used if a topic key ever doesn't match one of the 9 tabs above.
