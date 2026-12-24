@@ -149,6 +149,8 @@ function App() {
   // On a phone the menu scrolls sideways: keep the active tab in sight.
   useEffect(() => { document.querySelector('nav button.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [tab]);
   const [msg, setMsg] = useState('');
+  /** The batch to open in the Batch Record; null when the user goes there by the menu. */
+  const [recordId, setRecordId] = useState<number | null>(null);
   const [signing, setSigning] = useState<Signing | null>(null);
   const [msgKind, setMsgKind] = useState<'ok' | 'error'>('ok');
 
@@ -523,13 +525,13 @@ function App() {
       <span className="nav-group__label">{g.group}</span>
       {g.tabs.map(x => {
         const Icon = TAB_ICONS[x];
-        return <button key={x} data-testid={'nav-' + x.toLowerCase().replace(/\s+/g, '-')} aria-current={tab === x ? 'page' : undefined} className={tab === x ? 'active' : ''} onClick={() => { setTab(x); notify(''); }}><Icon size={15} />{x}</button>;
+        return <button key={x} data-testid={'nav-' + x.toLowerCase().replace(/\s+/g, '-')} aria-current={tab === x ? 'page' : undefined} className={tab === x ? 'active' : ''} onClick={() => { setTab(x); setRecordId(null); notify(''); }}><Icon size={15} />{x}</button>;
       })}
     </div>)}</nav>
     <main>
       <div className="topbar">
         <div className="topbar__left">
-          <button className="chip-btn home" onClick={() => setTab('Dashboard')}><IconHome size={15} /> Home</button>
+          <button className="chip-btn home" onClick={() => { setTab('Dashboard'); setRecordId(null); }}><IconHome size={15} /> Home</button>
           <HelpButton topic={tab} />
         </div>
         <div className="topbar__right">
@@ -541,8 +543,9 @@ function App() {
 
       {msg && <div data-testid="notice" data-kind={msgKind} className={'notice' + (msgKind === 'error' ? ' error' : '')}>{msg}</div>}
 
-      {tab === 'Dashboard' && <DashboardPanel api={api} notify={notify} products={products.length} />}
-      {tab === 'Batch Record' && <BatchRecordScreen api={api} notify={notify} batches={batches} onReleased={load} />}
+      {tab === 'Dashboard' && <DashboardPanel api={api} notify={notify} products={products.length}
+        onDemo={auth.roles.includes('ADMIN') ? async id => { await load(); setRecordId(id); setTab('Batch Record'); } : undefined} />}
+      {tab === 'Batch Record' && <BatchRecordScreen api={api} notify={notify} batches={batches} onReleased={load} initialBatchId={recordId} />}
       {tab === 'Materials PMC' && <MaterialsPmc api={api} notify={notify} batches={batches} />}
       {tab === 'Planning' && <Planning api={api} notify={notify} batches={batches} lines={lines} />}
       {tab === 'Shipper Tracking' && <ShipperTracking api={api} notify={notify} batches={batches} />}

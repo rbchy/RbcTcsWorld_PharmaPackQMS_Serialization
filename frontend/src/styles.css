@@ -209,8 +209,8 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
   td, th { padding: 4px 6px; font-size: 10pt; }
   tr, .checklist li { break-inside: avoid; }
 }
-.form .secondary { grid-column: 1 / -1; min-height: 40px; padding: 10px 16px; border: 1px solid #123b63; border-radius: 7px; background: white; color: #123b63; font: inherit; font-weight: 700; cursor: pointer; }
-.form .secondary:disabled { opacity: .5; cursor: default; }
+.form .secondary, .demo-card .secondary { grid-column: 1 / -1; min-height: 40px; padding: 10px 16px; border: 1px solid #123b63; border-radius: 7px; background: white; color: #123b63; font: inherit; font-weight: 700; cursor: pointer; }
+.form .secondary:disabled, .demo-card .secondary:disabled { opacity: .5; cursor: default; }
 /* Signature dialog, own password, user administration */
 .sign-dialog { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; border: 0; border-radius: 14px; padding: 24px; color: inherit; box-shadow: 0 18px 60px #0b1f3355; }
 .sign-dialog::backdrop { background: #0b1f3399; }
@@ -249,3 +249,8 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
   .label-page:last-child { break-after: auto; }
   .label-sheet--letter .label-page { padding: 0.5in 0.25in 0; }
 }
+/* Demo batch on the dashboard */
+.demo-card { background: white; border-radius: 10px; padding: 16px 18px; margin: 18px 0; }
+.demo-card h3 { margin-top: 0; }
+.demo-card__buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.demo-card__buttons .primary, .demo-card__buttons .secondary { grid-column: auto; }

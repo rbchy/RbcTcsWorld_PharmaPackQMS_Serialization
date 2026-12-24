@@ -17,5 +17,11 @@ public class BatchRecordPage extends BasePage {
 
     public void typeReason(String reason) { type("dbr-reason", reason); }
 
+    public void release(String reason) {
+        typeReason(reason);
+        click("dbr-release");
+        sign();
+    }
+
     public boolean releaseEnabled() { return visible("dbr-release").isEnabled(); }
 }

@@ -37,6 +37,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | `capa` | `/api/capa/{id}/close`, `/api/deviations/{id}/close` | Signed closure |
 | `batchrecord` | `/api/batch-records/{batchId}`, `/release` | Digital Batch Record and release |
 | `report` | `/api/reports/{type}`, `/{type}/excel` | Batch, yield, shipper and material reports, on screen and as .xlsx |
+| `demo` | `/api/demo`, `/api/demo/batch` | Complete demo batch for a presentation |
 | `user` | `/api/users`, `/{id}/status`, `/{id}/reset-password`, `/api/auth/change-password` | User administration, own password |
 | `dashboard` | `/api/dashboard` | KPIs |
 
@@ -93,6 +94,9 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | USR-03 | Disabling a user, or a new password, ends all sessions at once | 401 | `JwtAuthFilterTest`, `UserServiceTest` | `users.feature` |
 | USR-05 | Five wrong passwords in a row, at login, signature or change of password, lock a user for 15 minutes; Admin can unlock earlier | 423 | `LoginAttemptsTest`, `SignatureServiceTest` | `users.feature` |
 | USR-04 | VIEWER reads everything and changes nothing | 403 | | `users.feature` |
+| DEMO-01 | A demo batch takes the same steps through the same rules as the screens; a broken rule leaves nothing behind | | | `demo_batch.feature` |
+| DEMO-02 | It uses its own product, line, stock and people. The demo people cannot log in, and no demo signature carries the name of a real user | 409 | `DemoActorsTest` | `demo_batch.feature` |
+| DEMO-03 | Only Admin starts it, and `DEMO_ENABLED=false` switches it off | 403 / 409 | `DemoBatchServiceTest` | `demo_batch.feature` |
 
 **Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, shippers logged (when the batch has a packing plan), every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, lot closed (a yield outside its limits also needs a deviation), no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS and not older than the lot closing.
 
