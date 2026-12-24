@@ -8,7 +8,7 @@
 
 <!-- ============ STATUS BAR ============ -->
 [![CI](https://github.com/rbchy/RbcTcsWorld_PharmaPackQMS_Serialization/actions/workflows/ci.yml/badge.svg)](https://github.com/rbchy/RbcTcsWorld_PharmaPackQMS_Serialization/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/Tests-323%20%2F%20323%20passed-22c55e?style=for-the-badge&logo=checkmarx&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-388%20%2F%20388%20passed-22c55e?style=for-the-badge&logo=checkmarx&logoColor=white)
 [![Allure](https://img.shields.io/badge/Allure-live%20report-FF6C37?style=for-the-badge)](https://rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization/)
 ![Domain](https://img.shields.io/badge/Domain-Pharma%20Packaging%20%C2%B7%20GMP-155e75?style=for-the-badge)
 
@@ -50,8 +50,8 @@ Every push builds the backend, loads MySQL, starts the API and the React UI, and
 
 | | |
 |---|---|
-| 🧪 **Tests** | 209 unit · 88 Cucumber API · 22 Cucumber UI · 4 JUnit API |
-| ✅ **CI** | 323 / 323 on MySQL, plus the API suite on H2 and a Docker smoke test |
+| 🧪 **Tests** | 237 unit · 124 Cucumber API · 23 Cucumber UI · 4 JUnit API |
+| ✅ **CI** | 388 / 388 on MySQL, plus the API suite on H2 and a Docker smoke test |
 | 🔐 **Security** | JWT login · 6 roles · user administration · audit trail · e-signatures with password |
 | 🖥️ **Editions** | MySQL server · standalone desktop (Windows / macOS / Linux) |
 | 📊 **Reports** | Allure (live on Pages) · Cucumber HTML / JSON / JUnit |
@@ -67,39 +67,39 @@ Every push builds the backend, loads MySQL, starts the API and the React UI, and
 
 | Layer | Tests | What is asserted | Result |
 |---|---:|---|---|
-| 🧩 Backend unit (JUnit 5 + Mockito) | 209 | Serialization state machine · batch creation · Demo people who sign but cannot log in · Yield limits per product · lock after wrong passwords · Pallets, labels and label accountability · User administration, sessions and signature passwords · Reports and their Excel files · Batch yield, its limits and lot closing · Shipper numbering and efficiency · production run and shift handover rules · line clearance and its production gate · material control rules · release checklist, one broken rule at a time · signed closures · Reconciliation: balanced → `RECONCILED`, shortfall or overage → `INVESTIGATION_REQUIRED` with the exact variance, audit entry written · AQL: Ac/Re boundaries → ACCEPT / REVIEW / REJECT · PLC: a faulty or offline device stops the line and blocks START | ![passed](https://img.shields.io/badge/-209%20passed-22c55e?style=flat-square) |
-| 🌐 Cucumber API (REST Assured) | 88 | Supplier qualification · decommissioning with a reason · Complete demo batch from order to release · Lot judged by the limits of its product, user locked and unlocked · Labels recorded, reprinted with a reason, recognised by their code · Disabled user out at once, viewer changes nothing, wrong password signs nothing · Reports by period, on screen and in Excel · Lot closed, protected and reopened only by QA · Shipper numbers continue across shifts · run handed over, accepted and finished · production refused until QA approves the line clearance · material lot from quarantine to reconciliation · batch completed, blocked, then released · role checks (403) · Every module, with its seeded records · JWT login and 401s · full serialization chain with event history · GMP negative rules (wrong DataMatrix, no vision, stopped line, bad aggregation) · AQL 3 / 4 defect boundary · reconciliation variance | ![passed](https://img.shields.io/badge/-88%20passed-22c55e?style=flat-square) |
-| 🖥️ Cucumber UI (Selenium, headless Chrome) | 22 | Planning, AQL, deviation, CAPA, QA review and reconciliation forms · Demo batch made and released on screen · QA sets yield limits on screen · Shipper label previewed and checked · New user chooses an own password · A report read on screen and downloaded · Yield shown before the lot is closed · System gives the first shipper number · next shift accepts a running batch · line clearance needs a second person · lot released before it can be issued · batch record blocks release · Invalid and valid login · START / STOP on the HMI · new serial printed while *Commission* stays disabled before vision · units table follows the batch just generated (DEF-06) | ![passed](https://img.shields.io/badge/-22%20passed-22c55e?style=flat-square) |
+| 🧩 Backend unit (JUnit 5 + Mockito) | 237 | Every change has a role rule · data of the first desktop edition survives the upgrade · Serialization state machine · batch creation · Demo people who sign but cannot log in · Yield limits per product · lock after wrong passwords · Pallets, labels and label accountability · User administration, sessions and signature passwords · Reports and their Excel files · Batch yield, its limits and lot closing · Shipper numbering and efficiency · production run and shift handover rules · line clearance and its production gate · material control rules · release checklist, one broken rule at a time · signed closures · Reconciliation: balanced → `RECONCILED`, shortfall or overage → `INVESTIGATION_REQUIRED` with the exact variance, audit entry written · AQL: Ac/Re boundaries → ACCEPT / REVIEW / REJECT · PLC: a faulty or offline device stops the line and blocks START | ![passed](https://img.shields.io/badge/-237%20passed-22c55e?style=flat-square) |
+| 🌐 Cucumber API (REST Assured) | 124 | What each role may change · who holds, rejects and resumes a batch · Supplier qualification · decommissioning with a reason · Complete demo batch from order to release · Lot judged by the limits of its product, user locked and unlocked · Labels recorded, reprinted with a reason, recognised by their code · Disabled user out at once, viewer changes nothing, wrong password signs nothing · Reports by period, on screen and in Excel · Lot closed, protected and reopened only by QA · Shipper numbers continue across shifts · run handed over, accepted and finished · production refused until QA approves the line clearance · material lot from quarantine to reconciliation · batch completed, blocked, then released · role checks (403) · Every module, with its seeded records · JWT login and 401s · full serialization chain with event history · GMP negative rules (wrong DataMatrix, no vision, stopped line, bad aggregation) · AQL 3 / 4 defect boundary · reconciliation variance | ![passed](https://img.shields.io/badge/-124%20passed-22c55e?style=flat-square) |
+| 🖥️ Cucumber UI (Selenium, headless Chrome) | 23 | Forms shown by role · Planning, AQL, deviation, CAPA, QA review and reconciliation forms · Demo batch made and released on screen · QA sets yield limits on screen · Shipper label previewed and checked · New user chooses an own password · A report read on screen and downloaded · Yield shown before the lot is closed · System gives the first shipper number · next shift accepts a running batch · line clearance needs a second person · lot released before it can be issued · batch record blocks release · Invalid and valid login · START / STOP on the HMI · new serial printed while *Commission* stays disabled before vision · units table follows the batch just generated (DEF-06) | ![passed](https://img.shields.io/badge/-23%20passed-22c55e?style=flat-square) |
 | 🔌 JUnit API smoke | 4 | Line status lists all 4 devices · 401 without a token · all devices READY → `RUNNING` · a FAULT device → `FAULT`, then recovers | ![passed](https://img.shields.io/badge/-4%20passed-22c55e?style=flat-square) |
-| **Total** | **323** | | **100 %** |
+| **Total** | **388** | | **100 %** |
 
 <sub>GitHub Actions on Ubuntu: MySQL 8 service, Temurin 21, Node 20, headless Chrome ([workflow](.github/workflows/ci.yml)). Allure report: [rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization](https://rbchy.github.io/RbcTcsWorld_PharmaPackQMS_Serialization/).</sub>
 
 ```mermaid
-pie showData title 323 automated tests by layer
-    "Backend unit (JUnit 5 + Mockito)" : 209
-    "Cucumber API (REST Assured)" : 88
-    "Cucumber UI (Selenium)" : 22
+pie showData title 388 automated tests by layer
+    "Backend unit (JUnit 5 + Mockito)" : 237
+    "Cucumber API (REST Assured)" : 124
+    "Cucumber UI (Selenium)" : 23
     "JUnit API smoke" : 4
 ```
 
 ```mermaid
 xychart-beta
     title "Cucumber API scenario definitions per module"
-    x-axis ["Serial.", "Line", "PMC", "Clearance", "Handover", "Shippers", "Labels", "Lot close", "Reports", "Batch rec.", "Planning", "AQL", "E-sign", "Audit", "Auth", "Users", "Yield lim.", "Demo", "Suppliers", "Recon.", "CAPA", "Deviation", "Prod.", "QA", "Other 6"]
-    y-axis "Scenarios" 0 --> 6
-    bar [6, 5, 4, 4, 3, 3, 2, 2, 4, 4, 2, 4, 6, 3, 3, 5, 2, 3, 3, 3, 2, 2, 2, 2, 6]
+    x-axis ["Serial.", "Line", "PMC", "Clearance", "Handover", "Shippers", "Labels", "Lot close", "Reports", "Batch rec.", "Planning", "AQL", "E-sign", "Audit", "Auth", "Users", "Yield lim.", "Demo", "Suppliers", "Roles", "Recon.", "CAPA", "Deviation", "Prod.", "QA", "Other 6"]
+    y-axis "Scenarios" 0 --> 7
+    bar [6, 5, 4, 4, 3, 3, 2, 2, 4, 4, 2, 4, 6, 3, 3, 5, 2, 3, 3, 7, 3, 2, 2, 2, 2, 6]
 ```
 
-<sub>"Other 6" = products, batches, materials, equipment, lines and the smoke check, one scenario each. Scenario Outline rows bring the API run to 88.</sub>
+<sub>"Other 6" = products, batches, materials, equipment, lines and the smoke check, one scenario each. Scenario Outline rows bring the API run to 124.</sub>
 
 ### 🧪 Test pyramid
 
 ```mermaid
 flowchart TB
-    UI["🖥️ UI · 22<br/>Selenium, headless Chrome<br/>slowest, closest to the operator"]
-    API["🌐 API · 92<br/>88 Cucumber + REST Assured · 4 JUnit smoke<br/>every module, GMP rules, JWT"]
-    UNIT["🧩 Unit · 209<br/>JUnit 5 + Mockito<br/>materials, release, reconciliation, AQL, PLC"]
+    UI["🖥️ UI · 23<br/>Selenium, headless Chrome<br/>slowest, closest to the operator"]
+    API["🌐 API · 128<br/>124 Cucumber + REST Assured · 4 JUnit smoke<br/>every module, GMP rules, JWT"]
+    UNIT["🧩 Unit · 237<br/>JUnit 5 + Mockito<br/>materials, release, reconciliation, AQL, PLC"]
     UI --- API --- UNIT
     style UI fill:#f59e0b,color:#111
     style API fill:#0ea5e9,color:#111
@@ -316,7 +316,7 @@ erDiagram
 ```mermaid
 flowchart LR
     T([push · PR · manual]) --> DB[(MySQL 8 service<br/>schema + seed + migrations)]
-    DB --> B[mvn package<br/>209 unit tests]
+    DB --> B[mvn package<br/>237 unit tests]
     B --> S[Start API :8080]
     S --> F[Start React UI :5173]
     F --> A[Cucumber API + UI<br/>headless Chrome · 72]
