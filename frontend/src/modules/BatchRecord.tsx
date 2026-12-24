@@ -18,7 +18,7 @@ export default function BatchRecordScreen({ api, notify, batches, onReleased }: 
   const release = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      setR(await api(`/batch-records/${batchId}/release`, { method: 'POST', body: JSON.stringify({ reason }) }));
+      setR(await api(`/batch-records/${batchId}/release`, { sign: 'Release the batch', method: 'POST', body: JSON.stringify({ reason }) }));
       notify('Batch released and signed'); onReleased();
     } catch (x: any) { notify(x.message, 'error'); }
   };

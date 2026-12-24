@@ -13,7 +13,11 @@ public class ShiftHandoverPage extends BasePage {
         selectByText("sh-to", toShift);
         type("sh-issues", openIssues);
         click("sh-submit");
+        sign();
     }
 
-    public void acceptNewest() { click("sh-accept"); }
+    public void acceptNewest() {
+        click("sh-accept");
+        sign();
+    }
 }

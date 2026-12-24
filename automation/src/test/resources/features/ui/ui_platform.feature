@@ -125,6 +125,9 @@ Feature: Integrated platform screens
     And I enter 1000 starting and 10 unused units
     Then the live yield shows "97.98"
     When I close the lot
+    And I sign on screen with the password "not-my-password"
+    Then the signature is refused on screen
+    When I sign on screen with the password "super123"
     Then I see the notice "Lot closed and signed"
 
   @severity=normal
@@ -135,3 +138,16 @@ Feature: Integrated platform screens
     Then the report shows the column "Open deviations"
     When I download the report
     Then I see the notice "Excel file downloaded"
+
+  @gmp @severity=critical
+  Scenario: A new user chooses an own password at the first login
+    When I POST "/api/users" with body:
+      """
+      {"username":"user-{{ts}}","fullName":"New Colleague","email":"new@example.com","roles":["SUPERVISOR"],"password":"Temporary1"}
+      """
+    Then the HTTP status is 201
+    And I capture the response field "id" as "newId"
+    And I capture the response field "username" as "newUser"
+    When I log in as the captured user "{{newUser}}" with password "Temporary1"
+    And I replace the password "Temporary1" by "MyOwnSecret2"
+    Then the main navigation is shown

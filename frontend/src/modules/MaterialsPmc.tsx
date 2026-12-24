@@ -32,8 +32,8 @@ export default function MaterialsPmc({ api, notify, batches }: ModuleProps & { b
   const openBatches = batches.filter(b => !CLOSED_BATCH.includes(b.batchStatus));
 
   /** Sends one action, then refreshes; returns whether it worked so the form can be cleared. */
-  const send = async (path: string, body: unknown, done: string, method = 'POST') => {
-    try { await api(path, { method, body: JSON.stringify(body) }); await load(); notify(done); return true; }
+  const send = async (path: string, body: unknown, done: string, method = 'POST', sign?: string) => {
+    try { await api(path, { sign, method, body: JSON.stringify(body) }); await load(); notify(done); return true; }
     catch (x: any) { notify(x.message, 'error'); return false; }
   };
 
@@ -47,7 +47,7 @@ export default function MaterialsPmc({ api, notify, batches }: ModuleProps & { b
     if (await send(`/pmc/lots/${lotId}/inspections`, { ...insp, sampleSize: num(insp.sampleSize), defectsFound: num(insp.defectsFound) }, 'Inspection recorded')) setInsp(INSPECT);
   };
   const dispose = async (decision: 'RELEASE' | 'REJECT') => {
-    if (await send(`/pmc/lots/${lotId}/disposition`, { decision, reason }, decision === 'RELEASE' ? 'Lot released and signed' : 'Lot rejected and signed')) setReason('');
+    if (await send(`/pmc/lots/${lotId}/disposition`, { decision, reason }, decision === 'RELEASE' ? 'Lot released and signed' : 'Lot rejected and signed', 'POST', `${decision === 'RELEASE' ? 'Release' : 'Reject'} lot ${lot?.lotNumber}`)) setReason('');
   };
   const move = async (kind: 'issue' | 'return') => {
     if (await send(`/pmc/lots/${lotId}/${kind}`, { batchId: num(mv.batchId), quantity: num(mv.quantity) }, kind === 'issue' ? 'Material issued to the batch' : 'Material returned to the store')) setMv({ ...mv, quantity: '' });

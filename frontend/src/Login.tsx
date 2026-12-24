@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { IconLock, IconUser } from './icons';
 
-export type AuthUser = { token: string; userId: number; username: string; fullName: string; roles: string[] };
+export type AuthUser = { token: string; userId: number; username: string; fullName: string; roles: string[]; mustChangePassword?: boolean };
 
 // Dev server (vite, :5173) -> API on :8080 of the same host. Bundled desktop/server build -> same origin.
 const API = (import.meta.env.VITE_API_URL as string | undefined)
@@ -26,7 +26,7 @@ export default function Login({ onLogin }: { onLogin: (u: AuthUser) => void }) {
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.message || 'Invalid username or password');
-      onLogin({ token: data.token, userId: data.userId, username: data.username, fullName: data.fullName, roles: data.roles || [] });
+      onLogin({ token: data.token, userId: data.userId, username: data.username, fullName: data.fullName, roles: data.roles || [], mustChangePassword: data.mustChangePassword });
     } catch (x: any) {
       setError(x.message || 'Login failed');
     } finally {

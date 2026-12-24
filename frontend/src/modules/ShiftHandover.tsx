@@ -28,13 +28,13 @@ export default function ShiftHandover({ api, notify, runs: known }: ModuleProps 
     e.preventDefault();
     if (!f.runId || !f.fromShiftId || !f.toShiftId || !f.openIssues.trim()) { notify('Choose the run and both shifts, and describe the open issues (write None if there are none).', 'error'); return; }
     try {
-      await api('/shift-handovers', { method: 'POST', body: JSON.stringify({ ...f, runId: num(f.runId), fromShiftId: num(f.fromShiftId), toShiftId: num(f.toShiftId), instructions: f.instructions || null }) });
+      await api('/shift-handovers', { sign: 'Hand the shift over', method: 'POST', body: JSON.stringify({ ...f, runId: num(f.runId), fromShiftId: num(f.fromShiftId), toShiftId: num(f.toShiftId), instructions: f.instructions || null }) });
       setF(EMPTY); await load(); notify('Handover signed, waiting for the next shift');
     } catch (x: any) { notify(x.message, 'error'); }
   };
   const accept = async (id: number) => {
     try {
-      await api(`/shift-handovers/${id}/accept`, { method: 'POST', body: JSON.stringify({ remarks: remarks[id]?.trim() || null }) });
+      await api(`/shift-handovers/${id}/accept`, { sign: 'Accept the shift handover', method: 'POST', body: JSON.stringify({ remarks: remarks[id]?.trim() || null }) });
       setRemarks({}); await load(); notify('Handover accepted and signed');
     } catch (x: any) { notify(x.message, 'error'); }
   };

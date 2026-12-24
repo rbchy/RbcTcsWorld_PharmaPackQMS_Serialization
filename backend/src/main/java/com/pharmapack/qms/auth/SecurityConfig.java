@@ -1,9 +1,11 @@
 package com.pharmapack.qms.auth;
 
 import com.pharmapack.qms.common.GlobalExceptionHandler;
+import com.pharmapack.qms.esignature.SignatureService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -62,7 +64,7 @@ public class SecurityConfig {
                 "http://localhost:[*],http://127.0.0.1:[*],http://10.*:[*],http://172.*:[*],http://192.168.*:[*],https://*.bs-local.com:[*],http://bs-local.com:[*]");
         cfg.setAllowedOriginPatterns(List.of(patterns.split("\\s*,\\s*")));
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        cfg.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        cfg.setAllowedHeaders(List.of("Authorization", "Content-Type", SignatureService.PASSWORD_HEADER));
         cfg.setExposedHeaders(List.of("Authorization"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cfg);
@@ -85,7 +87,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
-                        .requestMatchers("/api/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/**").authenticated()
+                        // VIEWER reads only
+                        .requestMatchers("/api/**").hasAnyRole("ADMIN", "QA", "SUPERVISOR", "OPERATOR", "INSPECTOR")
                         // everything else is the bundled React UI (index.html, /assets/**) - public static files
                         .anyRequest().permitAll())
                 .exceptionHandling(ex -> ex

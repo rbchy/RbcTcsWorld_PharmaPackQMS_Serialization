@@ -34,6 +34,14 @@ public class User {
     @Builder.Default
     private String status = "ACTIVE";
 
+    /** Set while the password is one that an administrator chose. */
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
+    /** A session is valid only while its token carries this number. */
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 

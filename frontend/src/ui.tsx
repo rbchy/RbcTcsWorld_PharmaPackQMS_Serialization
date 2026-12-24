@@ -1,7 +1,11 @@
 import React from 'react';
 
 /** Calls the API with the session token; throws an Error carrying the server's message. */
-export type Api = (path: string, opts?: RequestInit) => Promise<any>;
+export type ApiOptions = RequestInit & {
+  /** Set for an action that is e-signed: what the user signs. The app then asks for the password before it sends the request. */
+  sign?: string;
+};
+export type Api = (path: string, opts?: ApiOptions) => Promise<any>;
 export type Notify = (text: string, kind?: 'ok' | 'error') => void;
 export type ModuleProps = { api: Api; notify: Notify };
 
@@ -54,8 +58,8 @@ export function DataTable({ head, rows, empty = 'No records yet.', testId }: { h
   );
 }
 
-const GOOD = ['RELEASED', 'RECONCILED', 'PASS', 'ACCEPT', 'CLOSED', 'APPROVED', 'ACCEPTED'];
-const BAD = ['REJECTED', 'FAILED', 'INVESTIGATION_REQUIRED', 'RECALCULATION_REQUIRED', 'FAIL', 'REJECT', 'SUSPENDED', 'HOLD', 'REOPENED', 'STOPPED', 'NEEDS_ATTENTION', 'NOT_RECONCILED'];
+const GOOD = ['RELEASED', 'RECONCILED', 'PASS', 'ACCEPT', 'CLOSED', 'ACTIVE', 'APPROVED', 'ACCEPTED'];
+const BAD = ['REJECTED', 'FAILED', 'INVESTIGATION_REQUIRED', 'RECALCULATION_REQUIRED', 'FAIL', 'REJECT', 'INACTIVE', 'SUSPENDED', 'HOLD', 'REOPENED', 'STOPPED', 'NEEDS_ATTENTION', 'NOT_RECONCILED'];
 export function Badge({ value }: { value: string }) {
   const tone = GOOD.includes(value) ? 'good' : BAD.includes(value) ? 'bad' : 'neutral';
   return <span className={'badge badge--' + tone}>{value.replaceAll('_', ' ')}</span>;

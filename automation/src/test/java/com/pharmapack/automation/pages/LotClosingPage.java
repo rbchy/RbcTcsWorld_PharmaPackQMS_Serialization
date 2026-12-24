@@ -16,5 +16,8 @@ public class LotClosingPage extends BasePage {
 
     public void waitForYield(String text) { wait.until(d -> visible("lot-yield").getText().contains(text)); }
 
+    public void waitForRefusedSignature() { visible("sign-error"); }
+
+    /** Opens the signature dialog. */
     public void close() { click("lot-close"); }
 }

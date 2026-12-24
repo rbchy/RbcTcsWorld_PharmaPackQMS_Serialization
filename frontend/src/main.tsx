@@ -5,10 +5,10 @@ import Login, { AuthUser } from './Login';
 import HelpButton from './Help';
 import {
   IconHome, IconDashboard, IconProduct, IconBatch, IconProduction, IconAql,
-  IconReconciliation, IconQa, IconDeviation, IconCapa, IconSave, IconUser, IconLogout,
+  IconReconciliation, IconQa, IconDeviation, IconCapa, IconSave, IconUser, IconLock, IconLogout,
   IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance, IconHandover, IconShipper, IconLot, IconReport,
 } from './icons';
-import { SF, TF, Table, when } from './ui';
+import { ApiOptions, SF, TF, Table, when } from './ui';
 import DashboardPanel from './modules/Dashboard';
 import FinishRun from './modules/FinishRun';
 import LotClosing from './modules/LotClosing';
@@ -19,6 +19,9 @@ import ShipperTracking from './modules/ShipperTracking';
 import Reports from './modules/Reports';
 import ShiftHandover from './modules/ShiftHandover';
 import BatchRecordScreen from './modules/BatchRecord';
+import ChangePassword from './modules/ChangePassword';
+import SignDialog, { Signing } from './modules/SignDialog';
+import Users from './modules/Users';
 import CloseRecord from './modules/CloseRecord';
 import { FieldRule, fieldHandler, validateAll, validateDateOrder } from './validation';
 
@@ -60,7 +63,7 @@ const TAB_ICONS: Record<string, (p: { size?: number }) => React.ReactElement> = 
   Dashboard: IconDashboard, Products: IconProduct, Batches: IconBatch, Production: IconProduction,
   AQL: IconAql, Reconciliation: IconReconciliation, 'QA Review': IconQa, Deviations: IconDeviation, CAPA: IconCapa,
   Serialization: IconSerial, 'Audit Trail': IconAudit, 'E-Signatures': IconSignature,
-  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover, 'Shipper Tracking': IconShipper, 'Lot Closing': IconLot, Reports: IconReport,
+  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover, 'Shipper Tracking': IconShipper, 'Lot Closing': IconLot, Reports: IconReport, Users: IconUser,
 };
 // The packaging lifecycle, in the order a batch goes through it.
 const NAV: { group: string; tabs: string[] }[] = [
@@ -70,7 +73,7 @@ const NAV: { group: string; tabs: string[] }[] = [
   { group: 'Operations', tabs: ['Planning', 'Line Clearance', 'Production', 'Shipper Tracking', 'Shift Handover', 'Lot Closing'] },
   { group: 'Quality', tabs: ['AQL', 'Reconciliation', 'QA Review', 'Deviations', 'CAPA'] },
   { group: 'Traceability', tabs: ['Serialization'] },
-  { group: 'Governance', tabs: ['Audit Trail', 'E-Signatures'] },
+  { group: 'Governance', tabs: ['Audit Trail', 'E-Signatures', 'Users'] },
 ];
 
 // ---- Phase 3B field rules — one object per form, used for validate-on-change,
@@ -144,6 +147,7 @@ function App() {
   // On a phone the menu scrolls sideways: keep the active tab in sight.
   useEffect(() => { document.querySelector('nav button.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [tab]);
   const [msg, setMsg] = useState('');
+  const [signing, setSigning] = useState<Signing | null>(null);
   const [msgKind, setMsgKind] = useState<'ok' | 'error'>('ok');
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -207,15 +211,20 @@ function App() {
 
   // Attaches the JWT to every API call; a 401 (expired/invalid token) logs the user out
   // and drops them back on the Login screen instead of showing a confusing error.
-  const api = async (path: string, opts: RequestInit = {}) => {
+  const send = async (path: string, opts: RequestInit = {}, password?: string) => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(opts.headers as any || {}) };
     if (auth?.token) headers['Authorization'] = 'Bearer ' + auth.token;
+    if (password) headers['X-Signature-Password'] = encodeURIComponent(password);
     const r = await fetch(API + path, { headers, ...opts });
     if (r.status === 401) { logout(); throw Error('Your session has expired. Please sign in again.'); }
     if (!r.ok) { const x = await r.json().catch(() => ({ message: r.statusText })); throw Error(x.message || r.statusText); }
     if (r.headers.get('Content-Type')?.includes('spreadsheetml')) return r.blob();
     return r.status === 204 ? null : r.json();
   };
+
+  const api = (path: string, { sign, ...opts }: ApiOptions = {}): Promise<any> => sign
+    ? new Promise((resolve, reject) => setSigning({ meaning: sign, submit: password => send(path, opts, password), resolve, reject }))
+    : send(path, opts);
 
   const notify = (text: string, kind: 'ok' | 'error' = 'ok') => { setMsg(text); setMsgKind(kind); };
 
@@ -229,7 +238,7 @@ function App() {
     setLines(lns); setEquipmentList(eqp);
   }).catch(e => notify(e.message, 'error'));
 
-  useEffect(() => { if (auth) load(); }, [auth?.token]);
+  useEffect(() => { if (auth && !auth.mustChangePassword) load(); }, [auth?.token]);
   useEffect(() => { if (auth && tab === 'Audit Trail') api('/audit-trails').then(setAuditTrail).catch(e => notify(e.message, 'error')); }, [auth?.token, tab]);
   useEffect(() => { if (auth && tab === 'E-Signatures') api('/esignatures').then(setSignatures).catch(e => notify(e.message, 'error')); }, [auth?.token, tab]);
 
@@ -237,6 +246,7 @@ function App() {
   const logout = () => { storeAuth(null); setAuth(null); setTab('Dashboard'); };
 
   if (!auth) return <Login onLogin={handleLogin} />;
+  if (auth.mustChangePassword) return <ChangePassword api={api} user={auth} onChanged={handleLogin} onCancel={logout} />;
 
   const INVALID_MSG = 'Please fix the highlighted field(s) before saving.';
 
@@ -488,13 +498,17 @@ function App() {
     if (Object.keys(errors).length) { notify(INVALID_MSG, 'error'); return; }
     notify('');
     try {
-      await api('/esignatures', { method: 'POST', body: JSON.stringify(sigf) });
+      await api('/esignatures', { sign: `${sigf.actionType} ${sigf.entityName} ${sigf.entityId}`, method: 'POST', body: JSON.stringify(sigf) });
       setSigf({ ...sigf, entityId: '', signatureReason: '' });
       setSignatures(await api('/esignatures')); notify('Signature recorded');
     } catch (x: any) { notify(x.message, 'error'); }
   };
 
+  // The server refuses anyone else; hiding the tab only avoids a dead end.
+  const nav = NAV.map(g => ({ ...g, tabs: g.tabs.filter(t => t !== 'Users' || auth.roles.includes('ADMIN')) }));
+
   return <div>
+    {signing && <SignDialog signing={signing} signer={auth} onDone={() => setSigning(null)} />}
     <header>
       <div className="watercolor-banner watercolor-banner--compact" style={{ borderRadius: 0 }}>
         <div className="watercolor-banner__content" style={{ color: 'white' }}>
@@ -503,7 +517,7 @@ function App() {
         </div>
       </div>
     </header>
-    <nav>{NAV.map(g => <div className="nav-group" key={g.group} role="group" aria-label={g.group}>
+    <nav>{nav.map(g => <div className="nav-group" key={g.group} role="group" aria-label={g.group}>
       <span className="nav-group__label">{g.group}</span>
       {g.tabs.map(x => {
         const Icon = TAB_ICONS[x];
@@ -518,6 +532,7 @@ function App() {
         </div>
         <div className="topbar__right">
           <span className="user-pill"><IconUser size={14} /> <strong>{auth.fullName}</strong> {auth.roles[0] && <span className="role-badge">{auth.roles[0]}</span>}</span>
+          <button data-testid="my-password" className="chip-btn" onClick={() => { setTab('Change Password'); notify(''); }}><IconLock size={15} /> Password</button>
           <button data-testid="logout" className="chip-btn logout" onClick={logout}><IconLogout size={15} /> Logout</button>
         </div>
       </div>
@@ -529,6 +544,8 @@ function App() {
       {tab === 'Materials PMC' && <MaterialsPmc api={api} notify={notify} batches={batches} />}
       {tab === 'Planning' && <Planning api={api} notify={notify} batches={batches} lines={lines} />}
       {tab === 'Shipper Tracking' && <ShipperTracking api={api} notify={notify} batches={batches} />}
+      {tab === 'Change Password' && <ChangePassword embedded api={api} user={auth} onChanged={u => { handleLogin(u); notify('Password changed'); }} />}
+      {tab === 'Users' && <Users api={api} notify={notify} self={auth.userId} />}
       {tab === 'Reports' && <Reports api={api} notify={notify} />}
       {tab === 'Lot Closing' && <LotClosing api={api} notify={notify} batches={batches} onChanged={load} />}
       {tab === 'Shift Handover' && <ShiftHandover api={api} notify={notify} runs={productionRuns} />}
