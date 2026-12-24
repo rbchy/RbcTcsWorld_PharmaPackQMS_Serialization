@@ -3,6 +3,7 @@ package com.pharmapack.qms.clearance;
 import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.auth.*;
 import com.pharmapack.qms.batch.*;
+import com.pharmapack.qms.cleaning.CleaningService;
 import com.pharmapack.qms.clearance.LineClearanceService.*;
 import com.pharmapack.qms.esignature.SignatureService;
 import com.pharmapack.qms.master.*;
@@ -28,7 +29,8 @@ class LineClearanceServiceTest {
     private final ProductionRunRepository runs = mock(ProductionRunRepository.class);
     private final UserRepository users = mock(UserRepository.class);
     private final SignatureService signatures = mock(SignatureService.class);
-    private final LineClearanceService service = new LineClearanceService(clearances, batches, lines, runs, users, mock(AuditTrailService.class), signatures);
+    private final CleaningService cleaning = mock(CleaningService.class);
+    private final LineClearanceService service = new LineClearanceService(clearances, batches, lines, runs, users, mock(AuditTrailService.class), signatures, cleaning);
 
     private final User lead = User.builder().id(1L).username("lead").fullName("Lead").build();
     private final User qa = User.builder().id(2L).username("qa").fullName("QA").build();
@@ -177,5 +179,18 @@ class LineClearanceServiceTest {
         batch.setBatchStatus(status);
         assertRefused(409, () -> service.requireCleared(batch, line));
         assertRefused(409, () -> perform(batch));
+    }
+
+    @Test
+    void theLineMustBeCleanWhenItIsClearedAndStillCleanWhenItIsApproved() {
+        when(cleaning.requireReady(batch, line)).thenThrow(com.pharmapack.qms.common.Checks.conflict("not clean"));
+        assertThrows(ResponseStatusException.class, () -> perform(batch));
+        assertTrue(stored.isEmpty());
+
+        reset(cleaning);
+        Long id = perform(batch).id();
+        when(cleaning.requireReady(batch, line)).thenThrow(com.pharmapack.qms.common.Checks.conflict("too old"));
+        assertThrows(ResponseStatusException.class, () -> decide(id, Decision.APPROVE));
+        assertEquals(ClearanceStatus.PENDING, stored.getFirst().getStatus());
     }
 }

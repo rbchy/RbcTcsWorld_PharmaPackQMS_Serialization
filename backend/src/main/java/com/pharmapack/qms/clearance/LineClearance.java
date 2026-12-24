@@ -45,6 +45,11 @@ public class LineClearance {
 
     private String comments;
 
+    /** The verified cleaning it rests on; null for clearances from before the cleaning log existed. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cleaning_id")
+    private com.pharmapack.qms.cleaning.LineCleaning cleaning;
+
     @OneToMany(mappedBy = "clearance", cascade = CascadeType.ALL)
     @OrderBy("id")
     @org.hibernate.annotations.BatchSize(size = 100) // the list screen reads many clearances at once

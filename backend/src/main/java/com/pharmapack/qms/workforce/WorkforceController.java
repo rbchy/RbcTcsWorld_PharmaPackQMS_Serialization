@@ -3,6 +3,7 @@ package com.pharmapack.qms.workforce;
 import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.batch.BatchRepository;
 import com.pharmapack.qms.master.LineRepository;
+import com.pharmapack.qms.training.TrainingService;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -25,15 +26,17 @@ public class WorkforceController {
     private final CrewAssignmentRepository crew;
     private final BatchRepository batches;
     private final LineRepository lines;
+    private final TrainingService training;
     private final AuditTrailService audit;
 
     public WorkforceController(EmployeeRepository employees, ShiftRepository shifts, CrewAssignmentRepository crew,
-                               BatchRepository batches, LineRepository lines, AuditTrailService audit) {
+                               BatchRepository batches, LineRepository lines, TrainingService training, AuditTrailService audit) {
         this.employees = employees;
         this.shifts = shifts;
         this.crew = crew;
         this.batches = batches;
         this.lines = lines;
+        this.training = training;
         this.audit = audit;
     }
 
@@ -81,6 +84,7 @@ public class WorkforceController {
         var shift = shifts.findById(required(x.shiftId(), "shiftId")).orElseThrow(() -> new IllegalArgumentException("Shift not found"));
         var employee = employees.findById(required(x.employeeId(), "employeeId")).orElseThrow(() -> new IllegalArgumentException("Employee not found"));
         if (!"ACTIVE".equals(employee.getStatus())) throw conflict("Employee " + employee.getEmployeeCode() + " is not ACTIVE");
+        training.requireTrained(employee, batch.getProduct().requireOeb(), day);
         // One person cannot be in two places: one placement per employee, shift and day.
         boolean placed = crew.findByEmployeeIdAndWorkDate(employee.getId(), day).stream()
                 .anyMatch(c -> c.getShift().getId().equals(shift.getId()));

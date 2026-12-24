@@ -23,6 +23,8 @@ Feature: Demo batch
     And the response field "handovers[0].status" equals "ACCEPTED"
     And the response field "deviations[0].status" equals "CLOSED"
     And the response field "crew.size()" equals the number "4"
+    And the response field "cleanings[0].status" equals "VERIFIED"
+    And the response field "inProcessChecks.size()" equals the number "3"
     # signed by the demo people only, never in the name of a real user
     And the response field "signatures.findAll { !it.fullName.startsWith('Demo ') }.size()" equals the number "0"
     And the list field "signatures.actionType" contains "RELEASE"

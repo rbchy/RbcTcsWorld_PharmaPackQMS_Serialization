@@ -47,6 +47,11 @@ Feature: Digital Batch Record
       """
     Then the HTTP status is 201
     And I capture the response field "id" as "runId"
+    When I POST "/api/in-process-checks" with body:
+      """
+      {"runId":{{runId}},"sealOk":true,"printOk":true,"expectedCount":10,"actualCount":10}
+      """
+    Then the response field "result" equals "PASS"
     When I POST "/api/production/entries" with body:
       """
       {"runId":{{runId}},"produced":100,"good":98,"reject":2}

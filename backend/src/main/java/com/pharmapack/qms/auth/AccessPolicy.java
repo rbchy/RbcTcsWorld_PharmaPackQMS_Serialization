@@ -31,6 +31,8 @@ public final class AccessPolicy {
             new Rule(PUT, "/api/products/{id}", QUALITY),
             new Rule(DELETE, "/api/products/{id}", QUALITY),
             new Rule(PUT, "/api/products/{id}/yield-limits", QUALITY),
+            new Rule(PUT, "/api/products/{id}/oeb", QUALITY),
+            new Rule(PUT, "/api/master/lines/{id}/max-oeb", QUALITY),
             new Rule(POST, "/api/master/materials", LEAD),
             new Rule(POST, "/api/master/equipment", LEAD),
             new Rule(POST, "/api/master/lines", LEAD),
@@ -42,6 +44,9 @@ public final class AccessPolicy {
             new Rule(POST, "/api/packaging-orders", LEAD),
             new Rule(POST, "/api/workforce/employees", LEAD),
             new Rule(POST, "/api/workforce/assignments", LEAD),
+            new Rule(POST, "/api/training/courses", QUALITY),
+            new Rule(PATCH, "/api/training/courses/{id}/status", QUALITY),
+            new Rule(POST, "/api/training/sessions", LEAD),
             // packaging material
             new Rule(POST, "/api/pmc/lots", FLOOR),
             new Rule(POST, "/api/pmc/lots/{id}/inspections", STAFF),
@@ -50,11 +55,14 @@ public final class AccessPolicy {
             new Rule(POST, "/api/pmc/lots/{id}/return", FLOOR),
             new Rule(POST, "/api/pmc/lots/{id}/reconcile", FLOOR),
             // the line
+            new Rule(POST, "/api/cleanings", FLOOR),
+            new Rule(POST, "/api/cleanings/{id}/verification", LEAD),   // after OEB 4 and 5: QA only, see CleaningService
             new Rule(POST, "/api/line-clearances", FLOOR),
             new Rule(POST, "/api/line-clearances/{id}/decision", QUALITY),
             new Rule(POST, "/api/production/runs", FLOOR),
             new Rule(POST, "/api/production/runs/{id}/finish", FLOOR),
             new Rule(POST, "/api/production/entries", FLOOR),
+            new Rule(POST, "/api/in-process-checks", STAFF),
             new Rule(POST, "/api/shift-handovers", FLOOR),
             new Rule(POST, "/api/shift-handovers/{id}/accept", FLOOR),
             new Rule(PUT, "/api/shipper-tracking/{batchId}/plan", LEAD),

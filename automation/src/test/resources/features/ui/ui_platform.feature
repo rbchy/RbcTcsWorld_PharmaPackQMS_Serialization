@@ -23,7 +23,8 @@ Feature: Integrated platform screens
   @gmp @severity=critical
   Scenario: A line clearance needs a second person
     Given line 2 is free
-    Given I am logged in as "admin" with password "admin123"
+    Given line 2 is cleaned and checked
+    And I am logged in as "admin" with password "admin123"
     And I open the "Line Clearance" tab
     When I clear "LINE-02 - Packaging Line 02" for batch "BATCH-DEMO-002"
     And I approve the newest line clearance

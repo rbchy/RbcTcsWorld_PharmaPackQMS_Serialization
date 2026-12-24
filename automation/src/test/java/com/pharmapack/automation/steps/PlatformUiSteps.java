@@ -80,6 +80,10 @@ public class PlatformUiSteps {
     @When("I replace the password {string} by {string}")
     public void replacePassword(String current, String next) { new LoginPage(DriverManager.get()).chooseNewPassword(current, next); }
 
+    /** The group form: one signed session per course. */
+    @When("every employee is trained in every course since {string} on screen")
+    public void trainEveryone(String day) { new TrainingPage(DriverManager.get()).trainEveryoneInEverything(day); }
+
     @Then("the screen says {string} instead of the form")
     public void roleNote(String text) { new AppShell(DriverManager.get()).waitForRoleNote(text); }
 

@@ -24,11 +24,14 @@ public final class CurrentUser {
     }
 
     /** Refuses the request with 403 unless the caller holds at least one of the roles (names without "ROLE_"). */
-    public static void requireAnyRole(String... roles) {
+    public static boolean hasAnyRole(String... roles) {
         var a = SecurityContextHolder.getContext().getAuthentication();
-        boolean allowed = a != null && a.getAuthorities().stream()
+        return a != null && a.getAuthorities().stream()
                 .anyMatch(g -> Arrays.stream(roles).anyMatch(r -> ("ROLE_" + r).equals(g.getAuthority())));
-        if (!allowed) {
+    }
+
+    public static void requireAnyRole(String... roles) {
+        if (!hasAnyRole(roles)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "This action needs one of these roles: " + String.join(", ", roles));
         }

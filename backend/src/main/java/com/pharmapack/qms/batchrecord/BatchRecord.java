@@ -4,11 +4,13 @@ import com.pharmapack.qms.aql.AqlInspectionResponse;
 import com.pharmapack.qms.audit.AuditTrail;
 import com.pharmapack.qms.batch.BatchResponse;
 import com.pharmapack.qms.capa.CapaActionResponse;
+import com.pharmapack.qms.cleaning.CleaningResponse;
 import com.pharmapack.qms.clearance.LineClearanceResponse;
 import com.pharmapack.qms.closing.LotClosingResponse;
 import com.pharmapack.qms.deviation.DeviationResponse;
 import com.pharmapack.qms.esignature.ElectronicSignatureResponse;
 import com.pharmapack.qms.handover.ShiftHandoverResponse;
+import com.pharmapack.qms.ipc.InProcessCheckResponse;
 import com.pharmapack.qms.label.BatchLabels;
 import com.pharmapack.qms.pmc.PmcResponses;
 import com.pharmapack.qms.production.*;
@@ -29,8 +31,11 @@ public record BatchRecord(
         List<PmcResponses.Movement> materials,
         List<PmcResponses.Reconciled> materialReconciliations,
         List<CrewAssignmentResponse> crew,
+        /* those the line clearances rest on */
+        List<CleaningResponse> cleanings,
         List<LineClearanceResponse> lineClearances,
         Production production,
+        List<InProcessCheckResponse> inProcessChecks,
         List<ShiftHandoverResponse> handovers,
         ShipperTracking shippers,
         BatchLabels labels,

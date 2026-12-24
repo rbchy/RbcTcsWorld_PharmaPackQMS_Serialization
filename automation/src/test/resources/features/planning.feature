@@ -29,6 +29,7 @@ Feature: Packaging orders and crew
       """
     Then the HTTP status is 201
     And I capture the response field "id" as "employeeId"
+    Given employee "{{employeeId}}" has every training since "2026-11-02"
     When I POST "/api/workforce/assignments" with body:
       """
       {"batchId":{{batchId}},"lineId":1,"shiftId":1,"employeeId":{{employeeId}},"workDate":"2026-12-01","duty":"Packing","overtimeMinutes":30}

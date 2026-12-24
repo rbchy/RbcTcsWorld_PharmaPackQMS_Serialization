@@ -71,6 +71,10 @@ function Record({ r, reason, setReason, release }: { r: any; reason: string; set
     <DataTable head={['Date', 'Shift', 'Line', 'Employee', 'Duty', 'Overtime']} empty="No crew placed."
       rows={r.crew.map((c: any) => [c.workDate, c.shiftName, c.lineCode, `${c.employeeCode} ${c.employeeName}`, c.duty, `${c.overtimeMinutes} min`])} />
 
+    <h3>Line cleaning</h3>
+    <DataTable head={['Cleaned', 'Line', 'Type', 'Previous product', 'Method', 'Cleaned by', 'Checked by', 'Status']} empty="No cleaning is linked to a line clearance."
+      rows={r.cleanings.map((c: any) => [when(c.cleanedAt), c.lineCode, c.type, c.previousProduct, c.method, c.cleanedBy, c.verifiedBy, <Badge value={c.status} />])} />
+
     <h3>Line clearance</h3>
     <DataTable head={['Time', 'Line', 'Performed by', 'Decided by', 'Not passed', 'Status']} empty="No line clearance."
       rows={r.lineClearances.map((c: any) => [when(c.performedAt), c.lineCode, c.performedBy, c.decidedBy,
@@ -80,6 +84,11 @@ function Record({ r, reason, setReason, release }: { r: any; reason: string; set
     <p>Produced {r.production.produced}, good {r.production.good}, reject {r.production.reject}.</p>
     <DataTable head={['Run', 'Time', 'Produced', 'Good', 'Reject', 'Remarks']} empty="No production entries."
       rows={r.production.entries.map((e: any) => ['#' + e.productionRunId, when(e.entryTime), e.quantityProduced, e.quantityGood, e.quantityReject, e.remarks])} />
+
+    <h3>In-process checks</h3>
+    <DataTable head={['Run', 'Time', 'Seal', 'Print', 'Count', 'Result', 'Late', 'Remarks', 'Checked by']} empty="No in-process checks."
+      rows={r.inProcessChecks.map((c: any) => ['#' + c.runId, when(c.checkedAt), c.sealOk ? 'Good' : 'Not good', c.printOk ? 'Good' : 'Not good', `${c.actualCount} of ${c.expectedCount}`, <Badge value={c.result} />,
+        c.minutesLate ? `${c.minutesLate} min` : '', c.remarks, c.checkedBy])} />
 
     <h3>Shippers</h3>
     {r.shippers.plan ? <>

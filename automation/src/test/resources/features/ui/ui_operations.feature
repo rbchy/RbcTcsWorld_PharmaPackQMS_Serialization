@@ -40,6 +40,17 @@ Feature: Planning and quality records on screen
       | Employee  | E-{{batchNumber}} |
       | Work Date | 2026-12-01        |
       | Duty      | Cartoner          |
+    Then I see the notice "is not trained"
+    And I open the "Training" tab
+    When every employee is trained in every course since "2026-11-02" on screen
+    And I open the "Planning" tab
+    When I fill the form "Place employee" and save it:
+      | Batch     | {{batchNumber}}   |
+      | Line      | LINE-01           |
+      | Shift     | First Shift       |
+      | Employee  | E-{{batchNumber}} |
+      | Work Date | 2026-12-01        |
+      | Duty      | Cartoner          |
     Then I see the notice "Employee placed"
     And a row on screen shows:
       | 2026-12-01                          |
@@ -201,3 +212,56 @@ Feature: Planning and quality records on screen
     Given I am logged in as "inspector" with password "inspect123"
     And I open the "QA Review" tab
     Then the form "Save QA Review" offers only "IPQC" as "Review Type"
+
+  @gmp @severity=critical
+  Scenario: A line is cleaned, and somebody else checks it
+    Given line 2 is free
+    And I am logged in as "operator" with password "operator123"
+    And I open the "Cleaning and OEB" tab
+    When I fill the form "Record cleaning" and save it:
+      | Line   | LINE-02           |
+      | Type   | MAJOR             |
+      | Method | Vacuumed {{ts}}   |
+    Then I see the notice "Cleaning recorded, waiting for a second person"
+    When I log out
+    Given I am logged in as "supervisor" with password "super123"
+    And I open the "Cleaning and OEB" tab
+    When I fill the form "Verify and sign" and sign it with "super123":
+      | Reason | Visually clean |
+    Then I see the notice "Cleaning verified and signed"
+    And a row on screen shows:
+      | LINE-02  |
+      | MAJOR    |
+      | VERIFIED |
+
+  @gmp @severity=critical
+  Scenario: A failed hourly check shows on screen
+    When I POST "/api/batches" with body:
+      """
+      {"batchNumber":"UIIPC-{{ts}}","productId":1,"lotSize":500,"manufacturingDate":"2026-09-01","expiryDate":"2028-09-01"}
+      """
+    Then the HTTP status is 201
+    And I capture the response field "id" as "batchId"
+    And I capture the response field "batchNumber" as "batchNumber"
+    Given line 2 is cleared and approved for batch "{{batchId}}"
+    When I POST "/api/production/runs" with body:
+      """
+      {"batchId":{{batchId}},"lineId":2}
+      """
+    Then the HTTP status is 201
+    Given I am logged in as "operator" with password "operator123"
+    And I open the "In-Process Checks" tab
+    When I fill the form "Save check" and save it:
+      | Running line   | {{batchNumber}}  |
+      | Seal           | Good             |
+      | Print          | Not good         |
+      | Expected count | 10               |
+      | Counted        | 10               |
+    Then I see the notice "Remarks are required"
+    When I fill the form "Save check" and save it:
+      | Remarks | Expiry date unreadable |
+    Then I see the notice "Check failed"
+    And a row on screen shows:
+      | {{batchNumber}}        |
+      | FAIL                   |
+      | Expiry date unreadable |

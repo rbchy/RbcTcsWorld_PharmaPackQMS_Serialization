@@ -9,4 +9,7 @@ public class Product { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) Lon
  // Accepted batch yield in percent; both null: the general limits. Set only through PUT /api/products/{id}/yield-limits, which is signed.
  @JsonProperty(access=JsonProperty.Access.READ_ONLY) @Column(name="yield_min") BigDecimal yieldMin;
  @JsonProperty(access=JsonProperty.Access.READ_ONLY) @Column(name="yield_max") BigDecimal yieldMax;
+ // Occupational exposure band 1 to 5; null: not assessed yet. Set only through PUT /api/products/{id}/oeb, which is signed.
+ @JsonProperty(access=JsonProperty.Access.READ_ONLY) Integer oeb;
+ public int requireOeb(){ if(oeb==null)throw com.pharmapack.qms.common.Checks.conflict("Product "+productCode+" has no OEB class; QA must set it first"); return oeb; }
 }

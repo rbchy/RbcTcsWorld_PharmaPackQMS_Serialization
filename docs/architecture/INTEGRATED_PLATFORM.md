@@ -93,6 +93,15 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | USR-02 | A password set by an administrator opens nothing but the change of password | 403 | `JwtAuthFilterTest` | `users.feature`, `ui_platform.feature` |
 | USR-03 | Disabling a user, or a new password, ends all sessions at once | 401 | `JwtAuthFilterTest`, `UserServiceTest` | `users.feature` |
 | USR-05 | Five wrong passwords in a row, at login, signature or change of password, lock a user for 15 minutes; Admin can unlock earlier | 423 | `LoginAttemptsTest`, `SignatureServiceTest` | `users.feature` |
+| CLN-01 | A line is cleared only after a cleaning of the whole line since its last run, verified and not older than the hold time (72 h, `CLEANING_HOLD_HOURS`) | 409 | `CleaningServiceTest` | `cleaning_oeb.feature` |
+| CLN-02 | A second person verifies a cleaning with a signature; after an OEB 4 or 5 product only QA or Admin | 409 / 403 | `CleaningServiceTest` | `cleaning_oeb.feature` |
+| CLN-03 | A change of product needs a MAJOR cleaning; a running line is not cleaned | 409 | `CleaningServiceTest` | `cleaning_oeb.feature` |
+| OEB-01 | A product without an OEB class, or above the class of the line, does not go on the line; QA signs both classes | 409 | `CleaningServiceTest`, `ContainmentServiceTest` | `cleaning_oeb.feature` |
+| IPC-01 | Seal, print and count are checked every 60 minutes with 15 minutes of grace; an overdue or failed check stops the entries | 409 | `HourlyCheckTest`, `ProductionServiceTest` | `in_process_checks.feature` |
+| IPC-02 | A failed or late check needs remarks; the count passes only when it is exact | 400 | `HourlyCheckTest` | `in_process_checks.feature` |
+| IPC-03 | For the release every run that made something was checked and ended on a good check, and a failed check has a deviation. Runs from before version 12 of the database are exempt | 409 | `ReleaseReadinessTest` | `in_process_checks.feature` |
+| TRN-01 | An employee is placed on a line only with every training that the class of the product needs, valid on that day | 409 | `TrainingServiceTest` | `training.feature` |
+| TRN-02 | The trainer signs once for a group; a later failed result ends an earlier pass | | `TrainingServiceTest` | `training.feature` |
 | ACC-01 | Every change has one rule in `AccessPolicy` that names its roles; a change without a rule is refused | 403 | `AccessPolicyTest` | `access_control.feature` |
 | ACC-02 | An inspector records IPQC reviews; FINAL and LINE_CLEARANCE reviews need QA or Admin | 403 | `QAReviewControllerTest` | `access_control.feature`, `ui_operations.feature` |
 | ACC-03 | Reviewer, inspector, and who opened or calculated a record come from the login, never from the request | | `QAReviewControllerTest` | `access_control.feature` |

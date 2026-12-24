@@ -8,6 +8,7 @@ import com.pharmapack.qms.clearance.ClearanceStatus;
 import com.pharmapack.qms.clearance.LineClearanceResponse;
 import com.pharmapack.qms.closing.*;
 import com.pharmapack.qms.deviation.DeviationResponse;
+import com.pharmapack.qms.ipc.InProcessCheckResponse;
 import com.pharmapack.qms.pmc.PmcResponses;
 import com.pharmapack.qms.pmc.TransactionType;
 import com.pharmapack.qms.production.ProductionRun;
@@ -30,13 +31,13 @@ public final class ReleaseReadiness {
 
     private ReleaseReadiness() {}
 
-    public record Input(BatchStatus batchStatus, List<LineClearanceResponse> clearances, Production production, ShipperTracking shippers, List<PmcResponses.Movement> materials,
+    public record Input(BatchStatus batchStatus, List<LineClearanceResponse> clearances, Production production, List<InProcessCheckResponse> inProcess, ShipperTracking shippers, List<PmcResponses.Movement> materials,
                         List<PmcResponses.Reconciled> materialReconciliations, List<AqlInspectionResponse> aql,
                         ReconciliationResponse reconciliation, LotClosingResponse.Closing lotClosing, List<DeviationResponse> deviations,
                         List<CapaActionResponse> capas, List<QAReviewResponse> qaReviews, List<SerialCount> serials) {}
 
     public static Readiness evaluate(Input in) {
-        List<Check> checks = List.of(status(in), lineClearance(in), production(in), shippers(in), materials(in), aql(in), reconciliation(in), lotClosing(in),
+        List<Check> checks = List.of(status(in), lineClearance(in), production(in), inProcess(in), shippers(in), materials(in), aql(in), reconciliation(in), lotClosing(in),
                 qualityEvents(in), serialization(in), qaReview(in));
         return new Readiness(checks.stream().noneMatch(c -> c.status() == CheckStatus.FAIL), checks);
     }
@@ -64,6 +65,23 @@ public final class ReleaseReadiness {
         boolean ok = in.production().good().signum() > 0;
         return check("PRODUCTION", "Production finished", ok,
                 ok ? in.production().entries().size() + " production entries" : "No good quantity recorded");
+    }
+
+    /** Every run that made something was checked, ended on a good check, and a failed check has its deviation. */
+    private static Check inProcess(Input in) {
+        String code = "IN_PROCESS", label = "In-process checks passed";
+        Set<Long> made = new HashSet<>();
+        in.production().entries().forEach(e -> made.add(e.productionRunId()));
+        Map<Long, String> last = new HashMap<>();
+        in.inProcess().forEach(c -> last.put(c.runId(), c.result()));
+        List<Long> runs = in.production().runs().stream().filter(r -> r.ipcRequired() && made.contains(r.id())).map(r -> r.id()).toList();
+        if (runs.isEmpty()) return new Check(code, label, CheckStatus.NOT_APPLICABLE, "No run that needs hourly checks");
+        List<String> open = runs.stream().filter(r -> !"PASS".equals(last.get(r))).map(r -> "#" + r + (last.containsKey(r) ? " ended on a failed check" : " was never checked")).toList();
+        if (!open.isEmpty()) return check(code, label, false, "Run " + String.join(", run ", open));
+        long failed = in.inProcess().stream().filter(c -> !"PASS".equals(c.result())).count(), late = in.inProcess().stream().filter(c -> c.minutesLate() > 0).count();
+        boolean uncovered = failed > 0 && in.deviations().isEmpty();
+        return check(code, label, !uncovered, in.inProcess().size() + " check(s), " + failed + " failed, " + late + " late"
+                + (uncovered ? "; no deviation recorded" : failed > 0 ? "; covered by a deviation" : ""));
     }
 
     /** Applies only to a batch with a packing plan. */

@@ -48,4 +48,9 @@ public class ProductionRun {
 
     @Builder.Default
     private String status = "PLANNED";
+
+    /** false only for runs from before the hourly in-process checks existed. */
+    @Column(name = "ipc_required", nullable = false)
+    @Builder.Default
+    private boolean ipcRequired = true;
 }

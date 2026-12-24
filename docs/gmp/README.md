@@ -106,7 +106,7 @@ A change to equipment, artwork, material, software or a batch size goes through 
 **Readiness check by the supervisor (Site)**
 
 - Current master batch record and SOP versions are at the line.
-- Everybody is trained on this product, this line and its OEB class.
+- Everybody is trained on this product, this line and its OEB class. **App: Training**; an untrained person cannot be placed
 - Equipment is qualified, calibrated and within its maintenance date.
 - The order, crew and shifts are planned. **App: Planning**
 
@@ -117,7 +117,7 @@ A change to equipment, artwork, material, software or a batch size goes through 
 | 1 | Warehouse | Material lots received into quarantine, inspected, then released by QA | **App: Materials PMC** |
 | 2 | Warehouse, supervisor | Only released, unexpired lots are issued; identity, lot and quantity checked against the batch record | **App: Materials PMC** |
 | 3 | Operator | Previous product, labels, cartons and documents removed; line and surroundings clean | **App: Line Clearance** |
-| 4 | Operator | Equipment cleaning and use log completed | **Site** |
+| 4 | Operator, supervisor | Line cleaning recorded, then verified by a second person; after OEB 4 or 5 by QA | **App: Cleaning and OEB** |
 | 5 | Supervisor, EHS | OEB controls ready: exhaust, filters, enclosures, PPE, spill kit, waste containers | **Site** |
 | 6 | Supervisor | Line clearance: all eight items answered | **App: Line Clearance** |
 | 7 | **QA** | Clearance checked at the line and approved by a second person | **App: Line Clearance** |
@@ -129,7 +129,7 @@ If a challenge test fails, the line does not start.
 
 ## 6. During production
 
-- **In-process checks (Site).** At the frequency of the batch record: appearance, fill, seal and leak test, code and expiry, leaflet, carton closure, count per shipper. Record the result and the time, also when it is good.
+- **In-process checks.** Seal, print and count every hour; a failed check stops the entries. **App: In-Process Checks**. Other tests at the frequency of the batch record (**Site**): appearance, fill, seal and leak test, code and expiry, leaflet, carton closure, count per shipper. Record the result and the time, also when it is good.
 - **Production entries.** Produced, good and reject quantities. **App: Production**
 - **Shippers.** The last shipper number at hours 2, 4, 6 and 8. The app gives the first number, so none is skipped or used twice. **App: Shipper Tracking**
 - **Labels.** Every label is recorded; a reprint needs a reason. **App: Labels**
@@ -148,7 +148,7 @@ If a challenge test fails, the line does not start.
 4. Put the shippers on pallets and label them. They stay in quarantine until QA releases the batch. **App: Labels**; storage **Site**
 5. Take the reserve samples and hand them to QA or QC. **Site**
 6. Count every material left at the line, then follow section 8.
-7. Clean the line with the validated method for the OEB class, fill in the equipment log and set the status label. **Site**
+7. Clean the line with the validated method for the OEB class and record it; a second person verifies it. **App: Cleaning and OEB**. Status label: **Site**
 8. Inspect the area **after** use as well; the batch record needs both inspections. **Site**
 
 ## 8. Leftover material: exhausted or sealed
@@ -209,7 +209,7 @@ A yield **above** the upper limit is as serious as a low one: it points to a wro
 
 The quality unit reviews the complete record before any unit is shipped. An investigation covers other batches when they could be affected.
 
-**In the app (Batch Record).** The release button works only when all of these pass: batch status, line clearance, production, shippers, materials, AQL, reconciliation, lot closing, closed deviations and CAPA, serialization, and a FINAL QA review that is newer than the lot closing.
+**In the app (Batch Record).** The release button works only when all of these pass: batch status, line clearance, production, in-process checks, shippers, materials, AQL, reconciliation, lot closing, closed deviations and CAPA, serialization, and a FINAL QA review that is newer than the lot closing.
 
 **Outside the app.** QA also confirms:
 
@@ -282,11 +282,11 @@ Then: record what happened (**App: Deviations**), find the cause, decide on the 
 | Topic | Owner | Related app tab |
 |---|---|---|
 | Document control and good documentation practice | QA | Audit Trail |
-| Training and qualification of personnel | QA, production | |
+| Training and qualification of personnel | QA, production | Training |
 | Receipt, sampling, storage and issue of packaging material | Warehouse, QA | Materials PMC |
 | Line clearance | Production, QA | Line Clearance |
 | Operation of each packaging line | Production | Production |
-| In-process control and AQL sampling | Production, QA | AQL |
+| In-process control and AQL sampling | Production, QA | In-Process Checks, AQL |
 | Printing, coding and serialization | Production | Serialization, Labels |
 | Handling of rejects, rework and waste | Production, EHS | Production |
 | Shift handover | Production | Shift Handover |
@@ -294,8 +294,8 @@ Then: record what happened (**App: Deviations**), find the cause, decide on the 
 | Material reconciliation, yield and lot closing | Production | Lot Closing |
 | Batch record review and release | QA | Batch Record |
 | Deviation, investigation and CAPA | QA | Deviations, CAPA |
-| Cleaning, equipment log and status labels | Production | |
-| OEB classification, containment, PPE and spill response | EHS | |
+| Cleaning, equipment log and status labels | Production | Cleaning and OEB |
+| OEB classification, containment, PPE and spill response | EHS | Cleaning and OEB |
 | Exhaust and HVAC: checks, filter change, failure | Engineering, EHS | |
 | Calibration and preventive maintenance | Engineering | |
 | Validation, change control and requalification | Validation, QA | |
@@ -306,11 +306,11 @@ Then: record what happened (**App: Deviations**), find the cause, decide on the 
 
 PharmaPack QMS is a portfolio and training system. It is **not validated for GMP production**. These items need the site's own records:
 
-- OEB class of a product, containment checks, exposure monitoring and PPE
+- containment checks, exposure monitoring and PPE; the app holds only the OEB class of products and lines
 - seal numbers of returned containers and witnessed destruction
-- cleaning log, equipment status, calibration and maintenance
-- in-process test results other than AQL
-- training records, reserve samples, storage and transport conditions
+- cleaning validation and residue limits, equipment status, calibration and maintenance
+- in-process tests other than seal, print and count, such as the leak test result
+- training material and tests, reserve samples, storage and transport conditions
 - validation documents and change control
 - distribution records, complaints and recall
 
