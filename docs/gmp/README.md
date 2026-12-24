@@ -4,6 +4,8 @@ How a packaging batch runs from line start-up to a closed and released lot, who 
 
 > **Training document. It is not an approved SOP.** On a real site, the approved master batch record, the site SOPs, the safety data sheet and the EHS assessment come first. Where this guide and a site document differ, follow the site document. All limits and frequencies here are examples unless a regulation is named.
 
+For the daily work on the line, see the [line leader and packer guide](LINE_LEADER_PACKER_GUIDE.md).
+
 **Contents**
 
 1. [How to read this guide](#1-how-to-read-this-guide)
