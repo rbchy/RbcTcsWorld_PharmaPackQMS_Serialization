@@ -1,8 +1,8 @@
 {
   "name": "RbcTcsWorld_PharmaPackQMS_Serialization",
-  "tests": 208,
-  "result": "208 / 208",
-  "passed": 208,
+  "tests": 226,
+  "result": "226 / 226",
+  "passed": 226,
   "skipped": 0,
   "counted_from": "JUnit reports of the latest green CI run on the default branch"
 }
