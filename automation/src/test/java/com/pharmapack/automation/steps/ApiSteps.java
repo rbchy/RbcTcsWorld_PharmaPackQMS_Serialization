@@ -88,6 +88,31 @@ public class ApiSteps {
         new com.pharmapack.automation.pages.ProductsPage(com.pharmapack.automation.ui.DriverManager.get()).waitForProductRow(resolve(product), text);
     }
 
+    private com.pharmapack.automation.pages.FormPage form(String button) {
+        return new com.pharmapack.automation.pages.FormPage(com.pharmapack.automation.ui.DriverManager.get(), button);
+    }
+
+    /** One row per field: label, value. The form is named by its button. */
+    @When("I fill the form {string} and save it:")
+    public void fillForm(String button, io.cucumber.datatable.DataTable fields) {
+        fields.asLists().forEach(f -> form(button).fill(f.get(0), resolve(f.get(1))));
+        form(button).press();
+    }
+
+    @When("I fill the form {string} and sign it with {string}:")
+    public void fillAndSign(String button, String password, io.cucumber.datatable.DataTable fields) {
+        fillForm(button, fields);
+        form(button).sign(password);
+    }
+
+    @Then("the form {string} says {string}")
+    public void formSays(String button, String text) { form(button).waitForFieldError(text); }
+
+    @Then("a row on screen shows:")
+    public void rowShows(io.cucumber.datatable.DataTable texts) {
+        new com.pharmapack.automation.pages.ListPage(com.pharmapack.automation.ui.DriverManager.get()).waitForRow(texts.asList().stream().map(this::resolve).toList());
+    }
+
     @When("I choose the captured batch {string} for labels")
     public void chooseLabels(String batchNumber) {
         new com.pharmapack.automation.pages.LabelsPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));

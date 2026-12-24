@@ -612,7 +612,7 @@ function App() {
           <TF label="Opened By (user id)" type="number" min="1" value={devf.openedBy} error={devfErrors.openedBy} onChange={v => devfChange('openedBy')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Log Deviation</button>
         </form>
-        <Table rows={deviations.map(d => [d.id, d.deviationNumber, d.batchNumber || '', d.title, d.severity, d.status, d.openedAt])} />
+        <DataTable testId="deviation-table" head={['Id', 'Number', 'Batch', 'Title', 'Severity', 'Status', 'Opened']} rows={deviations.map(d => [d.id, d.deviationNumber, d.batchNumber || '', d.title, d.severity, d.status, when(d.openedAt)])} />
         <CloseRecord api={api} notify={notify} onClosed={load} title="Close a deviation (QA)" path="deviations" field="reason" fieldLabel="Closure reason*"
           options={deviations.filter(d => d.status !== 'CLOSED').map(d => ({ id: d.id, label: `${d.deviationNumber} - ${d.title}` }))} />
       </>}
@@ -639,7 +639,7 @@ function App() {
           <TF label="Comments" value={qaf.comments} error={qafErrors.comments} onChange={v => qafChange('comments')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Save QA Review</button>
         </form>
-        <Table rows={qaReviews.map(q => [q.id, q.batchNumber, q.reviewType, q.decision, q.reviewDate, q.comments || ''])} />
+        <DataTable testId="qa-table" head={['Id', 'Batch', 'Type', 'Decision', 'Time', 'Comments']} rows={qaReviews.map(q => [q.id, q.batchNumber, q.reviewType, q.decision, when(q.reviewDate), q.comments || ''])} />
       </>}
 
       {tab === 'Reconciliation' && <>
@@ -659,7 +659,7 @@ function App() {
           <TF label="Remarks" value={recf.remarks} error={recfErrors.remarks} onChange={v => recfChange('remarks')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Calculate Reconciliation</button>
         </form>
-        <Table rows={reconciliations.map(r => [r.id, r.batchNumber, r.startingQuantity, r.reconciledQuantity, r.variance, r.status])} />
+        <DataTable testId="recon-table" head={['Id', 'Batch', 'Starting', 'Reconciled', 'Variance', 'Status']} rows={reconciliations.map(r => [r.id, r.batchNumber, r.startingQuantity, r.reconciledQuantity, r.variance, r.status])} />
       </>}
 
       {tab === 'CAPA' && <>
@@ -680,7 +680,7 @@ function App() {
           <TF label="Action Description*" value={capaf.actionDescription} error={capafErrors.actionDescription} onChange={v => capafChange('actionDescription')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Log CAPA Action</button>
         </form>
-        <Table rows={capaActions.map(c => [c.id, c.deviationNumber || '', c.actionType, c.status, c.dueDate || '', c.actionDescription])} />
+        <DataTable testId="capa-table" head={['Id', 'Deviation', 'Type', 'Status', 'Due', 'Action']} rows={capaActions.map(c => [c.id, c.deviationNumber || '', c.actionType, c.status, c.dueDate || '', c.actionDescription])} />
         <CloseRecord api={api} notify={notify} onClosed={load} title="Close a CAPA action (QA)" path="capa" field="effectivenessResult" fieldLabel="Effectiveness result*"
           options={capaActions.filter(c => c.status !== 'CLOSED').map(c => ({ id: c.id, label: `#${c.id} ${c.deviationNumber ?? ''} - ${c.actionDescription}` }))} />
       </>}
@@ -705,9 +705,9 @@ function App() {
           <button className="primary btn-icon"><IconSave size={16} /> Record Inspection</button>
         </form>
         <h3>Inspections</h3>
-        <Table rows={aqlInspections.map(a => [a.id, a.batchNumber, a.planCode, a.sampleSize, a.defectsFound, a.result])} />
+        <DataTable testId="aql-table" head={['Id', 'Batch', 'Plan', 'Sample size', 'Defects', 'Result']} rows={aqlInspections.map(a => [a.id, a.batchNumber, a.planCode, a.sampleSize, a.defectsFound, a.result])} />
         <h3>AQL Plans (reference)</h3>
-        <Table rows={aqlPlans.map(p => [p.id, p.planCode, p.inspectionLevel, p.aqlValue, p.sampleSize, p.acceptanceNumber, p.rejectionNumber])} />
+        <DataTable testId="aql-plan-table" head={['Id', 'Plan', 'Level', 'AQL', 'Sample size', 'Accept up to', 'Reject from']} rows={aqlPlans.map(p => [p.id, p.planCode, p.inspectionLevel, p.aqlValue, p.sampleSize, p.acceptanceNumber, p.rejectionNumber])} />
       </>}
 
       {tab === 'Production' && <>

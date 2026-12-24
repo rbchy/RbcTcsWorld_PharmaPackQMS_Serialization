@@ -48,7 +48,8 @@
 
 1. GitHub → **Actions → Package desktop apps** থেকে `PharmaPackQMS-macOS` download করুন। অথবা **Releases** page থেকে নিন।
 2. `PharmaPackQMS-1.0.0-macos-portable.zip`-এ double-click করুন, ভেতরে `PharmaPackQMS.app` পাবেন।
-3. প্রথমবার **right-click → Open → Open** দিয়ে খুলুন। App-টা Apple-signed নয়, তাই এটা লাগে।
+3. App খুলুন। Mac আটকালে **System Settings → Privacy & Security → Open Anyway** চাপুন। App-টা Apple-signed নয়, তাই প্রথমবার এটা লাগে।
+   এই app শুধু **Apple chip (M1 বা নতুন)** Mac-এ চলে। Intel Mac-এ Docker দিয়ে বা source থেকে চালান।
 4. Browser নিজে থেকে `http://localhost:8080` খুলবে। বন্ধ করতে menu bar-এর **Q** icon থেকে **Quit** চাপুন।
 
 "App is damaged" বার্তা এলে quarantine চিহ্ন সরিয়ে দিন:
