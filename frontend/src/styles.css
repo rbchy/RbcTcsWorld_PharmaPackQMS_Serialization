@@ -225,3 +225,27 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
 .form .roles input { width: 18px; height: 18px; margin: 0; }
 .edit-user .form { margin-bottom: 12px; }
 .login-form > .chip-btn { justify-content: center; min-height: 44px; }
+/* Labels: always 4 x 6 inches, the same on screen and on paper */
+.label { box-sizing: border-box; width: 4in; height: 6in; padding: 0.22in; background: white; color: black; display: flex; flex-direction: column; gap: 0.12in; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+.label__product { display: grid; gap: 2px; border-bottom: 2px solid black; padding-bottom: 0.08in; font-size: 11pt; }
+.label__product strong { font-size: 15pt; line-height: 1.15; overflow-wrap: anywhere; }
+.label__number { display: flex; align-items: baseline; gap: 0.12in; font-size: 11pt; }
+.label__number strong { font-size: 40pt; line-height: 1; }
+.label dl { display: grid; gap: 0.05in; margin: 0; font-size: 12pt; }
+.label dl div { display: grid; grid-template-columns: 1.15in 1fr; }
+.label dt { color: black; }
+.label dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.label__bars { width: 100%; height: 0.95in; margin-top: auto; fill: black; flex: none; }
+.label__code { text-align: center; font-size: 12pt; letter-spacing: 1px; }
+.label-preview { display: inline-block; max-width: 100%; overflow-x: auto; border: 1px solid #c8d2df; border-radius: 6px; margin-bottom: 14px; }
+.scan-result { background: white; border-radius: 10px; padding: 14px 16px; }
+.scan-result p { margin: 6px 0 0; }
+.label-sheet { display: none; }
+@media print {
+  body:has(> .label-sheet) { background: white; }
+  body:has(> .label-sheet) > #root { display: none; }
+  .label-sheet { display: block; }
+  .label-page { break-after: page; break-inside: avoid; display: flex; }
+  .label-page:last-child { break-after: auto; }
+  .label-sheet--letter .label-page { padding: 0.5in 0.25in 0; }
+}

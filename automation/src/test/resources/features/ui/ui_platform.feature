@@ -151,3 +151,25 @@ Feature: Integrated platform screens
     When I log in as the captured user "{{newUser}}" with password "Temporary1"
     And I replace the password "Temporary1" by "MyOwnSecret2"
     Then the main navigation is shown
+
+  @gmp @severity=critical
+  Scenario: Shipper labels are previewed and checked by their code
+    When I POST "/api/batches" with body:
+      """
+      {"batchNumber":"UILBL-{{ts}}","productId":1,"lotSize":14400,"manufacturingDate":"2026-09-01","expiryDate":"2028-09-01"}
+      """
+    Then the HTTP status is 201
+    And I capture the response field "id" as "batchId"
+    And I capture the response field "batchNumber" as "batchNumber"
+    When I PUT "/api/shipper-tracking/{{batchId}}/plan" with body:
+      """
+      {"unitsPerCarton":4,"cartonsPerShipper":36,"firstShipperNumber":1,"standardPerHour":10}
+      """
+    Then the HTTP status is 200
+    Given I am logged in as "supervisor" with password "super123"
+    And I open the "Labels" tab
+    When I choose the captured batch "{{batchNumber}}" for labels
+    And I make shipper labels up to number 3
+    Then the preview shows a barcode for number "000001"
+    When I check the label in the preview
+    Then the check says "Shipper 1"

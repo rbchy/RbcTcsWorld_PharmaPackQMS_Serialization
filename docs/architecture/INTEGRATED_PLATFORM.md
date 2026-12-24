@@ -31,6 +31,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | `clearance` | `/api/line-clearances`, `/checklist`, `/{id}/decision` | Line clearance and the production gate |
 | `production` | `/api/packaging-orders`, `/api/production/runs`, `/runs/{id}/finish`, `/entries` | Packaging orders, production runs |
 | `shipper` | `/api/shipper-tracking/{batchId}`, `/plan`, `/logs`, `/logs/{id}/correction` | Packing plan, shipper numbers per checkpoint and shift |
+| `label` | `/api/labels/{batchId}`, `/shippers`, `/pallets`, `/pallets/{id}/print`, `/scan/{code}` | Pallets, shipper and pallet labels, label accountability |
 | `handover` | `/api/shift-handovers`, `/{id}/accept` | Shift handover of a running run |
 | `closing` | `/api/lot-closings/{batchId}`, `/close`, `/reopen` | Lot closing, batch yield and batch reconciliation |
 | `capa` | `/api/capa/{id}/close`, `/api/deviations/{id}/close` | Signed closure |
@@ -74,6 +75,10 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | LOT-03 | Variance, a yield outside its limits, or shippers that do not match need an explanation | 400 | `LotClosingServiceTest` | `lot_closing.feature` |
 | LOT-04 | A closed lot takes no material, clearance, production or manual reconciliation | 409 | `BatchControllerTest` | `lot_closing.feature` |
 | LOT-05 | Only QA or Admin reopens, with a reason; a released or rejected batch stays closed | 403 / 409 | `LotClosingServiceTest` | `lot_closing.feature` |
+| LBL-01 | Every label is recorded; a number that was labelled before, or beyond the plan, needs a reason | 400 | `LabelServiceTest` | `labels.feature` |
+| LBL-02 | A closed lot gets no new shipper labels, a released batch no new labels at all; damaged ones can be replaced. No labels on HOLD or REJECTED | 409 | `LabelServiceTest` | |
+| LBL-03 | A pallet starts after the last one and holds only shippers logged as packed | 409 | `LabelServiceTest` | `labels.feature` |
+| LBL-04 | The packing plan is fixed from the first label on, and the shipper log cannot drop below a pallet | 409 | `ShipperServiceTest` | `labels.feature` |
 | QMS-01 | A deviation closes only after all its CAPA actions | 409 | `ClosureControllerTest` | `batch_record.feature` |
 | DBR-01 | A batch is released only when every check passes | 409 | `ReleaseReadinessTest` | `batch_record.feature`, `ui_platform.feature` |
 | DBR-02 | The status endpoint cannot bypass DBR-01 | 409 | `BatchControllerTest` | `batch_record.feature` |
@@ -94,7 +99,8 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 ## Not done yet
 
 - The source of the other two repositories (PharmaPackQMS and Pharmaceutical PMC / PPES) has not been merged. The PMC module here is new code, written to the platform design. PharmaPackQMS holds no line clearance code, only its tables and form design; the module here follows that design.
-- Yield limits per product; pallet and shipper labels.
+- Yield limits per product.
+- The label barcode is an internal code (`S<batch id>-<shipper>`, `P<batch id>-<pallet>`), not a GS1 SSCC: that needs a GS1 company prefix.
 - One shipper number sequence per batch: a batch that runs on two lines at the same time shares it.
 - Locking a user after repeated wrong passwords, password expiry.
 - The Java package stays `com.pharmapack.qms`; the design names `com.pharmapack.mis`.

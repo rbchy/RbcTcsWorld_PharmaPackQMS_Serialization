@@ -42,3 +42,5 @@ export const IconShipper = ({ size }: IconProps) => <svg {...base(size)}><path d
 export const IconLot = ({ size }: IconProps) => <svg {...base(size)}><rect x="4" y="11" width="16" height="10" rx="1.5" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>;
 // Reports — a sheet with a downward arrow.
 export const IconReport = ({ size }: IconProps) => <svg {...base(size)}><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z" /><path d="M14 3v5h5" /><path d="M12 11v6" /><path d="M9.5 14.5 12 17l2.5-2.5" /></svg>;
+// Labels — a tag.
+export const IconLabel = ({ size }: IconProps) => <svg {...base(size)}><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9Z" /><circle cx="8" cy="8" r="1.5" /></svg>;
