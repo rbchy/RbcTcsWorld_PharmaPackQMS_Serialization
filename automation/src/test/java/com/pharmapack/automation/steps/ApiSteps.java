@@ -78,6 +78,16 @@ public class ApiSteps {
         new com.pharmapack.automation.pages.ShipperPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));
     }
 
+    @When("I set the yield limits of the captured product {string} to {string} and {string}")
+    public void setLimits(String product, String min, String max) {
+        new com.pharmapack.automation.pages.ProductsPage(com.pharmapack.automation.ui.DriverManager.get()).setLimits(resolve(product), min, max, "Validation report 12");
+    }
+
+    @Then("the product list shows {string} for the captured product {string}")
+    public void productRow(String text, String product) {
+        new com.pharmapack.automation.pages.ProductsPage(com.pharmapack.automation.ui.DriverManager.get()).waitForProductRow(resolve(product), text);
+    }
+
     @When("I choose the captured batch {string} for labels")
     public void chooseLabels(String batchNumber) {
         new com.pharmapack.automation.pages.LabelsPage(com.pharmapack.automation.ui.DriverManager.get()).choose(resolve(batchNumber));
@@ -96,6 +106,13 @@ public class ApiSteps {
         assertEquals(200, login.statusCode(), "Could not log in as " + user + ": " + login.asString());
         authToken = login.jsonPath().getString("token");
         signPassword = password;
+    }
+
+    @When("somebody tries {int} wrong passwords for {string}")
+    public void wrongPasswords(int times, String user) {
+        for (int i = 0; i < times; i++) {
+            r = RestAssured.given().contentType("application/json").body("{\"username\":\"" + resolve(user) + "\",\"password\":\"guess-" + i + "\"}").post(BASE + "/api/auth/login");
+        }
     }
 
     @Given("I sign with the password {string}")

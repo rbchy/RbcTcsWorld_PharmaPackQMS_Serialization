@@ -28,12 +28,14 @@ public class UserService {
     private final RoleRepository roles;
     private final PasswordEncoder encoder;
     private final AuditTrailService audit;
+    private final LoginAttempts attempts;
 
-    public UserService(UserRepository users, RoleRepository roles, PasswordEncoder encoder, AuditTrailService audit) {
+    public UserService(UserRepository users, RoleRepository roles, PasswordEncoder encoder, AuditTrailService audit, LoginAttempts attempts) {
         this.users = users;
         this.roles = roles;
         this.encoder = encoder;
         this.audit = audit;
+        this.attempts = attempts;
     }
 
     public record Create(String username, String fullName, String email, List<String> roles, String password) {}
@@ -44,7 +46,8 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<UserResponse> list() {
         CurrentUser.requireAnyRole("ADMIN");
-        return users.findAll(Sort.by("username")).stream().map(UserResponse::from).toList();
+        var locked = attempts.locked();
+        return users.findAll(Sort.by("username")).stream().map(u -> UserResponse.from(u, locked.get(u.getId()))).toList();
     }
 
     @Transactional
@@ -58,7 +61,7 @@ public class UserService {
                 .passwordHash(encoder.encode(x.password())).mustChangePassword(true).status(ACTIVE).createdAt(LocalDateTime.now()).build();
         User saved = users.save(u);
         audit.log("CREATE", "User", saved.getId(), "roles", null, username + ": " + names(saved));
-        return UserResponse.from(saved);
+        return response(saved);
     }
 
     @Transactional
@@ -75,7 +78,7 @@ public class UserService {
         u.setEmail(email);
         u.setRoles(wanted);
         if (!oldRoles.equals(names(u))) audit.log("UPDATE", "User", id, "roles", oldRoles, names(u));
-        return UserResponse.from(users.save(u));
+        return response(users.save(u));
     }
 
     @Transactional
@@ -90,7 +93,7 @@ public class UserService {
         u.setStatus(x.status());
         endSessions(u);
         audit.log("STATUS_CHANGE", "User", id, "status", old, x.status() + ": " + x.reason());
-        return UserResponse.from(users.save(u));
+        return response(users.save(u));
     }
 
     /** For a forgotten password. */
@@ -103,8 +106,19 @@ public class UserService {
         u.setPasswordHash(encoder.encode(x.password()));
         u.setMustChangePassword(true);
         endSessions(u);
+        attempts.clear(id);
         audit.log("PASSWORD_RESET", "User", id, null, null, null);
-        return UserResponse.from(users.save(u));
+        return response(users.save(u));
+    }
+
+    /** Ends a lock before its time. */
+    @Transactional
+    public UserResponse unlock(Long id) {
+        CurrentUser.requireAnyRole("ADMIN");
+        User u = user(id);
+        if (!attempts.clear(id)) throw conflict("This user is not locked");
+        audit.log("USER_UNLOCKED", "User", id, null, null, null);
+        return response(u);
     }
 
     /** The user's own choice; ends every session, so the caller needs a new token. */
@@ -113,7 +127,11 @@ public class UserService {
         Long id = CurrentUser.id();
         if (id == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not authenticated");
         User u = user(id);
-        if (current == null || !encoder.matches(current, u.getPasswordHash())) throw new IllegalArgumentException("The current password is wrong");
+        attempts.requireUnlocked(id);
+        if (current == null || !encoder.matches(current, u.getPasswordHash())) {
+            if (attempts.failed(id, "PASSWORD_REFUSED", "Change of password")) attempts.requireUnlocked(id);
+            throw new IllegalArgumentException("The current password is wrong");
+        }
         checkPassword(next, u.getUsername());
         if (encoder.matches(next, u.getPasswordHash())) throw new IllegalArgumentException("Choose a password that differs from the current one");
         u.setPasswordHash(encoder.encode(next));
@@ -149,6 +167,7 @@ public class UserService {
         return n;
     }
 
+    private UserResponse response(User u) { return UserResponse.from(u, attempts.locked().get(u.getId())); }
     private User user(Long id) { return users.findById(id).orElseThrow(() -> new IllegalArgumentException("User not found")); }
     private static void endSessions(User u) { u.setTokenVersion(u.getTokenVersion() + 1); }
     private static boolean isSelf(User u) { return u.getId().equals(CurrentUser.id()); }

@@ -99,3 +99,39 @@ Feature: User administration
     Given I use the API as "qa_user" with password "qa123"
     When I GET "/api/users"
     Then the HTTP status is 403
+
+  @gmp @severity=critical @regression
+  Scenario: Five wrong passwords lock a user until an administrator unlocks
+    When I POST "/api/users" with body:
+      """
+      {"username":"user-{{ts}}","fullName":"New Colleague","email":"new@example.com","roles":["OPERATOR"],"password":"Temporary1"}
+      """
+    Then the HTTP status is 201
+    And I capture the response field "id" as "newId"
+    And I capture the response field "username" as "newUser"
+    When somebody tries 4 wrong passwords for "{{newUser}}"
+    Then the HTTP status is 401
+    When somebody tries 1 wrong passwords for "{{newUser}}"
+    Then the HTTP status is 423
+    When I POST "/api/auth/login" with body:
+      """
+      {"username":"{{newUser}}","password":"Temporary1"}
+      """
+    Then the HTTP status is 423
+    When I POST "/api/users/{{newId}}/unlock" with body:
+      """
+      {}
+      """
+    Then the HTTP status is 200
+    When I POST "/api/users/{{newId}}/unlock" with body:
+      """
+      {}
+      """
+    Then the HTTP status is 409
+    When I POST "/api/auth/login" with body:
+      """
+      {"username":"{{newUser}}","password":"Temporary1"}
+      """
+    Then the HTTP status is 200
+    When I GET "/api/audit-trails"
+    Then the list field "actionType" contains "USER_LOCKED"

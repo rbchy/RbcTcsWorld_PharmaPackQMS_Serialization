@@ -72,6 +72,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | SHP-05 | Only the newest entry is corrected, with a reason, and not after a signed handover | 409 | `ShipperServiceTest` | `shipper_tracking.feature` |
 | LOT-01 | A lot closes only when every run is finished and every issued lot is reconciled | 409 | `LotClosingServiceTest` | `lot_closing.feature` |
 | LOT-02 | Good and reject come from production entries; yield = good / (starting - unused), compared with its limits before rounding | | `LotClosingServiceTest` | `lot_closing.feature`, `ui_platform.feature` |
+| LOT-06 | Yield limits belong to the product; QA or Admin sets them with a reason and a signature, and a closing keeps the limits of its day | 400 / 403 | `YieldLimitServiceTest`, `LotClosingServiceTest` | `yield_limits.feature`, `ui_platform.feature` |
 | LOT-03 | Variance, a yield outside its limits, or shippers that do not match need an explanation | 400 | `LotClosingServiceTest` | `lot_closing.feature` |
 | LOT-04 | A closed lot takes no material, clearance, production or manual reconciliation | 409 | `BatchControllerTest` | `lot_closing.feature` |
 | LOT-05 | Only QA or Admin reopens, with a reason; a released or rejected batch stays closed | 403 / 409 | `LotClosingServiceTest` | `lot_closing.feature` |
@@ -90,19 +91,19 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | USR-01 | Only Admin manages users; administrators cannot disable themselves or drop their own ADMIN role | 403 / 409 | `UserServiceTest` | `users.feature` |
 | USR-02 | A password set by an administrator opens nothing but the change of password | 403 | `JwtAuthFilterTest` | `users.feature`, `ui_platform.feature` |
 | USR-03 | Disabling a user, or a new password, ends all sessions at once | 401 | `JwtAuthFilterTest`, `UserServiceTest` | `users.feature` |
+| USR-05 | Five wrong passwords in a row, at login, signature or change of password, lock a user for 15 minutes; Admin can unlock earlier | 423 | `LoginAttemptsTest`, `SignatureServiceTest` | `users.feature` |
 | USR-04 | VIEWER reads everything and changes nothing | 403 | | `users.feature` |
 
 **Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, shippers logged (when the batch has a packing plan), every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, lot closed (a yield outside its limits also needs a deviation), no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS and not older than the lot closing.
 
-**Yield limits:** 95 to 100 % for every product, set with `YIELD_MIN_PERCENT` and `YIELD_MAX_PERCENT`. Each closing keeps the limits that applied. They are example values: use the limits of your batch record.
+**Yield limits:** 95 to 100 % for products without limits of their own, set with `YIELD_MIN_PERCENT` and `YIELD_MAX_PERCENT`. Each closing keeps the limits that applied. They are example values: use the limits of your batch record.
 
 ## Not done yet
 
 - The source of the other two repositories (PharmaPackQMS and Pharmaceutical PMC / PPES) has not been merged. The PMC module here is new code, written to the platform design. PharmaPackQMS holds no line clearance code, only its tables and form design; the module here follows that design.
-- Yield limits per product.
 - The label barcode is an internal code (`S<batch id>-<shipper>`, `P<batch id>-<pallet>`), not a GS1 SSCC: that needs a GS1 company prefix.
 - One shipper number sequence per batch: a batch that runs on two lines at the same time shares it.
-- Locking a user after repeated wrong passwords, password expiry.
+- Password expiry.
 - The Java package stays `com.pharmapack.qms`; the design names `com.pharmapack.mis`.
 - The inspector and the releaser of a lot may be the same person.
 

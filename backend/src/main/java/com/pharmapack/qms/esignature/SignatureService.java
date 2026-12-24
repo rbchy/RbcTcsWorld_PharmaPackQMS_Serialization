@@ -1,13 +1,10 @@
 package com.pharmapack.qms.esignature;
 
-import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.auth.*;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.*;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URLDecoder;
@@ -28,18 +25,15 @@ public class SignatureService {
     private final ElectronicSignatureRepository signatures;
     private final UserRepository users;
     private final PasswordEncoder encoder;
-    private final AuditTrailService audit;
-    private final TransactionTemplate ownTransaction;
+    private final LoginAttempts attempts;
     private final HttpServletRequest request;
 
-    public SignatureService(ElectronicSignatureRepository signatures, UserRepository users, PasswordEncoder encoder, AuditTrailService audit,
-                            PlatformTransactionManager transactions, HttpServletRequest request) {
+    public SignatureService(ElectronicSignatureRepository signatures, UserRepository users, PasswordEncoder encoder, LoginAttempts attempts,
+                            HttpServletRequest request) {
         this.signatures = signatures;
         this.users = users;
         this.encoder = encoder;
-        this.audit = audit;
-        this.ownTransaction = new TransactionTemplate(transactions);
-        this.ownTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.attempts = attempts;
         this.request = request;
     }
 
@@ -61,9 +55,12 @@ public class SignatureService {
     private void checkPassword(User user, String action) {
         String header = request.getHeader(PASSWORD_HEADER);
         if (header == null || header.isEmpty()) throw new IllegalArgumentException("Enter your password to sign");
-        if (encoder.matches(URLDecoder.decode(header, StandardCharsets.UTF_8), user.getPasswordHash())) return;
-        // Kept although the refused action itself is rolled back
-        ownTransaction.executeWithoutResult(t -> audit.log("SIGNATURE_REFUSED", "User", user.getId(), "password", null, action));
+        attempts.requireUnlocked(user.getId());
+        if (encoder.matches(URLDecoder.decode(header, StandardCharsets.UTF_8), user.getPasswordHash())) {
+            attempts.clear(user.getId());
+            return;
+        }
+        if (attempts.failed(user.getId(), "SIGNATURE_REFUSED", action)) attempts.requireUnlocked(user.getId());
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Wrong password; nothing was signed");
     }
 }

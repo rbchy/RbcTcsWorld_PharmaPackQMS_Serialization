@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Badge, DataTable, ModuleProps, TF, when } from '../ui';
 
-type User = { id: number; username: string; fullName: string; email: string | null; status: string; roles: string[]; mustChangePassword: boolean; createdAt: string };
+type User = { id: number; username: string; fullName: string; email: string | null; status: string; roles: string[]; mustChangePassword: boolean; createdAt: string; lockedUntil: string | null };
 
 const ROLES = ['ADMIN', 'QA', 'SUPERVISOR', 'OPERATOR', 'INSPECTOR', 'VIEWER'];
 const EMPTY = { username: '', fullName: '', email: '', roles: [] as string[], password: '' };
@@ -39,7 +39,7 @@ export default function Users({ api, notify, self }: ModuleProps & { self: numbe
   return <>
     <h2>Users</h2>
     <DataTable head={['User name', 'Full name', 'E-mail', 'Roles', 'Status', 'Password', 'Added', '']}
-      rows={users.map(u => [u.username, u.fullName, u.email, u.roles.join(', '), <Badge value={u.status} />, u.mustChangePassword ? 'Temporary' : 'Own', when(u.createdAt),
+      rows={users.map(u => [u.username, u.fullName, u.email, u.roles.join(', '), <Badge value={u.lockedUntil ? 'LOCKED' : u.status} />, u.mustChangePassword ? 'Temporary' : 'Own', when(u.createdAt),
         <button className="chip-btn" onClick={() => choose(u)}>Edit</button>])} />
 
     {chosen && <section className="edit-user" key={chosen.id} ref={editor}>
@@ -51,6 +51,10 @@ export default function Users({ api, notify, self }: ModuleProps & { self: numbe
         <button className="primary">Save name and roles</button>
         <button type="button" className="secondary" onClick={() => choose(null)}>Cancel</button>
       </form>
+      {chosen.lockedUntil && <form className="form" onSubmit={e => { e.preventDefault(); send(`/users/${chosen.id}/unlock`, 'POST', {}, 'User unlocked'); }}>
+        <p>Locked after too many wrong passwords, until {when(chosen.lockedUntil)}. Ask the user whether it was them before you unlock.</p>
+        <button className="secondary">Unlock now</button>
+      </form>}
       {chosen.id === self ? <p>You cannot disable yourself. Change your own password with the Password button at the top.</p> : <>
         <form className="form" onSubmit={e => { e.preventDefault(); send(`/users/${chosen.id}/reset-password`, 'POST', { password }, 'Temporary password set; pass it on to the user'); }}>
           <TF label="Temporary password (when the user forgot theirs)" value={password} onChange={setPassword} />

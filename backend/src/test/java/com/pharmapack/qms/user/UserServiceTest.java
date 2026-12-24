@@ -23,8 +23,9 @@ class UserServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final RoleRepository roles = mock(RoleRepository.class);
     private final AuditTrailService audit = mock(AuditTrailService.class);
+    private final LoginAttempts attempts = mock(LoginAttempts.class);
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
-    private final UserService service = new UserService(users, roles, encoder, audit);
+    private final UserService service = new UserService(users, roles, encoder, audit, attempts);
 
     private final Role adminRole = new Role(1L, "ADMIN", ""), qaRole = new Role(2L, "QA", "");
     private final User admin = User.builder().id(1L).username("admin").fullName("Admin").roles(new HashSet<>(Set.of(adminRole))).build();
@@ -110,10 +111,21 @@ class UserServiceTest {
     }
 
     @Test
+    void onlyALockedUserIsUnlocked() {
+        assertRefused(409, () -> service.unlock(2L));
+        when(attempts.clear(2L)).thenReturn(true);
+        service.unlock(2L);
+        verify(audit).log("USER_UNLOCKED", "User", 2L, null, null, null);
+        TestLogin.as(colleague, "QA");
+        assertRefused(403, () -> service.unlock(2L));
+    }
+
+    @Test
     void usersReplaceTheirOwnPassword() {
         colleague.setMustChangePassword(true);
         TestLogin.as(colleague, "QA");
         assertThrows(IllegalArgumentException.class, () -> service.changeOwnPassword("wrong", OWN));
+        verify(attempts).failed(2L, "PASSWORD_REFUSED", "Change of password");
         assertThrows(IllegalArgumentException.class, () -> service.changeOwnPassword(TEMPORARY, TEMPORARY));
         service.changeOwnPassword(TEMPORARY, OWN);
         assertTrue(encoder.matches(OWN, colleague.getPasswordHash()));

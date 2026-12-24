@@ -8,7 +8,7 @@ import {
   IconReconciliation, IconQa, IconDeviation, IconCapa, IconSave, IconUser, IconLock, IconLogout,
   IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance, IconHandover, IconShipper, IconLot, IconReport, IconLabel,
 } from './icons';
-import { ApiOptions, SF, TF, Table, when } from './ui';
+import { ApiOptions, DataTable, SF, TF, Table, when } from './ui';
 import DashboardPanel from './modules/Dashboard';
 import FinishRun from './modules/FinishRun';
 import Labels from './modules/Labels';
@@ -23,6 +23,7 @@ import BatchRecordScreen from './modules/BatchRecord';
 import ChangePassword from './modules/ChangePassword';
 import SignDialog, { Signing } from './modules/SignDialog';
 import Users from './modules/Users';
+import YieldLimits from './modules/YieldLimits';
 import CloseRecord from './modules/CloseRecord';
 import { FieldRule, fieldHandler, validateAll, validateDateOrder } from './validation';
 
@@ -31,7 +32,7 @@ const API = (import.meta.env.VITE_API_URL as string | undefined)
   || (window.location.port === '5173' ? `${window.location.protocol}//${window.location.hostname}:8080/api` : `${window.location.origin}/api`);
 const AUTH_STORAGE_KEY = 'pharmapack_qms_auth';
 
-type Product = { id: number; productCode: string; productName: string; strength?: string; dosageForm?: string; packSize?: string; status: string };
+type Product = { id: number; productCode: string; productName: string; strength?: string; dosageForm?: string; packSize?: string; status: string; yieldMin: number | null; yieldMax: number | null };
 type Batch = { id: number; batchNumber: string; productId: number; productCode: string; productName: string; lotSize: number; batchStatus: string };
 type Deviation = { id: number; deviationNumber: string; batchId: number | null; batchNumber: string | null; productCode: string | null; productName: string | null; title: string; description: string; severity: string; status: string; openedBy: number | null; openedAt: string; closedAt: string | null };
 type QAReview = { id: number; batchId: number; batchNumber: string; productCode: string; productName: string; reviewerId: number | null; reviewType: string; decision: string; reviewDate: string; comments: string | null };
@@ -567,7 +568,9 @@ function App() {
           <TF label="Pack Size" value={pf.packSize} error={pfErrors.packSize} onChange={v => pfChange('packSize')(v)} placeholder="e.g. 10 x 10" />
           <button className="primary btn-icon"><IconSave size={16} /> Save Product</button>
         </form>
-        <Table rows={products.map(p => [p.id, p.productCode, p.productName, p.strength || '', p.dosageForm || '', p.packSize || '', p.status])} />
+        <DataTable testId="product-table" head={['Id', 'Code', 'Name', 'Strength', 'Form', 'Pack size', 'Yield limits %', 'Status']}
+          rows={products.map(p => [p.id, p.productCode, p.productName, p.strength, p.dosageForm, p.packSize, p.yieldMin === null ? 'General' : `${p.yieldMin}-${p.yieldMax}`, p.status])} />
+        {(auth.roles.includes('QA') || auth.roles.includes('ADMIN')) && <YieldLimits api={api} notify={notify} products={products} onChanged={load} />}
       </>}
 
       {tab === 'Batches' && <>

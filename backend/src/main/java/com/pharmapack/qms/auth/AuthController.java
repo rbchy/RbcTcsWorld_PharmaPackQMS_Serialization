@@ -16,11 +16,16 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final UserService userService;
+    private final UserRepository users;
+    private final LoginAttempts attempts;
     private final JwtService jwtService;
 
-    public AuthController(AuthenticationManager authenticationManager, UserService userService, JwtService jwtService) {
+    public AuthController(AuthenticationManager authenticationManager, UserService userService, UserRepository users, LoginAttempts attempts,
+                          JwtService jwtService) {
         this.authenticationManager = authenticationManager;
         this.userService = userService;
+        this.users = users;
+        this.attempts = attempts;
         this.jwtService = jwtService;
     }
 
@@ -36,14 +41,18 @@ public class AuthController {
         if (req.username() == null || req.username().isBlank() || req.password() == null || req.password().isBlank()) {
             throw new IllegalArgumentException("Username and password are required");
         }
+        Long known = users.findByUsername(req.username()).map(User::getId).orElse(null);
+        if (known != null) attempts.requireUnlocked(known);
         Authentication auth;
         try {
             auth = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(req.username(), req.password()));
         } catch (BadCredentialsException | DisabledException e) {
+            if (known != null && attempts.failed(known, "LOGIN_FAILED", null)) attempts.requireUnlocked(known);
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
         }
         AppUserPrincipal principal = (AppUserPrincipal) auth.getPrincipal();
+        attempts.clear(principal.getId());
         return withNewToken(principal);
     }
 
