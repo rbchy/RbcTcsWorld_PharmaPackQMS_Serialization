@@ -15,6 +15,9 @@ import Labels from './modules/Labels';
 import LotClosing from './modules/LotClosing';
 import MaterialsPmc from './modules/MaterialsPmc';
 import LineClearance from './modules/LineClearance';
+import Cleaning from './modules/Cleaning';
+import InProcessChecks from './modules/InProcessChecks';
+import Training from './modules/Training';
 import Planning from './modules/Planning';
 import ShipperTracking from './modules/ShipperTracking';
 import Reports from './modules/Reports';
@@ -32,7 +35,7 @@ const API = (import.meta.env.VITE_API_URL as string | undefined)
   || (window.location.port === '5173' ? `${window.location.protocol}//${window.location.hostname}:8080/api` : `${window.location.origin}/api`);
 const AUTH_STORAGE_KEY = 'pharmapack_qms_auth';
 
-type Product = { id: number; productCode: string; productName: string; strength?: string; dosageForm?: string; packSize?: string; status: string; yieldMin: number | null; yieldMax: number | null };
+type Product = { id: number; productCode: string; productName: string; strength?: string; dosageForm?: string; packSize?: string; status: string; yieldMin: number | null; yieldMax: number | null; oeb: number | null };
 type Batch = { id: number; batchNumber: string; productId: number; productCode: string; productName: string; lotSize: number; batchStatus: string };
 type Deviation = { id: number; deviationNumber: string; batchId: number | null; batchNumber: string | null; productCode: string | null; productName: string | null; title: string; description: string; severity: string; status: string; openedBy: number | null; openedAt: string; closedAt: string | null };
 type QAReview = { id: number; batchId: number; batchNumber: string; productCode: string; productName: string; reviewerId: number | null; reviewType: string; decision: string; reviewDate: string; comments: string | null };
@@ -41,7 +44,7 @@ type CapaAction = { id: number; deviationId: number | null; deviationNumber: str
 type AqlPlan = { id: number; planCode: string; inspectionLevel: string; aqlValue: number; sampleSize: number; acceptanceNumber: number; rejectionNumber: number; description: string | null };
 type AqlInspection = { id: number; batchId: number; batchNumber: string; productCode: string; productName: string; planId: number; planCode: string; inspectorId: number | null; inspectionTime: string; sampleSize: number; defectsFound: number; result: string; remarks: string | null };
 type ProductionRun = { id: number; batchId: number | null; batchNumber: string | null; productCode: string | null; productName: string | null; lineId: number | null; lineCode: string | null; lineName: string | null; equipmentId: number | null; equipmentCode: string | null; equipmentName: string | null; startedAt: string | null; endedAt: string | null; status: string };
-type PackagingLine = { id: number; lineCode: string; lineName: string; location?: string; status: string };
+type PackagingLine = { id: number; lineCode: string; lineName: string; location?: string; status: string; maxOeb: number };
 type Equipment = { id: number; equipmentCode: string; equipmentName: string; equipmentType?: string; status: string };
 type ProductionEntry = { id: number; productionRunId: number | null; batchId: number | null; batchNumber: string | null; entryTime: string; quantityProduced: number; quantityGood: number; quantityReject: number; operatorId: number | null; remarks: string | null };
 type SerializedUnit = { id: number; batchId: number | null; batchNumber: string | null; productCode: string | null; serialNumber: string; gtin: string | null; aggregationLevel: string; parentId: number | null; parentSerialNumber: string | null; status: string; commissionedAt: string | null; commissionedBy: number | null };
@@ -65,14 +68,14 @@ const TAB_ICONS: Record<string, (p: { size?: number }) => React.ReactElement> = 
   Dashboard: IconDashboard, Products: IconProduct, Batches: IconBatch, Production: IconProduction,
   AQL: IconAql, Reconciliation: IconReconciliation, 'QA Review': IconQa, Deviations: IconDeviation, CAPA: IconCapa,
   Serialization: IconSerial, 'Audit Trail': IconAudit, 'E-Signatures': IconSignature,
-  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover, 'Shipper Tracking': IconShipper, 'Lot Closing': IconLot, Reports: IconReport, Labels: IconLabel, Users: IconUser,
+  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover, 'Shipper Tracking': IconShipper, 'Lot Closing': IconLot, Reports: IconReport, Labels: IconLabel, Users: IconUser, Training: IconQa, 'Cleaning and OEB': IconClearance, 'In-Process Checks': IconAql,
 };
 // The packaging lifecycle, in the order a batch goes through it.
 const NAV: { group: string; tabs: string[] }[] = [
   { group: 'Overview', tabs: ['Dashboard', 'Batch Record', 'Reports'] },
   { group: 'Master data', tabs: ['Products', 'Batches'] },
   { group: 'Materials', tabs: ['Materials PMC'] },
-  { group: 'Operations', tabs: ['Planning', 'Line Clearance', 'Production', 'Shipper Tracking', 'Labels', 'Shift Handover', 'Lot Closing'] },
+  { group: 'Operations', tabs: ['Training', 'Planning', 'Cleaning and OEB', 'Line Clearance', 'Production', 'In-Process Checks', 'Shipper Tracking', 'Labels', 'Shift Handover', 'Lot Closing'] },
   { group: 'Quality', tabs: ['AQL', 'Reconciliation', 'QA Review', 'Deviations', 'CAPA'] },
   { group: 'Traceability', tabs: ['Serialization'] },
   { group: 'Governance', tabs: ['Audit Trail', 'E-Signatures', 'Users'] },
@@ -550,6 +553,9 @@ function App() {
       {tab === 'Reports' && <Reports api={api} notify={notify} />}
       {tab === 'Lot Closing' && <LotClosing api={api} notify={notify} batches={batches} onChanged={load} />}
       {tab === 'Shift Handover' && <ShiftHandover api={api} notify={notify} runs={productionRuns} />}
+      {tab === 'Training' && <Training api={api} notify={notify} canTrain={can('SUPERVISOR', 'QA', 'ADMIN')} isQa={can('QA', 'ADMIN')} />}
+      {tab === 'Cleaning and OEB' && <Cleaning api={api} notify={notify} products={products} lines={lines} machines={equipmentList} canVerify={can('SUPERVISOR', 'QA', 'ADMIN')} isQa={can('QA', 'ADMIN')} onChanged={load} />}
+      {tab === 'In-Process Checks' && <InProcessChecks api={api} notify={notify} canRecord={can('OPERATOR', 'SUPERVISOR', 'INSPECTOR', 'QA', 'ADMIN')} />}
       {tab === 'Line Clearance' && <LineClearance api={api} notify={notify} batches={batches} lines={lines} />}
 
       {tab === 'Products' && <>
@@ -566,8 +572,8 @@ function App() {
           <TF label="Pack Size" value={pf.packSize} error={pfErrors.packSize} onChange={v => pfChange('packSize')(v)} placeholder="e.g. 10 x 10" />
           <button className="primary btn-icon"><IconSave size={16} /> Save Product</button>
         </form> : <p className="empty" data-testid="role-note">Only QA or an administrator adds products.</p>}
-        <DataTable testId="product-table" head={['Id', 'Code', 'Name', 'Strength', 'Form', 'Pack size', 'Yield limits %', 'Status']}
-          rows={products.map(p => [p.id, p.productCode, p.productName, p.strength, p.dosageForm, p.packSize, p.yieldMin === null ? 'General' : `${p.yieldMin}-${p.yieldMax}`, p.status])} />
+        <DataTable testId="product-table" head={['Id', 'Code', 'Name', 'Strength', 'Form', 'Pack size', 'OEB', 'Yield limits %', 'Status']}
+          rows={products.map(p => [p.id, p.productCode, p.productName, p.strength, p.dosageForm, p.packSize, p.oeb ?? 'Not set', p.yieldMin === null ? 'General' : `${p.yieldMin}-${p.yieldMax}`, p.status])} />
         {can('QA', 'ADMIN') && <YieldLimits api={api} notify={notify} products={products} onChanged={load} />}
       </>}
 
@@ -703,7 +709,7 @@ function App() {
 
       {tab === 'Production' && <>
         <h2>Production Run</h2>
-        <p>A run starts only on a line whose latest line clearance is for this batch and approved by QA.</p>
+        <p>A run starts only on a line whose latest line clearance is for this batch and approved by QA. Entries need an in-process check every hour.</p>
         <form onSubmit={saveRun} className="form">
           <SF label="Batch*" error={runfErrors.batchId}>
             <select value={runf.batchId} onChange={e => setRunf({ ...runf, batchId: e.target.value })}>

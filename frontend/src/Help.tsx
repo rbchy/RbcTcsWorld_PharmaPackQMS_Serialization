@@ -127,6 +127,18 @@ const HELP: Record<string, HelpText> = {
     en: 'Create packaging orders for a batch and place employees on a line and shift. The planned quantity cannot exceed the batch lot size. An employee can be placed only once per shift and day; overtime is recorded in minutes.',
     bn: 'ব্যাচের জন্য packaging order তৈরি করো এবং কর্মীদের লাইন ও শিফটে বসাও। পরিকল্পিত পরিমাণ ব্যাচের lot size-এর বেশি হতে পারবে না। একজন কর্মীকে একই দিনে একই শিফটে একবারই বসানো যায়; ওভারটাইম মিনিটে লেখা হয়।',
   },
+  Training: {
+    en: 'See who may stand on a line. Choose a course, the day and the people, and sign once for the whole group. Planning places an employee only when every training that the product needs is valid on that day. A training expires after the months set for the course, and a later failed result ends an earlier pass.',
+    bn: 'কে লাইনে দাঁড়াতে পারবে তা এখানে দেখো। Course, তারিখ ও কর্মীদের বেছে পুরো দলের জন্য একবার স্বাক্ষর করো। পণ্যের জন্য দরকারি সব training ওই দিনে বৈধ থাকলেই Planning-এ কর্মীকে বসানো যায়। Course-এর নির্দিষ্ট মাস পার হলে training-এর মেয়াদ শেষ হয়, আর পরে fail করলে আগের pass আর চলে না।',
+  },
+  'Cleaning and OEB': {
+    en: 'Record every cleaning of a line; a second person checks and signs it. A line can be cleared only after a verified cleaning since its last run. A change of product needs a MAJOR cleaning. After an OEB 4 or 5 product only QA checks the cleaning. QA also sets the OEB class of each product and the highest class of each line here.',
+    bn: 'লাইনের প্রতিটি cleaning এখানে লেখো; অন্য একজন দেখে স্বাক্ষর করবে। শেষ run-এর পরে যাচাই করা cleaning না থাকলে লাইন clear করা যায় না। পণ্য বদলালে MAJOR cleaning লাগে। OEB 4 বা 5 পণ্যের পরে cleaning শুধু QA যাচাই করে। পণ্যের OEB class ও লাইনের সর্বোচ্চ class-ও QA এখানেই ঠিক করে।',
+  },
+  'In-Process Checks': {
+    en: 'Check seal, print and count of a running line at least every hour. A failed or late check needs remarks. After a failed check no production entry is accepted until a passed one; the batch then needs a deviation before release.',
+    bn: 'চলমান লাইনের seal, print ও count অন্তত প্রতি ঘণ্টায় পরীক্ষা করো। Fail বা দেরি হলে মন্তব্য লিখতে হবে। Fail-এর পরে একটি pass না হওয়া পর্যন্ত production entry নেওয়া হয় না; release-এর আগে ওই ব্যাচের deviation লাগবে।',
+  },
   'Line Clearance': {
     en: 'Clear the line before a batch starts. Answer every checklist item: PASS, FAIL or N/A; FAIL and N/A need remarks. A second person from QA then approves it with an e-signature. Production cannot start without that approval. Clearing the line for another batch ends the earlier approval.',
     bn: 'ব্যাচ শুরুর আগে লাইন পরিষ্কার নিশ্চিত করো। চেকলিস্টের প্রতিটি প্রশ্নের উত্তর দাও: PASS, FAIL বা N/A; FAIL ও N/A হলে মন্তব্য লিখতে হবে। এরপর QA-র অন্য একজন ই-স্বাক্ষর দিয়ে অনুমোদন করবে। অনুমোদন ছাড়া উৎপাদন শুরু হয় না। অন্য ব্যাচের জন্য লাইন clear করলে আগের অনুমোদন আর চলে না।',

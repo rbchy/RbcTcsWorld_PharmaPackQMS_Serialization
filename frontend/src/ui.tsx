@@ -58,8 +58,8 @@ export function DataTable({ head, rows, empty = 'No records yet.', testId }: { h
   );
 }
 
-const GOOD = ['RELEASED', 'RECONCILED', 'PASS', 'ACCEPT', 'CLOSED', 'ACTIVE', 'APPROVED', 'ACCEPTED'];
-const BAD = ['REJECTED', 'FAILED', 'INVESTIGATION_REQUIRED', 'RECALCULATION_REQUIRED', 'FAIL', 'REJECT', 'INACTIVE', 'LOCKED', 'SUSPENDED', 'HOLD', 'REOPENED', 'STOPPED', 'NEEDS_ATTENTION', 'NOT_RECONCILED'];
+const GOOD = ['RELEASED', 'RECONCILED', 'PASS', 'ACCEPT', 'CLOSED', 'ACTIVE', 'APPROVED', 'ACCEPTED', 'VERIFIED', 'VALID', 'IN_TIME'];
+const BAD = ['REJECTED', 'FAILED', 'INVESTIGATION_REQUIRED', 'RECALCULATION_REQUIRED', 'FAIL', 'REJECT', 'INACTIVE', 'LOCKED', 'SUSPENDED', 'HOLD', 'REOPENED', 'STOPPED', 'NEEDS_ATTENTION', 'NOT_RECONCILED', 'OVERDUE', 'EXPIRED', 'MISSING', 'NOT_TRAINED', 'NOT_SET'];
 export function Badge({ value }: { value: string }) {
   const tone = GOOD.includes(value) ? 'good' : BAD.includes(value) ? 'bad' : 'neutral';
   return <span className={'badge badge--' + tone}>{value.replaceAll('_', ' ')}</span>;

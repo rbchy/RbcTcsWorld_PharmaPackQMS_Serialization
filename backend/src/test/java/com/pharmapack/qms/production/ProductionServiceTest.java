@@ -5,6 +5,7 @@ import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.clearance.LineClearanceService;
 import com.pharmapack.qms.common.Checks;
 import com.pharmapack.qms.handover.*;
+import com.pharmapack.qms.ipc.HourlyCheckRule;
 import com.pharmapack.qms.master.*;
 import com.pharmapack.qms.product.Product;
 import com.pharmapack.qms.production.ProductionService.*;
@@ -27,8 +28,9 @@ class ProductionServiceTest {
     private final LineRepository lines = mock(LineRepository.class);
     private final ShiftHandoverRepository handovers = mock(ShiftHandoverRepository.class);
     private final LineClearanceService clearance = mock(LineClearanceService.class);
+    private final HourlyCheckRule hourlyCheck = mock(HourlyCheckRule.class);
     private final ProductionService service = new ProductionService(runs, entries, batches, lines, mock(EquipmentRepository.class),
-            handovers, clearance, mock(AuditTrailService.class));
+            handovers, clearance, hourlyCheck, mock(AuditTrailService.class));
 
     private final Batch batch = Batch.builder().id(1L).batchNumber("B-1").product(new Product()).build();
     private final PackagingLine line = new PackagingLine();
@@ -96,6 +98,24 @@ class ProductionServiceTest {
         when(handovers.existsByProductionRunIdAndStatus(9L, HandoverStatus.PENDING)).thenReturn(true);
         assertRefused(() -> service.record(entry("1", "1", "0")));
         assertRefused(() -> service.finish(9L, new Finish("end")));
+        assertEquals("IN_PROGRESS", run.getStatus());
+    }
+
+    @Test
+    void entriesWaitForAPassedAndTimelyCheck() {
+        doThrow(Checks.conflict("failed")).when(hourlyCheck).requirePassed(run);
+        assertRefused(() -> service.record(entry("10", "10", "0")));
+        reset(hourlyCheck);
+        doThrow(Checks.conflict("overdue")).when(hourlyCheck).requireInTime(run);
+        assertRefused(() -> service.record(entry("10", "10", "0")));
+        verify(entries, never()).save(any());
+    }
+
+    @Test
+    void aRunWithEntriesIsNotFinishedWhileACheckIsOverdue() {
+        when(entries.existsByProductionRunId(9L)).thenReturn(true);
+        doThrow(Checks.conflict("overdue")).when(hourlyCheck).requireInTime(run);
+        assertRefused(() -> service.finish(9L, new Finish("Done")));
         assertEquals("IN_PROGRESS", run.getStatus());
     }
 }

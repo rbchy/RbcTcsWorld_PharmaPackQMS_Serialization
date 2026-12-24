@@ -38,6 +38,11 @@ Feature: Yield limits per product
       {"batchId":{{batchId}},"usedQuantity":100,"rejectedQuantity":0}
       """
     Then the response field "status" equals "RECONCILED"
+    When I PUT "/api/products/{{productId}}/oeb" with body:
+      """
+      {"oeb":1,"reason":"EHS assessment"}
+      """
+    Then the HTTP status is 200
     Given line 2 is cleared and approved for batch "{{batchId}}"
     When I POST "/api/production/runs" with body:
       """

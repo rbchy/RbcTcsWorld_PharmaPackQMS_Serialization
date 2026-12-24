@@ -64,12 +64,12 @@ What the line leader and the packers do on a packaging line, hour by hour, from 
 
 | Step | What to do | Where |
 |---|---|---|
-| 1 | Check the crew: enough people, all trained, stations assigned | **App: Planning**; training record on site |
+| 1 | Check the crew: enough people, all trained, stations assigned | **App: Training, Planning** |
 | 2 | Short briefing: product, lot, OEB class, target, yesterday's problems, who to call | Site |
 | 3 | Check that batch record and SOPs are the current versions | Site |
 | 4 | Walk the line from feeder to palletizer. Look under conveyors, in reject bins, in the printer and in the drawers | Site |
 | 5 | Check exhaust, guards, spill kit and waste containers for the OEB class | Site |
-| 6 | Answer the eight clearance items. A FAIL or N/A needs a remark. A FAIL means: clean and start again | **App: Line Clearance** |
+| 6 | Check that the line cleaning is recorded and verified (**App: Cleaning and OEB**), then answer the eight clearance items. A FAIL or N/A needs a remark. A FAIL means: clean and start again | **App: Line Clearance** |
 | 7 | Wait for QA. The app refuses the start without the approval | **App: Line Clearance** |
 | 8 | Compare every material with the batch record: name, code, lot, expiry, quantity | **App: Materials PMC** |
 | 9 | Set up the line, run the challenge tests, check the first packs | Site |
@@ -109,7 +109,7 @@ If one point differs, tell the line leader before the next pack is made.
 **Line leader: one round every hour**
 
 - [ ] Produced, good and reject quantities entered. Good and reject together never exceed produced. **App: Production**
-- [ ] In-process checks done on time and signed
+- [ ] Seal, print and count checked and saved. **App: In-Process Checks**
 - [ ] Lot, expiry and code on the running packs still correct
 - [ ] Rejects counted, main reason known
 - [ ] Material enough for the next two hours

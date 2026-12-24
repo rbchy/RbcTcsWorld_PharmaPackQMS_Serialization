@@ -3,6 +3,7 @@ package com.pharmapack.qms.clearance;
 import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.auth.*;
 import com.pharmapack.qms.batch.*;
+import com.pharmapack.qms.cleaning.*;
 import com.pharmapack.qms.esignature.SignatureService;
 import com.pharmapack.qms.master.*;
 import com.pharmapack.qms.production.*;
@@ -31,9 +32,11 @@ public class LineClearanceService {
     private final UserRepository users;
     private final AuditTrailService audit;
     private final SignatureService signatures;
+    private final CleaningService cleaning;
 
     public LineClearanceService(LineClearanceRepository clearances, BatchRepository batches, LineRepository lines,
-                                ProductionRunRepository runs, UserRepository users, AuditTrailService audit, SignatureService signatures) {
+                                ProductionRunRepository runs, UserRepository users, AuditTrailService audit, SignatureService signatures,
+                                CleaningService cleaning) {
         this.clearances = clearances;
         this.batches = batches;
         this.lines = lines;
@@ -41,6 +44,7 @@ public class LineClearanceService {
         this.users = users;
         this.audit = audit;
         this.signatures = signatures;
+        this.cleaning = cleaning;
     }
 
     public record Answer(ClearanceCheckItem code, CheckResult result, String evidence, String remarks) {}
@@ -61,6 +65,7 @@ public class LineClearanceService {
         runs.findFirstByLineIdAndStatus(line.getId(), ProductionRun.IN_PROGRESS).ifPresent(r -> { throw conflict(ProductionRun.stillRunning(r)); });
         requireOpen(batch);
         Map<ClearanceCheckItem, Answer> answers = completeAnswers(x.checks());
+        LineCleaning cleaned = cleaning.requireReady(batch, line);
 
         LineClearance c = new LineClearance();
         c.setBatch(batch);
@@ -68,6 +73,7 @@ public class LineClearanceService {
         c.setPerformedBy(currentUser());
         c.setPerformedAt(LocalDateTime.now());
         c.setComments(x.comments());
+        c.setCleaning(cleaned);
         boolean failed = answers.values().stream().anyMatch(a -> a.result() == CheckResult.FAIL);
         c.setStatus(failed ? ClearanceStatus.FAILED : ClearanceStatus.PENDING);
         answers.forEach((item, a) -> {
@@ -100,6 +106,7 @@ public class LineClearanceService {
         if (status == ClearanceStatus.APPROVED) {
             requireOpen(c.getBatch());
             if (!isLatestOnLine(c)) throw conflict("A newer clearance exists for line " + c.getLine().getLineCode() + "; this one is out of date");
+            c.setCleaning(cleaning.requireReady(c.getBatch(), c.getLine()));
         }
         c.setStatus(status);
         c.setDecidedBy(qa);
@@ -126,6 +133,7 @@ public class LineClearanceService {
         if (latest.getStatus() != ClearanceStatus.APPROVED) {
             throw conflict("The line clearance of " + where + " is " + latest.getStatus() + "; QA must approve it before production starts");
         }
+        cleaning.requireContained(batch.getProduct(), line);   // the class may have changed since the approval
     }
 
     // ------------------------------------------------------------------ helpers

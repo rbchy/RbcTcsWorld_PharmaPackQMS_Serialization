@@ -36,8 +36,10 @@ class DemoMasterData {
     }
 
     Product product() {
-        return products.findByProductCode("DEMO-TAB").orElseGet(() -> products.save(Product.builder().productCode("DEMO-TAB")
-                .productName("Demo Tablets (training data)").strength("10 mg").dosageForm("Tablet").packSize("4 blisters").build()));
+        Product p = products.findByProductCode("DEMO-TAB").orElseGet(() -> Product.builder().productCode("DEMO-TAB")
+                .productName("Demo Tablets (training data)").strength("10 mg").dosageForm("Tablet").packSize("4 blisters").build());
+        if (p.getOeb() == null) p.setOeb(2);
+        return products.save(p);
     }
 
     PackagingLine line() {

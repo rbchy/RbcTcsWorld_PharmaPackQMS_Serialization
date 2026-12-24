@@ -7,9 +7,10 @@ import com.pharmapack.qms.capa.CapaActionResponse;
 import com.pharmapack.qms.clearance.*;
 import com.pharmapack.qms.closing.LotClosingResponse;
 import com.pharmapack.qms.deviation.DeviationResponse;
+import com.pharmapack.qms.ipc.InProcessCheckResponse;
 import com.pharmapack.qms.pmc.PmcResponses.*;
 import com.pharmapack.qms.pmc.TransactionType;
-import com.pharmapack.qms.production.ProductionRunResponse;
+import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.qa.QAReviewResponse;
 import com.pharmapack.qms.reconciliation.ReconciliationResponse;
 import com.pharmapack.qms.serialization.SerialCount;
@@ -28,6 +29,7 @@ class ReleaseReadinessTest {
     private BatchStatus status = BatchStatus.QA_REVIEW;
     private List<LineClearanceResponse> clearances = List.of(clearance(1L, ClearanceStatus.APPROVED));
     private Production production = output("950", run(1L));
+    private List<InProcessCheckResponse> inProcess = List.of(check(1L, "PASS"));
     private ShipperTracking shippers = shippers(true, 40);
     private List<Movement> materials = List.of(issue(1L, "ML-1"));
     private List<Reconciled> materialRecs = List.of(reconciled(1L, "RECONCILED"));
@@ -40,7 +42,7 @@ class ReleaseReadinessTest {
     private List<SerialCount> serials = List.of(new SerialCount("UNIT", "AGGREGATED", 10L));
 
     private Readiness evaluate() {
-        return ReleaseReadiness.evaluate(new ReleaseReadiness.Input(status, clearances, production, shippers, materials, materialRecs, aql,
+        return ReleaseReadiness.evaluate(new ReleaseReadiness.Input(status, clearances, production, inProcess, shippers, materials, materialRecs, aql,
                 reconciliation, closing, deviations, capas, reviews, serials));
     }
 
@@ -70,6 +72,17 @@ class ReleaseReadinessTest {
     }
 
     @Test void everyRunMustBeFinished() { production = output("950", run(1L), run(1L, "IN_PROGRESS")); assertBlockedOnlyBy("PRODUCTION"); }
+
+    @Test void everyRunIsCheckedAndEndsOnAGoodCheck() {
+        inProcess = List.of();
+        assertBlockedOnlyBy("IN_PROCESS");
+        inProcess = List.of(check(1L, "PASS"), check(1L, "FAIL"));
+        assertBlockedOnlyBy("IN_PROCESS");
+        inProcess = List.of(check(1L, "FAIL"), check(1L, "PASS"));
+        assertTrue(evaluate().ready(), "The deviation of the batch covers the failed check");
+        deviations = List.of();
+        assertBlockedOnlyBy("IN_PROCESS");
+    }
 
     @Test void aPackingPlanNeedsLoggedShippers() {
         shippers = shippers(true, 0);
@@ -149,14 +162,17 @@ class ReleaseReadinessTest {
     // ------------------------------------------------------------------ minimal rows
     private static Production output(String good, ProductionRunResponse... runs) {
         BigDecimal g = new BigDecimal(good);
-        return new Production(List.of(runs), List.of(), g, g, BigDecimal.ZERO);
+        return new Production(List.of(runs), List.of(new ProductionEntryResponse(1L, 1L, 1L, "B-1", null, g, g, BigDecimal.ZERO, null, null)), g, g, BigDecimal.ZERO);
     }
     private static ProductionRunResponse run(Long lineId) { return run(lineId, "COMPLETED"); }
     private static ProductionRunResponse run(Long lineId, String status) {
-        return new ProductionRunResponse(lineId, 1L, "B-1", "P", "P", lineId, "LINE-" + lineId, "Line", null, null, null, null, null, status);
+        return new ProductionRunResponse(lineId, 1L, "B-1", "P", "P", lineId, "LINE-" + lineId, "Line", null, null, null, null, null, status, true);
+    }
+    private static InProcessCheckResponse check(Long runId, String result) {
+        return new InProcessCheckResponse(1L, runId, "B-1", "LINE-1", true, true, 144, 144, result, 0, null, "U", null);
     }
     private static LineClearanceResponse clearance(Long lineId, ClearanceStatus status) {
-        return new LineClearanceResponse(lineId, 1L, "B-1", lineId, "LINE-" + lineId, status, "u", "U", null, null, null, null, List.of());
+        return new LineClearanceResponse(lineId, 1L, "B-1", lineId, "LINE-" + lineId, status, "u", "U", null, null, null, null, null, List.of());
     }
     private static ShipperTracking shippers(boolean planned, long good) {
         var plan = planned ? new ShipperTracking.Plan(4, 36, 1, BigDecimal.TEN) : null;

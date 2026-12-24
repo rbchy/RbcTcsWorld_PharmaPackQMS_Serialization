@@ -19,7 +19,7 @@ class DemoBatchServiceTest {
 
     private DemoBatchService service(boolean enabled) {
         return new DemoBatchService(enabled, actors, null, null, batches, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null);
     }
 
     private void assertRefused(int code, boolean enabled) {

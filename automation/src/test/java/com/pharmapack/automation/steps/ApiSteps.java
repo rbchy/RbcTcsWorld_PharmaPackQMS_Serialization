@@ -163,9 +163,33 @@ public class ApiSteps {
         new com.pharmapack.automation.pages.LoginPage(com.pharmapack.automation.ui.DriverManager.get()).open().loginAs(resolve(user), password);
     }
 
+    /** Recorded by the current user, checked by somebody else. Says nothing when the line still runs: the clearance reports that. */
+    @Given("line {int} is cleaned and checked")
+    public void lineIsCleaned(int lineId) {
+        postWithBody("/api/cleanings", "{\"lineId\":" + lineId + ",\"type\":\"MAJOR\",\"method\":\"Cleaned by the test setup\"}");
+        if (r.statusCode() != 201) return;
+        String id = r.jsonPath().getString("id"), token = authToken, password = signPassword;
+        if ("qa_user".equals(r.jsonPath().getString("cleanedByUsername"))) useApiAs("supervisor", "super123");
+        else useApiAs("qa_user", "qa123");
+        postWithBody("/api/cleanings/" + id + "/verification", "{\"decision\":\"VERIFY\",\"reason\":\"Visually clean\"}");
+        status(200);
+        authToken = token;
+        signPassword = password;
+    }
+
+    @Given("employee {string} has every training since {string}")
+    public void fullyTrained(String employeeId, String day) {
+        java.util.List<Object> courses = authed(RestAssured.given()).get(BASE + "/api/training/courses").jsonPath().getList("findAll { it.status == 'ACTIVE' }.id");
+        for (Object course : courses) {
+            postWithBody("/api/training/sessions", "{\"courseId\":" + course + ",\"trainedOn\":\"" + day + "\",\"passed\":true,\"employeeIds\":[" + employeeId + "]}");
+            status(201);
+        }
+    }
+
     /** Sends the whole checklist, every item PASS, as the current user. */
     @When("I perform a line clearance on line {int} for batch {string}")
     public void performClearance(int lineId, String batch) {
+        lineIsCleaned(lineId);
         java.util.List<String> codes = authed(RestAssured.given()).get(BASE + "/api/line-clearances/checklist").jsonPath().getList("code");
         String checks = codes.stream().map(c -> "{\"code\":\"" + c + "\",\"result\":\"PASS\"}").collect(java.util.stream.Collectors.joining(","));
         postWithBody("/api/line-clearances", "{\"batchId\":" + batch + ",\"lineId\":" + lineId + ",\"checks\":[" + checks + "]}");

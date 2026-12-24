@@ -40,6 +40,12 @@ Feature: What each role may change
       | supervisor | super123    | POST   | /api/users                    |
       | qa_user    | qa123       | POST   | /api/users                    |
       | qa_user    | qa123       | POST   | /api/no-such-address          |
+      | operator   | operator123 | PUT    | /api/products/1/oeb           |
+      | operator   | operator123 | POST   | /api/training/sessions        |
+      | operator   | operator123 | POST   | /api/cleanings/1/verification |
+      | inspector  | inspect123  | POST   | /api/cleanings                |
+      | supervisor | super123    | PUT    | /api/master/lines/1/max-oeb   |
+      | supervisor | super123    | POST   | /api/training/courses         |
 
   @severity=critical
   Scenario Outline: <user> may <method> <address>, and is told what is missing

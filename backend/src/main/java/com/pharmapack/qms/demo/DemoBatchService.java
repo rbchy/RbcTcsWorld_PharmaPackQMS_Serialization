@@ -6,11 +6,13 @@ import com.pharmapack.qms.auth.CurrentUser;
 import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.batchrecord.BatchRecordService;
 import com.pharmapack.qms.capa.*;
+import com.pharmapack.qms.cleaning.*;
 import com.pharmapack.qms.clearance.*;
 import com.pharmapack.qms.closing.LotClosingService;
 import com.pharmapack.qms.demo.DemoActors.Actor;
 import com.pharmapack.qms.deviation.DeviationController;
 import com.pharmapack.qms.handover.*;
+import com.pharmapack.qms.ipc.InProcessCheckService;
 import com.pharmapack.qms.label.LabelService;
 import com.pharmapack.qms.line.*;
 import com.pharmapack.qms.master.PackagingLine;
@@ -19,6 +21,7 @@ import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.qa.QAReviewController;
 import com.pharmapack.qms.serialization.*;
 import com.pharmapack.qms.shipper.ShipperService;
+import com.pharmapack.qms.training.TrainingService;
 import com.pharmapack.qms.workforce.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -68,13 +71,17 @@ public class DemoBatchService {
     private final LotClosingService closing;
     private final QAReviewController reviews;
     private final BatchRecordService records;
+    private final CleaningService cleaning;
+    private final InProcessCheckService inProcess;
+    private final TrainingService training;
 
     public DemoBatchService(@Value("${pharmapack.demo.enabled}") boolean enabled, DemoActors actors, DemoMasterData master, AuditTrailService audit,
                             BatchService batches, PackagingOrderController orders, WorkforceController workforce, ShiftRepository shifts, PmcService pmc,
                             ShipperService shippers, LabelService labels, LineClearanceService clearance, ProductionService production,
                             ShiftHandoverService handovers, LineSimulatorService plc, SerializationController serials,
                             SerializationWorkflowService serialSteps, AqlController aql, DeviationController deviations, CapaController capas,
-                            ClosureController closures, LotClosingService closing, QAReviewController reviews, BatchRecordService records) {
+                            ClosureController closures, LotClosingService closing, QAReviewController reviews, BatchRecordService records,
+                            CleaningService cleaning, InProcessCheckService inProcess, TrainingService training) {
         this.enabled = enabled;
         this.actors = actors;
         this.master = master;
@@ -99,6 +106,9 @@ public class DemoBatchService {
         this.closing = closing;
         this.reviews = reviews;
         this.records = records;
+        this.cleaning = cleaning;
+        this.inProcess = inProcess;
+        this.training = training;
     }
 
     public record Result(Long batchId, String batchNumber, BatchStatus status) {}
@@ -127,9 +137,10 @@ public class DemoBatchService {
         Long id = batch.id();
         String number = batch.batchNumber();
         audit.log("CREATE_DEMO", "Batch", id, "batchNumber", null, number + ": demo data, made in one step");
+        List<Employee> crew = master.freeCrew(4, today);
+        trainCrew(qa, crew, today);
         actors.as(lead, () -> {
             orders.create(new PackagingOrderController.Create("PO-" + number, id, line.getId(), dec("14400"), today.atTime(7, 0), today.atTime(19, 0)));
-            List<Employee> crew = master.freeCrew(4, today);
             String[] duties = {"Feeding", "Cartoner", "Case packing", "Palletising"};
             for (int i = 0; i < crew.size(); i++) {
                 workforce.assign(new WorkforceController.Assign(id, line.getId(), (i < 2 ? early : late).getId(), crew.get(i).getId(), today, duties[i], i == 3 ? 60 : 0));
@@ -148,6 +159,10 @@ public class DemoBatchService {
         });
         actors.as(lead, () -> labels.printShippers(id, new LabelService.ShipperLabels(1L, 100L, null, 1, null)));
 
+        // ---- the line is cleaned, and checked by a second person
+        Long cleaned = actors.as(operator, () -> cleaning.record(new CleaningService.Clean(line.getId(), null, CleaningType.MAJOR, "Vacuumed, wiped and dried by the cleaning procedure", null))).id();
+        actors.as(lead, () -> cleaning.verify(cleaned, new CleaningService.Verify(CleaningService.Decision.VERIFY, "Visually clean, nothing left behind")));
+
         // ---- line clearance by the lead, approved by QA
         List<LineClearanceService.Answer> answers = Arrays.stream(ClearanceCheckItem.values())
                 .map(item -> new LineClearanceService.Answer(item, CheckResult.PASS, null, null)).toList();
@@ -164,6 +179,10 @@ public class DemoBatchService {
             log(r, early, today, 8, 80, 0, null);
             return r;
         });
+        actors.as(operator, () -> {
+            check(run, false, "Weak seals on 120 blisters; they are rejected and the sealing temperature is corrected");
+            return check(run, true, null);
+        });
         actors.as(operator, () -> production.record(new ProductionService.EntryCreate(run, dec("11700"), dec("11500"), dec("200"), operator.user().getId(), "First shift")));
         serialise(operator, id, number, batch.expiryDate());
         Long deviation = actors.as(lead, () -> deviations.create(new DeviationController.Create("DEV-" + number, id, "Blister seal fault at start-up",
@@ -175,6 +194,7 @@ public class DemoBatchService {
         actors.as(nextLead, () -> {
             handovers.accept(handover, new ShiftHandoverService.Accept("Counted and accepted"));
             log(run, late, today, 2, 98, 0, null);
+            check(run, true, null);
             return production.record(new ProductionService.EntryCreate(run, dec("2500"), dec("2460"), dec("40"), operator.user().getId(), "Second shift"));
         });
         actors.as(operator, () -> {
@@ -215,6 +235,21 @@ public class DemoBatchService {
         actors.as(operator, () -> pmc.inspect(lot, new PmcService.Inspect(20, 0, true, "PASS", null)));
         actors.as(qa, () -> pmc.dispose(lot, new PmcService.Disposition(PmcService.Decision.RELEASE, "Meets its specification")));
         return lot;
+    }
+
+    /** Only what is missing or about to expire, one signed session per course. */
+    private void trainCrew(Actor trainer, List<Employee> crew, LocalDate today) {
+        var matrix = training.matrix();
+        for (var course : matrix.courses()) {
+            List<Long> open = matrix.employees().stream().filter(r -> crew.stream().anyMatch(e -> e.getId().equals(r.employeeId())))
+                    .filter(r -> r.cells().stream().anyMatch(c -> c.courseId().equals(course.getId()) && c.state() != TrainingService.State.VALID))
+                    .map(TrainingService.Row::employeeId).toList();
+            if (!open.isEmpty()) actors.as(trainer, () -> training.train(new TrainingService.Train(course.getId(), today, true, open, "Demo data")));
+        }
+    }
+
+    private com.pharmapack.qms.ipc.InProcessCheckResponse check(Long run, boolean seal, String remarks) {
+        return inProcess.record(new InProcessCheckService.Record(run, seal, true, 144, 144, remarks));
     }
 
     private void log(Long run, Shift shift, LocalDate day, int hour, long last, int voided, String remarks) {

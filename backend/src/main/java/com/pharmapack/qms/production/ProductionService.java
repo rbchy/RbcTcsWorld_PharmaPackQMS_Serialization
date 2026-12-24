@@ -4,6 +4,7 @@ import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.clearance.LineClearanceService;
 import com.pharmapack.qms.handover.*;
+import com.pharmapack.qms.ipc.HourlyCheckRule;
 import com.pharmapack.qms.master.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,11 +27,12 @@ public class ProductionService {
     private final EquipmentRepository equipment;
     private final ShiftHandoverRepository handovers;
     private final LineClearanceService clearance;
+    private final HourlyCheckRule hourlyCheck;
     private final AuditTrailService audit;
 
     public ProductionService(ProductionRunRepository runs, ProductionEntryRepository entries, BatchRepository batches,
                              LineRepository lines, EquipmentRepository equipment, ShiftHandoverRepository handovers,
-                             LineClearanceService clearance, AuditTrailService audit) {
+                             LineClearanceService clearance, HourlyCheckRule hourlyCheck, AuditTrailService audit) {
         this.runs = runs;
         this.entries = entries;
         this.batches = batches;
@@ -38,6 +40,7 @@ public class ProductionService {
         this.equipment = equipment;
         this.handovers = handovers;
         this.clearance = clearance;
+        this.hourlyCheck = hourlyCheck;
         this.audit = audit;
     }
 
@@ -77,6 +80,8 @@ public class ProductionService {
         }
         if (x.good().add(x.reject()).compareTo(x.produced()) > 0) throw new IllegalArgumentException("Good + Reject cannot exceed Produced");
         ProductionRun run = requireActive(x.runId());
+        hourlyCheck.requirePassed(run);
+        hourlyCheck.requireInTime(run);
         ProductionEntry e = new ProductionEntry();
         e.setProductionRun(run);
         e.setEntryTime(LocalDateTime.now());
@@ -93,9 +98,8 @@ public class ProductionService {
     @Transactional
     public ProductionRunResponse finish(Long runId, Finish x) {
         ProductionRun run = requireActive(runId);
-        if (!entries.existsByProductionRunId(runId) && (x.remarks() == null || x.remarks().isBlank())) {
-            throw new IllegalArgumentException("Remarks are required to finish a run without any production entry");
-        }
+        if (entries.existsByProductionRunId(runId)) hourlyCheck.requireInTime(run);
+        else if (x.remarks() == null || x.remarks().isBlank()) throw new IllegalArgumentException("Remarks are required to finish a run without any production entry");
         run.setStatus(ProductionRun.COMPLETED);
         run.setEndedAt(LocalDateTime.now());
         runs.save(run);
