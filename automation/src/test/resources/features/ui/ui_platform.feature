@@ -126,3 +126,12 @@ Feature: Integrated platform screens
     Then the live yield shows "97.98"
     When I close the lot
     Then I see the notice "Lot closed and signed"
+
+  @severity=normal
+  Scenario: A report is read on screen and downloaded
+    Given I am logged in as "supervisor" with password "super123"
+    And I open the "Reports" tab
+    When I choose the report "Batches"
+    Then the report shows the column "Open deviations"
+    When I download the report
+    Then I see the notice "Excel file downloaded"

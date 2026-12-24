@@ -143,6 +143,10 @@ const HELP: Record<string, HelpText> = {
     en: 'Close the lot when packaging is over. Finish every run and reconcile every material lot first. Enter the units brought to the line and the units taken back; good and reject come from the production entries. Yield = Good / (Starting - Unused). Variance = Starting - Good - Reject - Unused. Missing units, a yield outside its limits, or shippers that do not match need an explanation. After closing, only QA can reopen the lot.',
     bn: 'প্যাকেজিং শেষ হলে lot বন্ধ করো। আগে সব run শেষ করো এবং সব material lot-এর হিসাব মেলাও। লাইনে আনা ইউনিট ও ফেরত নেওয়া ইউনিট লেখো; good ও reject আসে production entry থেকে। Yield = Good / (Starting - Unused)। Variance = Starting - Good - Reject - Unused। ইউনিট কম পড়লে, yield সীমার বাইরে গেলে বা shipper-এর হিসাব না মিললে ব্যাখ্যা লাগবে। বন্ধ করার পর শুধু QA আবার খুলতে পারে।',
   },
+  'Reports': {
+    en: 'Choose a report and a period to see it on screen, then download it as an Excel file. Leave both dates empty for all records. Each report uses its own date: batches the manufacturing date, yield the lot closing date, shippers the work date, materials the date first issued. A batch without a manufacturing date shows only when both dates are empty. Every download is written to the audit trail.',
+    bn: 'রিপোর্ট ও সময়কাল বেছে নিলে স্ক্রিনে দেখা যাবে, তারপর Excel ফাইল হিসেবে নামাও। সব রেকর্ড চাইলে দুটো তারিখই খালি রাখো। প্রতিটি রিপোর্ট নিজের তারিখ ধরে: batch-এ manufacturing date, yield-এ lot বন্ধের তারিখ, shipper-এ কাজের তারিখ, material-এ প্রথম issue-র তারিখ। Manufacturing date না থাকলে batch-টি শুধু দুটো তারিখ খালি থাকলেই দেখাবে। প্রতিটি download audit trail-এ লেখা থাকে।',
+  },
 };
 
 // Only used if a topic key ever doesn't match one of the 9 tabs above.

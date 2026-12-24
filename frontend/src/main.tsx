@@ -6,7 +6,7 @@ import HelpButton from './Help';
 import {
   IconHome, IconDashboard, IconProduct, IconBatch, IconProduction, IconAql,
   IconReconciliation, IconQa, IconDeviation, IconCapa, IconSave, IconUser, IconLogout,
-  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance, IconHandover, IconShipper, IconLot,
+  IconSerial, IconAudit, IconSignature, IconMaterial, IconPlanning, IconRecord, IconClearance, IconHandover, IconShipper, IconLot, IconReport,
 } from './icons';
 import { SF, TF, Table, when } from './ui';
 import DashboardPanel from './modules/Dashboard';
@@ -16,6 +16,7 @@ import MaterialsPmc from './modules/MaterialsPmc';
 import LineClearance from './modules/LineClearance';
 import Planning from './modules/Planning';
 import ShipperTracking from './modules/ShipperTracking';
+import Reports from './modules/Reports';
 import ShiftHandover from './modules/ShiftHandover';
 import BatchRecordScreen from './modules/BatchRecord';
 import CloseRecord from './modules/CloseRecord';
@@ -59,11 +60,11 @@ const TAB_ICONS: Record<string, (p: { size?: number }) => React.ReactElement> = 
   Dashboard: IconDashboard, Products: IconProduct, Batches: IconBatch, Production: IconProduction,
   AQL: IconAql, Reconciliation: IconReconciliation, 'QA Review': IconQa, Deviations: IconDeviation, CAPA: IconCapa,
   Serialization: IconSerial, 'Audit Trail': IconAudit, 'E-Signatures': IconSignature,
-  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover, 'Shipper Tracking': IconShipper, 'Lot Closing': IconLot,
+  'Batch Record': IconRecord, 'Materials PMC': IconMaterial, Planning: IconPlanning, 'Line Clearance': IconClearance, 'Shift Handover': IconHandover, 'Shipper Tracking': IconShipper, 'Lot Closing': IconLot, Reports: IconReport,
 };
 // The packaging lifecycle, in the order a batch goes through it.
 const NAV: { group: string; tabs: string[] }[] = [
-  { group: 'Overview', tabs: ['Dashboard', 'Batch Record'] },
+  { group: 'Overview', tabs: ['Dashboard', 'Batch Record', 'Reports'] },
   { group: 'Master data', tabs: ['Products', 'Batches'] },
   { group: 'Materials', tabs: ['Materials PMC'] },
   { group: 'Operations', tabs: ['Planning', 'Line Clearance', 'Production', 'Shipper Tracking', 'Shift Handover', 'Lot Closing'] },
@@ -212,6 +213,7 @@ function App() {
     const r = await fetch(API + path, { headers, ...opts });
     if (r.status === 401) { logout(); throw Error('Your session has expired. Please sign in again.'); }
     if (!r.ok) { const x = await r.json().catch(() => ({ message: r.statusText })); throw Error(x.message || r.statusText); }
+    if (r.headers.get('Content-Type')?.includes('spreadsheetml')) return r.blob();
     return r.status === 204 ? null : r.json();
   };
 
@@ -527,6 +529,7 @@ function App() {
       {tab === 'Materials PMC' && <MaterialsPmc api={api} notify={notify} batches={batches} />}
       {tab === 'Planning' && <Planning api={api} notify={notify} batches={batches} lines={lines} />}
       {tab === 'Shipper Tracking' && <ShipperTracking api={api} notify={notify} batches={batches} />}
+      {tab === 'Reports' && <Reports api={api} notify={notify} />}
       {tab === 'Lot Closing' && <LotClosing api={api} notify={notify} batches={batches} onChanged={load} />}
       {tab === 'Shift Handover' && <ShiftHandover api={api} notify={notify} runs={productionRuns} />}
       {tab === 'Line Clearance' && <LineClearance api={api} notify={notify} batches={batches} lines={lines} />}

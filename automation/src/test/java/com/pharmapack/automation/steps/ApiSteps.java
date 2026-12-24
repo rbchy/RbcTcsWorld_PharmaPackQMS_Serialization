@@ -181,6 +181,36 @@ public class ApiSteps {
         ctx.put(name, v);
     }
 
+    /** An .xlsx file is a zip of XML parts; the text of all cells is in xl/sharedStrings.xml. */
+    @Then("the response is an Excel file that contains {string}")
+    public void excelContains(String expected) throws java.io.IOException {
+        status(200);
+        try (var zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(r.asByteArray()))) {
+            for (var part = zip.getNextEntry(); part != null; part = zip.getNextEntry()) {
+                if (!part.getName().equals("xl/sharedStrings.xml")) continue;
+                String text = new String(zip.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                assertTrue(text.contains(">" + resolve(expected) + "<"), "No cell with '" + resolve(expected) + "' in the workbook");
+                return;
+            }
+        }
+        fail("The response is not an Excel workbook");
+    }
+
+    @Then("the report has a row {string} with {string} in column {string}")
+    public void reportRow(String key, String expected, String column) {
+        int c = r.jsonPath().getList("columns.name").indexOf(column);
+        assertTrue(c >= 0, "No column '" + column + "' in " + r.jsonPath().getList("columns.name"));
+        java.util.List<java.util.List<Object>> rows = r.jsonPath().getList("rows");
+        var row = rows.stream().filter(x -> x.contains(resolve(key))).findFirst().orElseThrow(() -> new AssertionError("No row for " + resolve(key)));
+        assertEquals(expected, String.valueOf(row.get(c)), "Row was " + row);
+    }
+
+    @Then("the report has no row {string}")
+    public void noReportRow(String key) {
+        java.util.List<java.util.List<Object>> rows = r.jsonPath().getList("rows");
+        assertTrue(rows.stream().noneMatch(x -> x.contains(resolve(key))), "Unexpected row for " + resolve(key));
+    }
+
     /** Replaces {{ts}} with the current epoch millis (for unique values) and {{name}} with any previously captured field. */
     private String resolve(String body) {
         String out = body.replace("{{ts}}", String.valueOf(System.currentTimeMillis()));

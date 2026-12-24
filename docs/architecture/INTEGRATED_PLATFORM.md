@@ -35,6 +35,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | `closing` | `/api/lot-closings/{batchId}`, `/close`, `/reopen` | Lot closing, batch yield and batch reconciliation |
 | `capa` | `/api/capa/{id}/close`, `/api/deviations/{id}/close` | Signed closure |
 | `batchrecord` | `/api/batch-records/{batchId}`, `/release` | Digital Batch Record and release |
+| `report` | `/api/reports/{type}`, `/{type}/excel` | Batch, yield, shipper and material reports, on screen and as .xlsx |
 | `dashboard` | `/api/dashboard` | KPIs |
 
 ## Rules and the tests that prove them
@@ -76,6 +77,9 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | DBR-01 | A batch is released only when every check passes | 409 | `ReleaseReadinessTest` | `batch_record.feature`, `ui_platform.feature` |
 | DBR-02 | The status endpoint cannot bypass DBR-01 | 409 | `BatchControllerTest` | `batch_record.feature` |
 | DBR-03 | Only QA or Admin releases, with an e-signature | 403 | | `batch_record.feature` |
+| RPT-01 | The screen and the Excel file are made from the same rows | | `ReportServiceTest`, `ExcelWriterTest` | `reports.feature`, `ui_platform.feature` |
+| RPT-02 | Issued material is listed before it is reconciled; outdated figures are left empty | | `ReportServiceTest` | `reports.feature` |
+| RPT-03 | Every export is written to the audit trail | | `ReportServiceTest` | `reports.feature` |
 
 **Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, shippers logged (when the batch has a packing plan), every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, lot closed (a yield outside its limits also needs a deviation), no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS and not older than the lot closing.
 
@@ -86,7 +90,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 - The source of the other two repositories (PharmaPackQMS and Pharmaceutical PMC / PPES) has not been merged. The PMC module here is new code, written to the platform design. PharmaPackQMS holds no line clearance code, only its tables and form design; the module here follows that design.
 - Yield limits per product; pallet and shipper labels.
 - One shipper number sequence per batch: a batch that runs on two lines at the same time shares it.
-- Reports centre (Excel), user administration, password re-entry when signing.
+- User administration, password re-entry when signing.
 - The Java package stays `com.pharmapack.qms`; the design names `com.pharmapack.mis`.
 - The inspector and the releaser of a lot may be the same person.
 
