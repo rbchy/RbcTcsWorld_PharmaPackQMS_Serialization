@@ -61,7 +61,7 @@ class AqlControllerTest {
     }
 
     private AqlInspectionResponse inspect(long planId, Integer defects, Integer sample) {
-        return controller.create(new AqlController.Create(1L, planId, 1L, sample, defects, "unit test"));
+        return controller.create(new AqlController.Create(1L, planId, sample, defects, "unit test"));
     }
 
     @ParameterizedTest(name = "AQL-II-1.0 (Ac 3 / Re 4): {0} defects → {1}")
@@ -100,6 +100,14 @@ class AqlControllerTest {
     void unknownPlanIsRefusedAndNothingIsSaved() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> inspect(9L, 0, 125));
         assertEquals("AQL plan not found", e.getMessage());
+        verify(inspections, never()).save(any());
+    }
+
+    @Test
+    void impossibleCountsAreRefused() {
+        assertThrows(IllegalArgumentException.class, () -> inspect(1L, -1, 125));
+        assertThrows(IllegalArgumentException.class, () -> inspect(1L, 126, 125));
+        assertThrows(IllegalArgumentException.class, () -> inspect(1L, 0, 0));
         verify(inspections, never()).save(any());
     }
 }

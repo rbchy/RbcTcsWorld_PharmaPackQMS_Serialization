@@ -48,7 +48,7 @@ class ReconciliationControllerTest {
     }
 
     private ReconciliationController.Calc calc(String start, String good, String reject, String unused) {
-        return new ReconciliationController.Calc(7L, dec(start), dec(good), dec(reject), dec(unused), 1L, "unit test");
+        return new ReconciliationController.Calc(7L, dec(start), dec(good), dec(reject), dec(unused), "unit test");
     }
 
     private static BigDecimal dec(String v) {
@@ -107,7 +107,7 @@ class ReconciliationControllerTest {
     @Test
     void unknownBatchIsRefused() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> controller.calculate(
-                new ReconciliationController.Calc(99L, dec("1"), dec("1"), dec("0"), dec("0"), 1L, null)));
+                new ReconciliationController.Calc(99L, dec("1"), dec("1"), dec("0"), dec("0"), null)));
         assertEquals("Batch not found", e.getMessage());
     }
 
@@ -127,5 +127,12 @@ class ReconciliationControllerTest {
 
         verify(audit).log(eq("CALCULATE"), eq("Reconciliation"), eq(7L), eq("variance"), isNull(),
                 eq(new BigDecimal("1")));
+    }
+
+    @Test
+    void aNegativeQuantityCannotHideADifference() {
+        assertThrows(IllegalArgumentException.class, () -> controller.calculate(calc("100", "110", "-10", "0")));
+        assertThrows(IllegalArgumentException.class, () -> controller.calculate(calc("100", "110", "0", "-10")));
+        verify(reconciliations, never()).save(any());
     }
 }

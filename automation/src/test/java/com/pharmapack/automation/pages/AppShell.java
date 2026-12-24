@@ -24,4 +24,7 @@ public class AppShell extends BasePage {
     public void logout() { click("logout"); }
 
     public String notice() { return visible("notice").getText().trim(); }
+
+    /** Shown in place of a form that the role of the user may not send. */
+    public void waitForRoleNote(String text) { wait.until(d -> visible("role-note").getText().contains(text)); }
 }

@@ -96,10 +96,8 @@ const DEVIATION_RULES: Record<string, FieldRule> = {
   deviationNumber: { label: 'Deviation Number', type: 'code', required: true, capitalize: 'upper', maxLength: 40 },
   title: { label: 'Title', type: 'name', required: true, capitalize: 'words', maxLength: 150 },
   description: { label: 'Description', type: 'text', required: true, capitalize: 'first', maxLength: 2000 },
-  openedBy: { label: 'Opened By (user id)', type: 'integer', min: 1 },
 };
 const QA_RULES: Record<string, FieldRule> = {
-  reviewerId: { label: 'Reviewer (user id)', type: 'integer', min: 1 },
   comments: { label: 'Comments', type: 'text', capitalize: 'first', maxLength: 2000 },
 };
 const RECON_RULES: Record<string, FieldRule> = {
@@ -107,7 +105,6 @@ const RECON_RULES: Record<string, FieldRule> = {
   goodQuantity: { label: 'Good Quantity', type: 'decimal', min: 0 },
   rejectQuantity: { label: 'Reject Quantity', type: 'decimal', min: 0 },
   unusedQuantity: { label: 'Unused Quantity', type: 'decimal', min: 0 },
-  calculatedBy: { label: 'Calculated By (user id)', type: 'integer', min: 1 },
   remarks: { label: 'Remarks', type: 'text', capitalize: 'first', maxLength: 2000 },
 };
 const CAPA_RULES: Record<string, FieldRule> = {
@@ -118,7 +115,6 @@ const CAPA_RULES: Record<string, FieldRule> = {
 const AQL_RULES: Record<string, FieldRule> = {
   sampleSize: { label: 'Sample Size', type: 'integer', min: 1 },
   defectsFound: { label: 'Defects Found', type: 'integer', required: true, min: 0 },
-  inspectorId: { label: 'Inspector (user id)', type: 'integer', min: 1 },
   remarks: { label: 'Remarks', type: 'text', capitalize: 'first', maxLength: 2000 },
 };
 const ENTRY_RULES: Record<string, FieldRule> = {
@@ -172,15 +168,15 @@ function App() {
   const [pfErrors, setPfErrors] = useState<Record<string, string>>({});
   const [bf, setBf] = useState({ batchNumber: '', productId: '', lotSize: '', manufacturingDate: '', expiryDate: '' });
   const [bfErrors, setBfErrors] = useState<Record<string, string>>({});
-  const [devf, setDevf] = useState({ deviationNumber: '', batchId: '', title: '', description: '', severity: 'MINOR', openedBy: '' });
+  const [devf, setDevf] = useState({ deviationNumber: '', batchId: '', title: '', description: '', severity: 'MINOR' });
   const [devfErrors, setDevfErrors] = useState<Record<string, string>>({});
-  const [qaf, setQaf] = useState({ batchId: '', reviewerId: '', reviewType: 'IPQC', decision: 'PASS', comments: '' });
+  const [qaf, setQaf] = useState({ batchId: '', reviewType: 'IPQC', decision: 'PASS', comments: '' });
   const [qafErrors, setQafErrors] = useState<Record<string, string>>({});
-  const [recf, setRecf] = useState({ batchId: '', startingQuantity: '', goodQuantity: '', rejectQuantity: '', unusedQuantity: '', calculatedBy: '', remarks: '' });
+  const [recf, setRecf] = useState({ batchId: '', startingQuantity: '', goodQuantity: '', rejectQuantity: '', unusedQuantity: '', remarks: '' });
   const [recfErrors, setRecfErrors] = useState<Record<string, string>>({});
   const [capaf, setCapaf] = useState({ deviationId: '', actionType: 'CORRECTIVE', actionDescription: '', ownerId: '', dueDate: '' });
   const [capafErrors, setCapafErrors] = useState<Record<string, string>>({});
-  const [aqlf, setAqlf] = useState({ batchId: '', planId: '', inspectorId: '', sampleSize: '', defectsFound: '0', remarks: '' });
+  const [aqlf, setAqlf] = useState({ batchId: '', planId: '', sampleSize: '', defectsFound: '0', remarks: '' });
   const [aqlfErrors, setAqlfErrors] = useState<Record<string, string>>({});
   const [runf, setRunf] = useState({ batchId: '', lineId: '', equipmentId: '' });
   const [runfErrors, setRunfErrors] = useState<Record<string, string>>({});
@@ -284,7 +280,7 @@ function App() {
     if (Object.keys(errors).length) { notify(INVALID_MSG, 'error'); return; }
     notify('');
     try {
-      await api('/deviations', { method: 'POST', body: JSON.stringify({ ...devf, batchId: devf.batchId ? Number(devf.batchId) : null, openedBy: devf.openedBy ? Number(devf.openedBy) : null }) });
+      await api('/deviations', { method: 'POST', body: JSON.stringify({ ...devf, batchId: devf.batchId ? Number(devf.batchId) : null }) });
       setDevf({ ...devf, deviationNumber: '', title: '', description: '' }); await load(); notify('Deviation recorded');
     } catch (x: any) { notify(x.message, 'error'); }
   };
@@ -297,7 +293,7 @@ function App() {
     if (Object.keys(errors).length) { notify(INVALID_MSG, 'error'); return; }
     notify('');
     try {
-      await api('/qa-reviews', { method: 'POST', body: JSON.stringify({ ...qaf, batchId: Number(qaf.batchId), reviewerId: qaf.reviewerId ? Number(qaf.reviewerId) : null }) });
+      await api('/qa-reviews', { method: 'POST', body: JSON.stringify({ ...qaf, batchId: Number(qaf.batchId) }) });
       setQaf({ ...qaf, batchId: '', comments: '' }); await load(); notify('QA review recorded');
     } catch (x: any) { notify(x.message, 'error'); }
   };
@@ -322,7 +318,6 @@ function App() {
           goodQuantity: Number(recf.goodQuantity || 0),
           rejectQuantity: Number(recf.rejectQuantity || 0),
           unusedQuantity: Number(recf.unusedQuantity || 0),
-          calculatedBy: recf.calculatedBy ? Number(recf.calculatedBy) : null,
           remarks: recf.remarks,
         }),
       });
@@ -355,7 +350,6 @@ function App() {
       await api('/aql/inspections', {
         method: 'POST', body: JSON.stringify({
           batchId: Number(aqlf.batchId), planId: Number(aqlf.planId),
-          inspectorId: aqlf.inspectorId ? Number(aqlf.inspectorId) : null,
           sampleSize: aqlf.sampleSize ? Number(aqlf.sampleSize) : null,
           defectsFound: Number(aqlf.defectsFound || 0), remarks: aqlf.remarks,
         }),
@@ -509,6 +503,7 @@ function App() {
   };
 
   // The server refuses anyone else; hiding the tab only avoids a dead end.
+  const can = (...roles: string[]) => auth.roles.some(r => roles.includes(r));
   const nav = NAV.map(g => ({ ...g, tabs: g.tabs.filter(t => t !== 'Users' || auth.roles.includes('ADMIN')) }));
 
   return <div>
@@ -559,7 +554,7 @@ function App() {
 
       {tab === 'Products' && <>
         <h2>Product Master</h2>
-        <form onSubmit={saveProduct} className="form">
+        {can('QA', 'ADMIN') ? <form onSubmit={saveProduct} className="form">
           <TF label="Product Code*" value={pf.productCode} error={pfErrors.productCode} onChange={v => pfChange('productCode')(v)} placeholder="e.g. PARA-500" />
           <TF label="Product Name*" value={pf.productName} error={pfErrors.productName} onChange={v => pfChange('productName')(v)} placeholder="e.g. Paracetamol" />
           <TF label="Strength" value={pf.strength} error={pfErrors.strength} onChange={v => pfChange('strength')(v)} placeholder="e.g. 500 mg" />
@@ -570,15 +565,15 @@ function App() {
           </SF>
           <TF label="Pack Size" value={pf.packSize} error={pfErrors.packSize} onChange={v => pfChange('packSize')(v)} placeholder="e.g. 10 x 10" />
           <button className="primary btn-icon"><IconSave size={16} /> Save Product</button>
-        </form>
+        </form> : <p className="empty" data-testid="role-note">Only QA or an administrator adds products.</p>}
         <DataTable testId="product-table" head={['Id', 'Code', 'Name', 'Strength', 'Form', 'Pack size', 'Yield limits %', 'Status']}
           rows={products.map(p => [p.id, p.productCode, p.productName, p.strength, p.dosageForm, p.packSize, p.yieldMin === null ? 'General' : `${p.yieldMin}-${p.yieldMax}`, p.status])} />
-        {(auth.roles.includes('QA') || auth.roles.includes('ADMIN')) && <YieldLimits api={api} notify={notify} products={products} onChanged={load} />}
+        {can('QA', 'ADMIN') && <YieldLimits api={api} notify={notify} products={products} onChanged={load} />}
       </>}
 
       {tab === 'Batches' && <>
         <h2>Batch Master</h2>
-        <form onSubmit={saveBatch} className="form">
+        {can('SUPERVISOR', 'QA', 'ADMIN') ? <form onSubmit={saveBatch} className="form">
           <TF label="Batch Number*" value={bf.batchNumber} error={bfErrors.batchNumber} onChange={v => bfChange('batchNumber')(v)} placeholder="e.g. BATCH-2026-001" />
           <SF label="Product*" error={bfErrors.productId}>
             <select value={bf.productId} onChange={e => setBf({ ...bf, productId: e.target.value })}>
@@ -589,7 +584,7 @@ function App() {
           <TF label="Manufacturing Date" type="date" value={bf.manufacturingDate} error={bfErrors.manufacturingDate} onChange={v => bfChange('manufacturingDate')(v)} />
           <TF label="Expiry Date" type="date" value={bf.expiryDate} error={bfErrors.expiryDate} onChange={v => bfChange('expiryDate')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Create Batch</button>
-        </form>
+        </form> : <p className="empty" data-testid="role-note">Only a supervisor, QA or an administrator creates batches.</p>}
         <Table rows={batches.map(b => [b.id, b.batchNumber, b.productCode, b.productName, b.lotSize, b.batchStatus])} />
       </>}
 
@@ -609,7 +604,6 @@ function App() {
             </select>
           </SF>
           <TF label="Description*" value={devf.description} error={devfErrors.description} onChange={v => devfChange('description')(v)} />
-          <TF label="Opened By (user id)" type="number" min="1" value={devf.openedBy} error={devfErrors.openedBy} onChange={v => devfChange('openedBy')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Log Deviation</button>
         </form>
         <DataTable testId="deviation-table" head={['Id', 'Number', 'Batch', 'Title', 'Severity', 'Status', 'Opened']} rows={deviations.map(d => [d.id, d.deviationNumber, d.batchNumber || '', d.title, d.severity, d.status, when(d.openedAt)])} />
@@ -619,7 +613,7 @@ function App() {
 
       {tab === 'QA Review' && <>
         <h2>QA Review</h2>
-        <form onSubmit={saveQaReview} className="form">
+        {can('INSPECTOR', 'QA', 'ADMIN') ? <form onSubmit={saveQaReview} className="form">
           <SF label="Batch*" error={qafErrors.batchId}>
             <select value={qaf.batchId} onChange={e => setQaf({ ...qaf, batchId: e.target.value })}>
               <option value="">Select</option>{batches.map(b => <option key={b.id} value={b.id}>{b.batchNumber}</option>)}
@@ -627,7 +621,7 @@ function App() {
           </SF>
           <SF label="Review Type*">
             <select value={qaf.reviewType} onChange={e => setQaf({ ...qaf, reviewType: e.target.value })}>
-              <option value="IPQC">IPQC</option><option value="FINAL">FINAL</option><option value="LINE_CLEARANCE">LINE_CLEARANCE</option>
+              <option value="IPQC">IPQC</option>{can('QA', 'ADMIN') && <><option value="FINAL">FINAL</option><option value="LINE_CLEARANCE">LINE_CLEARANCE</option></>}
             </select>
           </SF>
           <SF label="Decision*">
@@ -635,17 +629,16 @@ function App() {
               <option value="PASS">PASS</option><option value="FAIL">FAIL</option><option value="PENDING">PENDING</option>
             </select>
           </SF>
-          <TF label="Reviewer (user id)" type="number" min="1" value={qaf.reviewerId} error={qafErrors.reviewerId} onChange={v => qafChange('reviewerId')(v)} />
           <TF label="Comments" value={qaf.comments} error={qafErrors.comments} onChange={v => qafChange('comments')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Save QA Review</button>
-        </form>
+        </form> : <p className="empty" data-testid="role-note">Only an inspector, QA or an administrator records reviews.</p>}
         <DataTable testId="qa-table" head={['Id', 'Batch', 'Type', 'Decision', 'Time', 'Comments']} rows={qaReviews.map(q => [q.id, q.batchNumber, q.reviewType, q.decision, when(q.reviewDate), q.comments || ''])} />
       </>}
 
       {tab === 'Reconciliation' && <>
         <h2>Batch Reconciliation</h2>
         <p>Closing the lot calculates this by itself. Use this form only for an interim check.</p>
-        <form onSubmit={saveReconciliation} className="form">
+        {can('SUPERVISOR', 'QA', 'ADMIN') ? <form onSubmit={saveReconciliation} className="form">
           <SF label="Batch*" error={recfErrors.batchId}>
             <select value={recf.batchId} onChange={e => setRecf({ ...recf, batchId: e.target.value })}>
               <option value="">Select</option>{batches.map(b => <option key={b.id} value={b.id}>{b.batchNumber}</option>)}
@@ -655,16 +648,15 @@ function App() {
           <TF label="Good Quantity" type="number" step="0.001" min="0" value={recf.goodQuantity} error={recfErrors.goodQuantity} onChange={v => recfChange('goodQuantity')(v)} />
           <TF label="Reject Quantity" type="number" step="0.001" min="0" value={recf.rejectQuantity} error={recfErrors.rejectQuantity} onChange={v => recfChange('rejectQuantity')(v)} />
           <TF label="Unused Quantity" type="number" step="0.001" min="0" value={recf.unusedQuantity} error={recfErrors.unusedQuantity} onChange={v => recfChange('unusedQuantity')(v)} />
-          <TF label="Calculated By (user id)" type="number" min="1" value={recf.calculatedBy} error={recfErrors.calculatedBy} onChange={v => recfChange('calculatedBy')(v)} />
           <TF label="Remarks" value={recf.remarks} error={recfErrors.remarks} onChange={v => recfChange('remarks')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Calculate Reconciliation</button>
-        </form>
+        </form> : <p className="empty" data-testid="role-note">Only a supervisor, QA or an administrator calculates a reconciliation.</p>}
         <DataTable testId="recon-table" head={['Id', 'Batch', 'Starting', 'Reconciled', 'Variance', 'Status']} rows={reconciliations.map(r => [r.id, r.batchNumber, r.startingQuantity, r.reconciledQuantity, r.variance, r.status])} />
       </>}
 
       {tab === 'CAPA' && <>
         <h2>CAPA Actions</h2>
-        <form onSubmit={saveCapa} className="form">
+        {can('SUPERVISOR', 'QA', 'ADMIN') ? <form onSubmit={saveCapa} className="form">
           <SF label="Deviation*" error={capafErrors.deviationId}>
             <select value={capaf.deviationId} onChange={e => setCapaf({ ...capaf, deviationId: e.target.value })}>
               <option value="">Select</option>{deviations.map(d => <option key={d.id} value={d.id}>{d.deviationNumber} - {d.title}</option>)}
@@ -679,7 +671,7 @@ function App() {
           <TF label="Owner (user id)" type="number" min="1" value={capaf.ownerId} error={capafErrors.ownerId} onChange={v => capafChange('ownerId')(v)} />
           <TF label="Action Description*" value={capaf.actionDescription} error={capafErrors.actionDescription} onChange={v => capafChange('actionDescription')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Log CAPA Action</button>
-        </form>
+        </form> : <p className="empty" data-testid="role-note">Only a supervisor, QA or an administrator opens a CAPA action.</p>}
         <DataTable testId="capa-table" head={['Id', 'Deviation', 'Type', 'Status', 'Due', 'Action']} rows={capaActions.map(c => [c.id, c.deviationNumber || '', c.actionType, c.status, c.dueDate || '', c.actionDescription])} />
         <CloseRecord api={api} notify={notify} onClosed={load} title="Close a CAPA action (QA)" path="capa" field="effectivenessResult" fieldLabel="Effectiveness result*"
           options={capaActions.filter(c => c.status !== 'CLOSED').map(c => ({ id: c.id, label: `#${c.id} ${c.deviationNumber ?? ''} - ${c.actionDescription}` }))} />
@@ -687,7 +679,7 @@ function App() {
 
       {tab === 'AQL' && <>
         <h2>AQL Inspection</h2>
-        <form onSubmit={saveAql} className="form">
+        {can('INSPECTOR', 'QA', 'ADMIN') ? <form onSubmit={saveAql} className="form">
           <SF label="Batch*" error={aqlfErrors.batchId}>
             <select value={aqlf.batchId} onChange={e => setAqlf({ ...aqlf, batchId: e.target.value })}>
               <option value="">Select</option>{batches.map(b => <option key={b.id} value={b.id}>{b.batchNumber}</option>)}
@@ -700,10 +692,9 @@ function App() {
           </SF>
           <TF label="Sample Size" type="number" min="1" value={aqlf.sampleSize} error={aqlfErrors.sampleSize} onChange={v => aqlfChange('sampleSize')(v)} placeholder="defaults to plan's sample size" />
           <TF label="Defects Found*" type="number" min="0" value={aqlf.defectsFound} error={aqlfErrors.defectsFound} onChange={v => aqlfChange('defectsFound')(v)} />
-          <TF label="Inspector (user id)" type="number" min="1" value={aqlf.inspectorId} error={aqlfErrors.inspectorId} onChange={v => aqlfChange('inspectorId')(v)} />
           <TF label="Remarks" value={aqlf.remarks} error={aqlfErrors.remarks} onChange={v => aqlfChange('remarks')(v)} />
           <button className="primary btn-icon"><IconSave size={16} /> Record Inspection</button>
-        </form>
+        </form> : <p className="empty" data-testid="role-note">Only an inspector, QA or an administrator records inspections.</p>}
         <h3>Inspections</h3>
         <DataTable testId="aql-table" head={['Id', 'Batch', 'Plan', 'Sample size', 'Defects', 'Result']} rows={aqlInspections.map(a => [a.id, a.batchNumber, a.planCode, a.sampleSize, a.defectsFound, a.result])} />
         <h3>AQL Plans (reference)</h3>

@@ -68,12 +68,12 @@ const HELP: Record<string, HelpText> = {
     zh: '计算某批次的物料平衡（reconciliation）：输入起始量（Starting Quantity），以及合格量（Good）、不合格量（Reject）和未使用量（Unused）。这三项输出数量之和不能超过起始量——系统会自动计算平衡数量（Reconciled Quantity）和差异（Variance）。',
   },
   'QA Review': {
-    en: 'Log a Quality Assurance review for a batch: choose the Batch, Review Type (IPQC / FINAL / LINE_CLEARANCE) and Decision (PASS / FAIL / PENDING), with optional Reviewer and Comments.',
-    bn: 'একটি Batch-এর জন্য Quality Assurance review লগ করো: Batch, Review Type (IPQC / FINAL / LINE_CLEARANCE) এবং Decision (PASS / FAIL / PENDING) বেছে নাও, সাথে ঐচ্ছিক Reviewer এবং Comments।',
-    hi: 'किसी Batch के लिए Quality Assurance review दर्ज करें: Batch, Review Type (IPQC / FINAL / LINE_CLEARANCE) और Decision (PASS / FAIL / PENDING) चुनें, साथ में वैकल्पिक Reviewer और Comments।',
-    es: 'Registra una revisión de Aseguramiento de Calidad (QA) para un lote: elige el Lote, el Tipo de Revisión (IPQC / FINAL / LINE_CLEARANCE) y la Decisión (PASS / FAIL / PENDING), con Revisor y Comentarios opcionales.',
-    fr: "Enregistrez une revue d'Assurance Qualité (QA) pour un lot : choisissez le Lot, le Type de Revue (IPQC / FINAL / LINE_CLEARANCE) et la Décision (PASS / FAIL / PENDING), avec un Réviseur et des Commentaires facultatifs.",
-    zh: '为某批次登记质量保证（QA）审核：选择批次、审核类型（Review Type：IPQC / FINAL / LINE_CLEARANCE）和审核结论（Decision：PASS / FAIL / PENDING），审核人（Reviewer）和备注（Comments）为选填项。',
+    en: 'Log a Quality Assurance review for a batch: choose the Batch, Review Type (IPQC / FINAL / LINE_CLEARANCE) and Decision (PASS / FAIL / PENDING), with optional Comments. The reviewer is always the person who is logged in. Only QA records FINAL and LINE_CLEARANCE reviews.',
+    bn: 'একটি Batch-এর জন্য Quality Assurance review লগ করো: Batch, Review Type (IPQC / FINAL / LINE_CLEARANCE) এবং Decision (PASS / FAIL / PENDING) বেছে নাও, সাথে ঐচ্ছিক Comments। Reviewer সব সময় login করা ব্যক্তি। FINAL ও LINE_CLEARANCE review শুধু QA দেয়।',
+    hi: 'किसी Batch के लिए Quality Assurance review दर्ज करें: Batch, Review Type (IPQC / FINAL / LINE_CLEARANCE) और Decision (PASS / FAIL / PENDING) चुनें, साथ में वैकल्पिक Comments। Reviewer हमेशा लॉग इन किया हुआ व्यक्ति होता है।',
+    es: 'Registra una revisión de Aseguramiento de Calidad (QA) para un lote: elige el Lote, el Tipo de Revisión (IPQC / FINAL / LINE_CLEARANCE) y la Decisión (PASS / FAIL / PENDING), con Comentarios opcionales. El revisor es siempre la persona que ha iniciado sesión.',
+    fr: "Enregistrez une revue d'Assurance Qualité (QA) pour un lot : choisissez le Lot, le Type de Revue (IPQC / FINAL / LINE_CLEARANCE) et la Décision (PASS / FAIL / PENDING), avec des Commentaires facultatifs. Le réviseur est toujours la personne connectée.",
+    zh: '为某批次登记质量保证（QA）审核：选择批次、审核类型（Review Type：IPQC / FINAL / LINE_CLEARANCE）和审核结论（Decision：PASS / FAIL / PENDING），备注（Comments）为选填项。审核人始终是当前登录的用户。',
   },
   Deviations: {
     en: 'Log a quality deviation. Deviation Number and Title are required and auto-capitalized; Description is required. Severity (MINOR / MAJOR / CRITICAL) controls how the deviation is tracked; link it to a Batch if relevant.',

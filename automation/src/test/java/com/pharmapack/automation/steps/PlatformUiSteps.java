@@ -80,6 +80,14 @@ public class PlatformUiSteps {
     @When("I replace the password {string} by {string}")
     public void replacePassword(String current, String next) { new LoginPage(DriverManager.get()).chooseNewPassword(current, next); }
 
+    @Then("the screen says {string} instead of the form")
+    public void roleNote(String text) { new AppShell(DriverManager.get()).waitForRoleNote(text); }
+
+    @Then("the form {string} offers only {string} as {string}")
+    public void onlyOption(String button, String option, String label) {
+        assertEquals(java.util.List.of(option), new FormPage(DriverManager.get(), button).options(label));
+    }
+
     private LabelsPage labels() { return new LabelsPage(DriverManager.get()); }
 
     @When("I make shipper labels up to number {int}")
