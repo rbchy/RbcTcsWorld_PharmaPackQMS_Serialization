@@ -404,7 +404,7 @@ Settings can be overridden with `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SEC
 
 A standalone build of the whole app: the React UI, the Spring Boot API, an **embedded H2 database** with the demo data, and its own Java runtime.
 
-**Get it:** open **Actions → Package desktop apps → Run workflow** and download the artifact for your OS. Pushing a tag such as `v1.0.0` also attaches the files to a GitHub **Release**.
+**Get it:** the published versions are on the [Releases](https://github.com/rbchy/RbcTcsWorld_PharmaPackQMS_Serialization/releases) page. For the newest code, open **Actions → Package desktop apps → Run workflow** and download the artifact for your OS. Pushing a tag such as `v1.1.0` builds that version and publishes it as a **Release**.
 
 | OS | Portable | Installer |
 |---|---|---|
@@ -461,6 +461,8 @@ Run from `automation/` with the backend running, and the frontend too for UI tes
 | BrowserStack | `-Dexecution=browserstack -Dplatform=ios` | `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY` |
 
 See [`automation/README.md`](automation/README.md). For the Bangla guide with commands for every device, see [`docs/RUN_GUIDE_BN.md`](docs/RUN_GUIDE_BN.md).
+
+For the GMP side, from start-up to lot closing with OEB 1 to 5, QA, supervisor and validation tasks, see the [GMP batch guide](docs/gmp/README.md).
 
 </details>
 
