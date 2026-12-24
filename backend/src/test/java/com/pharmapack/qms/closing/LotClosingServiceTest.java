@@ -6,6 +6,7 @@ import com.pharmapack.qms.batch.*;
 import com.pharmapack.qms.closing.LotClosingService.*;
 import com.pharmapack.qms.esignature.SignatureService;
 import com.pharmapack.qms.pmc.*;
+import com.pharmapack.qms.product.Product;
 import com.pharmapack.qms.production.*;
 import com.pharmapack.qms.reconciliation.*;
 import com.pharmapack.qms.shipper.*;
@@ -40,7 +41,8 @@ class LotClosingServiceTest {
             reconciliations, users, signatures, mock(AuditTrailService.class), MIN, MAX);
 
     private final User lead = User.builder().id(1L).username("lead").fullName("Lead").build();
-    private final Batch batch = Batch.builder().id(7L).batchNumber("B-7").lotSize(dec("1000")).build();
+    private final Product product = Product.builder().id(1L).productCode("P-1").build();
+    private final Batch batch = Batch.builder().product(product).id(7L).batchNumber("B-7").lotSize(dec("1000")).build();
     private final ProductionRun run = ProductionRun.builder().id(9L).batch(batch).status("COMPLETED").build();
     private LotClosing stored;
     private Reconciliation reconciliation;
@@ -138,6 +140,18 @@ class LotClosingServiceTest {
         produced("900", "100");
         assertThrows(IllegalArgumentException.class, () -> close("1000", "0", null));
         assertEquals("FAIL", close("1000", "0", "Blister sealing fault").closing().yieldResult());
+    }
+
+    @Test
+    void theLimitsOfTheProductComeFirst() {
+        product.setYieldMin(dec("98.5"));
+        product.setYieldMax(dec("101"));
+        assertEquals(dec("98.5"), service.get(7L).yieldMin());
+        assertThrows(IllegalArgumentException.class, () -> close("1000", "10", null)); // 97.98 % passes the general limits
+        var c = close("1000", "10", "Slow start").closing();
+        assertEquals("FAIL", c.yieldResult());
+        product.setYieldMin(dec("90"));
+        assertEquals(dec("98.5"), service.get(7L).closing().yieldMin());
     }
 
     @Test

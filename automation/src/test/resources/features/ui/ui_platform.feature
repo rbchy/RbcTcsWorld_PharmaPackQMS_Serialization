@@ -173,3 +173,18 @@ Feature: Integrated platform screens
     Then the preview shows a barcode for number "000001"
     When I check the label in the preview
     Then the check says "Shipper 1"
+
+  @gmp @severity=critical
+  Scenario: QA sets the yield limits of a product on screen
+    When I POST "/api/products" with body:
+      """
+      {"productCode":"UIYLD-{{ts}}","productName":"Limits Demo","yieldMin":1,"yieldMax":2}
+      """
+    Then the HTTP status is 201
+    And I capture the response field "id" as "productId"
+    And I capture the response field "productCode" as "productCode"
+    Given I am logged in as "qa_user" with password "qa123"
+    And I open the "Products" tab
+    When I set the yield limits of the captured product "{{productCode}}" to "97.5" and "101"
+    Then I see the notice "Yield limits saved and signed"
+    And the product list shows "97.5-101" for the captured product "{{productCode}}"

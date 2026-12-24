@@ -1,11 +1,10 @@
 package com.pharmapack.qms.esignature;
 
-import com.pharmapack.qms.audit.AuditTrailService;
 import com.pharmapack.qms.auth.*;
 import org.junit.jupiter.api.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URLEncoder;
@@ -22,10 +21,10 @@ class SignatureServiceTest {
 
     private final ElectronicSignatureRepository signatures = mock(ElectronicSignatureRepository.class);
     private final UserRepository users = mock(UserRepository.class);
-    private final AuditTrailService audit = mock(AuditTrailService.class);
+    private final LoginAttempts attempts = mock(LoginAttempts.class);
     private final MockHttpServletRequest request = new MockHttpServletRequest();
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
-    private final SignatureService service = new SignatureService(signatures, users, encoder, audit, mock(PlatformTransactionManager.class), request);
+    private final SignatureService service = new SignatureService(signatures, users, encoder, attempts, request);
     private final User user = User.builder().id(1L).username("qa").fullName("QA").passwordHash(encoder.encode(SECRET)).build();
 
     @BeforeEach
@@ -44,7 +43,8 @@ class SignatureServiceTest {
     void theRightPasswordSigns() {
         password(SECRET);
         assertSame(user, service.sign("Batch", 7L, "RELEASE", "All checks pass").getUser());
-        verifyNoInteractions(audit);
+        verify(attempts).clear(1L);
+        verify(attempts, never()).failed(any(), any(), any());
     }
 
     @Test
@@ -53,12 +53,20 @@ class SignatureServiceTest {
         var refused = assertThrows(ResponseStatusException.class, () -> service.sign("Batch", 7L, "RELEASE", "x"));
         assertEquals(403, refused.getStatusCode().value());
         verify(signatures, never()).save(any());
-        verify(audit).log("SIGNATURE_REFUSED", "User", 1L, "password", null, "Batch 7, RELEASE");
+        verify(attempts).failed(1L, "SIGNATURE_REFUSED", "Batch 7, RELEASE");
     }
 
     @Test
     void aSignatureNeedsAPassword() {
         assertThrows(IllegalArgumentException.class, () -> service.sign("Batch", 7L, "RELEASE", "x"));
+        verify(signatures, never()).save(any());
+    }
+
+    @Test
+    void aLockedUserCannotSignEvenWithTheRightPassword() {
+        password(SECRET);
+        doThrow(new ResponseStatusException(HttpStatus.LOCKED)).when(attempts).requireUnlocked(1L);
+        assertThrows(ResponseStatusException.class, () -> service.sign("Batch", 7L, "RELEASE", "x"));
         verify(signatures, never()).save(any());
     }
 }

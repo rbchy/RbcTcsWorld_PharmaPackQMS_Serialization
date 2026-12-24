@@ -96,3 +96,5 @@ Or run everything in containers: `docker compose up --build`, then open `http://
 A batch needs a closed lot before release. Close the lot of every unreleased batch, then do its FINAL QA review again.
 
 **User administration:** `admin` opens the **Users** tab, adds a user with a temporary password and passes it on. The user must choose an own password at the first login. Every action that signs a record asks for the password again. API clients send it percent-encoded in the `X-Signature-Password` header.
+
+**Locked users:** five wrong passwords in a row lock a user for 15 minutes. An administrator can unlock earlier in the **Users** tab. Change the numbers with `LOGIN_MAX_FAILURES` and `LOGIN_LOCK_MINUTES`.

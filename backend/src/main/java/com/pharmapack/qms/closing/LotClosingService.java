@@ -40,13 +40,14 @@ public class LotClosingService {
     private final UserRepository users;
     private final SignatureService signatures;
     private final AuditTrailService audit;
-    private final BigDecimal yieldMin;
-    private final BigDecimal yieldMax;
+    /** For products without limits of their own. */
+    private final BigDecimal generalMin;
+    private final BigDecimal generalMax;
 
     public LotClosingService(LotClosingRepository closings, BatchRepository batches, BatchService batchService, ProductionRunRepository runs,
                              ProductionEntryRepository entries, PmcService pmc, ShipperService shippers, ReconciliationRepository reconciliations,
                              UserRepository users, SignatureService signatures, AuditTrailService audit,
-                             @Value("${pharmapack.yield.min-percent}") BigDecimal yieldMin, @Value("${pharmapack.yield.max-percent}") BigDecimal yieldMax) {
+                             @Value("${pharmapack.yield.min-percent}") BigDecimal generalMin, @Value("${pharmapack.yield.max-percent}") BigDecimal generalMax) {
         this.closings = closings;
         this.batches = batches;
         this.batchService = batchService;
@@ -58,8 +59,8 @@ public class LotClosingService {
         this.users = users;
         this.signatures = signatures;
         this.audit = audit;
-        this.yieldMin = yieldMin;
-        this.yieldMax = yieldMax;
+        this.generalMin = generalMin;
+        this.generalMax = generalMax;
     }
 
     public record Close(BigDecimal startingQuantity, BigDecimal unusedQuantity, String explanation) {}
@@ -72,7 +73,7 @@ public class LotClosingService {
         ShipperTracking packed = shippers.get(batchId);
         LotClosing closing = closings.findByBatchId(batchId).orElse(null);
         return new LotClosingResponse(batchId, batch.getLotSize(), sum(rows, ProductionEntry::getQuantityGood), sum(rows, ProductionEntry::getQuantityReject),
-                packed.plan() == null ? null : packed.unitsPacked(), unitsPerShipper(packed), yieldMin, yieldMax,
+                packed.plan() == null ? null : packed.unitsPacked(), unitsPerShipper(packed), min(batch), max(batch),
                 blockers(batch, closing), closing == null ? null : LotClosingResponse.Closing.from(closing));
     }
 
@@ -89,7 +90,7 @@ public class LotClosingService {
         List<ProductionEntry> rows = entries.findByProductionRunBatchIdOrderByIdAsc(batchId);
         BigDecimal good = sum(rows, ProductionEntry::getQuantityGood);
         BigDecimal reject = sum(rows, ProductionEntry::getQuantityReject);
-        LotYield yield = LotYield.of(starting, unused, good, reject, yieldMin, yieldMax);
+        LotYield yield = LotYield.of(starting, unused, good, reject, min(batch), max(batch));
         ShipperTracking packed = shippers.get(batchId);
         List<String> unusual = unusual(yield, good, packed);
         if (!unusual.isEmpty() && (x.explanation() == null || x.explanation().isBlank())) {
@@ -105,8 +106,8 @@ public class LotClosingService {
         closing.setRejectQuantity(reject);
         closing.setVariance(yield.variance());
         closing.setYieldPercent(yield.percent());
-        closing.setYieldMin(yieldMin);
-        closing.setYieldMax(yieldMax);
+        closing.setYieldMin(min(batch));
+        closing.setYieldMax(max(batch));
         closing.setYieldResult(yield.withinLimits() ? "PASS" : "FAIL");
         closing.setPackedUnits(packed.plan() == null ? null : packed.unitsPacked());
         closing.setExplanation(x.explanation());
@@ -202,6 +203,8 @@ public class LotClosingService {
         return t.plan() == null ? null : (long) t.plan().unitsPerCarton() * t.plan().cartonsPerShipper();
     }
 
+    private BigDecimal min(Batch b) { return b.getProduct().getYieldMin() == null ? generalMin : b.getProduct().getYieldMin(); }
+    private BigDecimal max(Batch b) { return b.getProduct().getYieldMax() == null ? generalMax : b.getProduct().getYieldMax(); }
     private Batch batch(Long id) { return batches.findById(id).orElseThrow(() -> new IllegalArgumentException("Batch not found")); }
 
     private User currentUser() {

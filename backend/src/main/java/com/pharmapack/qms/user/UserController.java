@@ -27,6 +27,9 @@ public class UserController {
     @PatchMapping("/{id}/status")
     public UserResponse status(@PathVariable Long id, @RequestBody UserService.Status x) { return service.status(id, x); }
 
+    @PostMapping("/{id}/unlock")
+    public UserResponse unlock(@PathVariable Long id) { return service.unlock(id); }
+
     @PostMapping("/{id}/reset-password")
     public UserResponse resetPassword(@PathVariable Long id, @RequestBody UserService.Reset x) { return service.resetPassword(id, x); }
 }
