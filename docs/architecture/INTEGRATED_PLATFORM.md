@@ -36,6 +36,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | `capa` | `/api/capa/{id}/close`, `/api/deviations/{id}/close` | Signed closure |
 | `batchrecord` | `/api/batch-records/{batchId}`, `/release` | Digital Batch Record and release |
 | `report` | `/api/reports/{type}`, `/{type}/excel` | Batch, yield, shipper and material reports, on screen and as .xlsx |
+| `user` | `/api/users`, `/{id}/status`, `/{id}/reset-password`, `/api/auth/change-password` | User administration, own password |
 | `dashboard` | `/api/dashboard` | KPIs |
 
 ## Rules and the tests that prove them
@@ -80,6 +81,11 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 | RPT-01 | The screen and the Excel file are made from the same rows | | `ReportServiceTest`, `ExcelWriterTest` | `reports.feature`, `ui_platform.feature` |
 | RPT-02 | Issued material is listed before it is reconciled; outdated figures are left empty | | `ReportServiceTest` | `reports.feature` |
 | RPT-03 | Every export is written to the audit trail | | `ReportServiceTest` | `reports.feature` |
+| SIG-01 | Every signature needs the signer's password (`X-Signature-Password`, percent-encoded); without it nothing changes, and a wrong one is audited | 400 / 403 | `SignatureServiceTest` | `esignature.feature`, `ui_platform.feature` |
+| USR-01 | Only Admin manages users; administrators cannot disable themselves or drop their own ADMIN role | 403 / 409 | `UserServiceTest` | `users.feature` |
+| USR-02 | A password set by an administrator opens nothing but the change of password | 403 | `JwtAuthFilterTest` | `users.feature`, `ui_platform.feature` |
+| USR-03 | Disabling a user, or a new password, ends all sessions at once | 401 | `JwtAuthFilterTest`, `UserServiceTest` | `users.feature` |
+| USR-04 | VIEWER reads everything and changes nothing | 403 | | `users.feature` |
 
 **Release checklist:** batch open, line clearance approved for every line used, every run finished with output recorded, shippers logged (when the batch has a packing plan), every issued lot reconciled, latest AQL result ACCEPT, batch reconciled, lot closed (a yield outside its limits also needs a deviation), no open deviation or CAPA, all serialized units finished (when the batch has any), latest FINAL QA review PASS and not older than the lot closing.
 
@@ -90,7 +96,7 @@ All are packages of the same Spring Boot application, under `com.pharmapack.qms`
 - The source of the other two repositories (PharmaPackQMS and Pharmaceutical PMC / PPES) has not been merged. The PMC module here is new code, written to the platform design. PharmaPackQMS holds no line clearance code, only its tables and form design; the module here follows that design.
 - Yield limits per product; pallet and shipper labels.
 - One shipper number sequence per batch: a batch that runs on two lines at the same time shares it.
-- User administration, password re-entry when signing.
+- Locking a user after repeated wrong passwords, password expiry.
 - The Java package stays `com.pharmapack.qms`; the design names `com.pharmapack.mis`.
 - The inspector and the releaser of a lot may be the same person.
 

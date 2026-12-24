@@ -71,6 +71,15 @@ public class PlatformUiSteps {
     @When("I close the lot")
     public void closeLot() { new LotClosingPage(DriverManager.get()).close(); }
 
+    @When("I sign on screen with the password {string}")
+    public void signOnScreen(String password) { new LotClosingPage(DriverManager.get()).sign(password); }
+
+    @Then("the signature is refused on screen")
+    public void signatureRefused() { new LotClosingPage(DriverManager.get()).waitForRefusedSignature(); }
+
+    @When("I replace the password {string} by {string}")
+    public void replacePassword(String current, String next) { new LoginPage(DriverManager.get()).chooseNewPassword(current, next); }
+
     @When("I choose the report {string}")
     public void chooseReport(String report) { new ReportsPage(DriverManager.get()).choose(report); }
 

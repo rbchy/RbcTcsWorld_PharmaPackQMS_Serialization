@@ -17,9 +17,18 @@ public class LoginPage extends BasePage {
     }
 
     public void loginAs(String username, String password) {
+        BasePage.password = password;
         type("login-username", username);
         type("login-password", password);
         click("login-submit");
+    }
+
+    /** The screen that follows a login with a password set by an administrator. */
+    public void chooseNewPassword(String current, String next) {
+        type("pw-current", current);
+        type("pw-new", next);
+        type("pw-repeat", next);
+        click("pw-submit");
     }
 
     public String errorText() { return visible("login-error").getText().trim(); }

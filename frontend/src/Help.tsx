@@ -147,6 +147,14 @@ const HELP: Record<string, HelpText> = {
     en: 'Choose a report and a period to see it on screen, then download it as an Excel file. Leave both dates empty for all records. Each report uses its own date: batches the manufacturing date, yield the lot closing date, shippers the work date, materials the date first issued. A batch without a manufacturing date shows only when both dates are empty. Every download is written to the audit trail.',
     bn: 'রিপোর্ট ও সময়কাল বেছে নিলে স্ক্রিনে দেখা যাবে, তারপর Excel ফাইল হিসেবে নামাও। সব রেকর্ড চাইলে দুটো তারিখই খালি রাখো। প্রতিটি রিপোর্ট নিজের তারিখ ধরে: batch-এ manufacturing date, yield-এ lot বন্ধের তারিখ, shipper-এ কাজের তারিখ, material-এ প্রথম issue-র তারিখ। Manufacturing date না থাকলে batch-টি শুধু দুটো তারিখ খালি থাকলেই দেখাবে। প্রতিটি download audit trail-এ লেখা থাকে।',
   },
+  'Users': {
+    en: 'For administrators. Add a user with a temporary password; the user must choose a new one at the first login. Choose a user in the list to change the name or roles, disable the user, or set a temporary password when it was forgotten. Users are never deleted, because their signatures must stay readable. A disabled user is logged out at once. VIEWER can read everything but change nothing.',
+    bn: 'শুধু administrator-এর জন্য। সাময়িক password দিয়ে user যোগ করো; প্রথম login-এ তাকে নতুন password বেছে নিতে হবে। নাম বা role বদলাতে, user বন্ধ করতে, বা ভুলে যাওয়া password-এর বদলে সাময়িক password দিতে তালিকা থেকে user বেছে নাও। User কখনো মোছা যায় না, কারণ তার signature পড়ার মতো থাকতে হবে। বন্ধ করা user সঙ্গে সঙ্গে logout হয়ে যায়। VIEWER সব দেখতে পারে, কিছু বদলাতে পারে না।',
+  },
+  'Change Password': {
+    en: 'Choose a password of at least 8 characters with a letter and a digit, without your user name in it. You also type it for every electronic signature. Changing it logs you out on all other devices.',
+    bn: 'অন্তত ৮ অক্ষরের password বেছে নাও, যাতে একটি অক্ষর ও একটি সংখ্যা থাকে এবং user name না থাকে। প্রতিটি electronic signature-এও এটি লিখতে হয়। বদলালে অন্য সব device থেকে logout হয়ে যাবে।',
+  },
 };
 
 // Only used if a topic key ever doesn't match one of the 9 tabs above.

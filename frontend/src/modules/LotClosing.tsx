@@ -36,7 +36,7 @@ export default function LotClosing({ api, notify, batches, onChanged }: ModulePr
     catch (x: any) { notify(x.message, 'error'); }
   };
   const send = async (action: string, body: unknown, done: string) => {
-    try { setLot(await api(`/lot-closings/${batchId}/${action}`, { method: 'POST', body: JSON.stringify(body) })); notify(done); setReason(''); onChanged(); }
+    try { setLot(await api(`/lot-closings/${batchId}/${action}`, { sign: action === 'close' ? 'Close the lot' : 'Reopen the lot', method: 'POST', body: JSON.stringify(body) })); notify(done); setReason(''); onChanged(); }
     catch (x: any) { notify(x.message, 'error'); }
   };
 

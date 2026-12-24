@@ -15,6 +15,20 @@ public abstract class BasePage {
     protected final WebDriver driver;
     protected final WebDriverWait wait;
 
+    /** Password of the last login on screen: signing asks for it again. */
+    protected static String password;
+
+    /** Fills the dialog that every signed action opens. */
+    public void sign(String withPassword) {
+        type("sign-password", withPassword);
+        click("sign-submit");
+    }
+
+    protected void sign() {
+        sign(password);
+        wait.until(d -> !isShown("sign-password"));
+    }
+
     protected BasePage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, UiConfig.timeout());
@@ -29,7 +43,9 @@ public abstract class BasePage {
     protected List<WebElement> all(String testId) { return driver.findElements(tid(testId)); }
 
     protected boolean isShown(String testId) {
-        return all(testId).stream().anyMatch(WebElement::isDisplayed);
+        return all(testId).stream().anyMatch(e -> {
+            try { return e.isDisplayed(); } catch (StaleElementReferenceException gone) { return false; }
+        });
     }
 
     /** Scroll into view first (small phone screens, horizontally scrolling nav), then click; JS click as fallback. */

@@ -12,7 +12,7 @@ export default function CloseRecord({ api, notify, onClosed, title, path, field,
     e.preventDefault();
     if (!id || !text.trim()) { notify('Choose a record and fill in the text before closing.', 'error'); return; }
     try {
-      await api(`/${path}/${id}/close`, { method: 'POST', body: JSON.stringify({ [field]: text.trim() }) });
+      await api(`/${path}/${id}/close`, { sign: `Close ${options.find(o => String(o.id) === id)?.label}`, method: 'POST', body: JSON.stringify({ [field]: text.trim() }) });
       setId(''); setText(''); notify('Closed and signed'); onClosed();
     } catch (x: any) { notify(x.message, 'error'); }
   };

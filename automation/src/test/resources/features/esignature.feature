@@ -30,3 +30,40 @@ Feature: Electronic Signatures
   When I GET "/api/esignatures"
   Then the HTTP status is 200
   And the response body is JSON
+
+ @gmp @severity=critical @negative
+ Scenario: Nothing is signed without the right password
+  Given the QMS API is running
+  And I sign without a password
+  When I POST "/api/esignatures" with body:
+    """
+    {"entityName":"QAReview","entityId":"1","actionType":"APPROVE"}
+    """
+  Then the HTTP status is 400
+  Given I sign with the password "not-my-password"
+  When I POST "/api/esignatures" with body:
+    """
+    {"entityName":"QAReview","entityId":"1","actionType":"APPROVE"}
+    """
+  Then the HTTP status is 403
+  When I GET "/api/audit-trails"
+  Then the list field "actionType" contains "SIGNATURE_REFUSED"
+
+ @gmp @severity=critical @negative
+ Scenario: A refused signature leaves the record unchanged
+  Given the QMS API is running
+  When I POST "/api/pmc/lots" with body:
+    """
+    {"materialId":1,"supplierId":1,"lotNumber":"SIGN-{{ts}}","quantity":10,"expiryDate":"2028-12-31"}
+    """
+  Then the HTTP status is 201
+  And I capture the response field "id" as "lotId"
+  And I capture the response field "lotNumber" as "lotNumber"
+  Given I sign with the password "not-my-password"
+  When I POST "/api/pmc/lots/{{lotId}}/disposition" with body:
+    """
+    {"decision":"REJECT","reason":"Damaged on arrival"}
+    """
+  Then the HTTP status is 403
+  When I GET "/api/pmc/lots"
+  Then the response field "find { it.lotNumber == '{{lotNumber}}' }.status" equals "QUARANTINE"

@@ -17,6 +17,8 @@ public class ApiSteps {
     Response r;
     final Map<String, Object> ctx = new HashMap<>();
     private String authToken;
+    /** Sent with every request; only signed actions read it. */
+    private String signPassword;
 
     /**
      * The API now requires a Bearer token on every /api/** endpoint except /api/auth/login
@@ -34,6 +36,7 @@ public class ApiSteps {
                 "Could not log in as the demo admin user before the scenario — is the backend up and seeded? Response: " + loginResponse.getBody().asString());
         authToken = loginResponse.jsonPath().getString("token");
         assertNotNull(authToken, "Login succeeded but no token was returned");
+        signPassword = "admin123";
     }
 
     @Given("the QMS API is running")
@@ -84,9 +87,27 @@ public class ApiSteps {
     @Given("I use the API as {string} with password {string}")
     public void useApiAs(String user, String password) {
         Response login = RestAssured.given().contentType("application/json")
-                .body("{\"username\":\"" + user + "\",\"password\":\"" + password + "\"}").post(BASE + "/api/auth/login");
+                .body("{\"username\":\"" + resolve(user) + "\",\"password\":\"" + password + "\"}").post(BASE + "/api/auth/login");
         assertEquals(200, login.statusCode(), "Could not log in as " + user + ": " + login.asString());
         authToken = login.jsonPath().getString("token");
+        signPassword = password;
+    }
+
+    @Given("I sign with the password {string}")
+    public void signWith(String password) { signPassword = password; }
+
+    @Given("I sign without a password")
+    public void signWithoutPassword() { signPassword = null; }
+
+    @When("I GET {string} with the token {string}")
+    public void getWithToken(String path, String token) {
+        r = RestAssured.given().header("Authorization", "Bearer " + resolve(token)).get(BASE + resolve(path));
+    }
+
+    /** Lives here because only this class knows the captured values. */
+    @When("I log in as the captured user {string} with password {string}")
+    public void uiLogin(String user, String password) {
+        new com.pharmapack.automation.pages.LoginPage(com.pharmapack.automation.ui.DriverManager.get()).open().loginAs(resolve(user), password);
     }
 
     /** Sends the whole checklist, every item PASS, as the current user. */
@@ -100,7 +121,7 @@ public class ApiSteps {
     /** Finishes whatever an earlier scenario left running on the line, accepting an open handover first. */
     @Given("line {int} is free")
     public void lineIsFree(int lineId) {
-        String token = authToken;
+        String token = authToken, password = signPassword;
         java.util.List<Object> running = authed(RestAssured.given()).get(BASE + "/api/production/runs").jsonPath()
                 .getList("findAll { it.lineId == " + lineId + " && it.status == 'IN_PROGRESS' }.id");
         for (Object run : running) {
@@ -111,6 +132,7 @@ public class ApiSteps {
                 postWithBody("/api/shift-handovers/" + h + "/accept", "{}");
                 status(200);
                 authToken = token;
+                signPassword = password;
             }
             postWithBody("/api/production/runs/" + run + "/finish", "{\"remarks\":\"Finished by the test setup\"}");
             status(200);
@@ -124,11 +146,12 @@ public class ApiSteps {
         performClearance(lineId, batch);
         status(201);
         String id = r.jsonPath().getString("id");
-        String token = authToken;
+        String token = authToken, password = signPassword;
         useApiAs("qa_user", "qa123");
         postWithBody("/api/line-clearances/" + id + "/decision", "{\"decision\":\"APPROVE\",\"reason\":\"Checked at the line\"}");
         status(200);
         authToken = token;
+        signPassword = password;
     }
 
     @Then("the HTTP status is {int}")
@@ -142,7 +165,7 @@ public class ApiSteps {
 
     @Then("the response field {string} equals {string}")
     public void fieldEquals(String field, String expected) {
-        Object v = r.jsonPath().get(field);
+        Object v = r.jsonPath().get(resolve(field));
         assertEquals(resolve(expected), String.valueOf(v), "Field '" + field + "' — response body was: " + r.getBody().asString());
     }
 
@@ -221,6 +244,7 @@ public class ApiSteps {
     }
 
     private io.restassured.specification.RequestSpecification authed(io.restassured.specification.RequestSpecification spec) {
+        if (signPassword != null) spec = spec.header("X-Signature-Password", signPassword);
         return authToken == null ? spec : spec.header("Authorization", "Bearer " + authToken);
     }
 }

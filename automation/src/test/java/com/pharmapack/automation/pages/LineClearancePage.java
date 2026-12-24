@@ -21,6 +21,7 @@ public class LineClearancePage extends BasePage {
     public void approveNewest(String reason) {
         type("lc-reason", reason);
         click("lc-approve");
+        sign();
     }
 
     public void waitForNotice(String text) {

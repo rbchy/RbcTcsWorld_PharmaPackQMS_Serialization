@@ -49,7 +49,7 @@ export default function LineClearance({ api, notify, batches, lines }: ModulePro
   const current = pending.find(p => String(p.id) === pendingId) ?? pending[0];
   const decide = async (decision: 'APPROVE' | 'REJECT') => {
     try {
-      await api(`/line-clearances/${current.id}/decision`, { method: 'POST', body: JSON.stringify({ decision, reason: reason.trim() }) });
+      await api(`/line-clearances/${current.id}/decision`, { sign: decision === 'APPROVE' ? 'Approve the line clearance' : 'Reject the line clearance', method: 'POST', body: JSON.stringify({ decision, reason: reason.trim() }) });
       setReason(''); setPendingId(''); await load();
       notify(decision === 'APPROVE' ? 'Line clearance approved and signed' : 'Line clearance rejected and signed');
     } catch (x: any) { notify(x.message, 'error'); }

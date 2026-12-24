@@ -211,3 +211,17 @@ th { padding: 10px; text-align: left; font-size: 13px; color: #44546a; border-bo
 }
 .form .secondary { grid-column: 1 / -1; min-height: 40px; padding: 10px 16px; border: 1px solid #123b63; border-radius: 7px; background: white; color: #123b63; font: inherit; font-weight: 700; cursor: pointer; }
 .form .secondary:disabled { opacity: .5; cursor: default; }
+/* Signature dialog, own password, user administration */
+.sign-dialog { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; border: 0; border-radius: 14px; padding: 24px; color: inherit; box-shadow: 0 18px 60px #0b1f3355; }
+.sign-dialog::backdrop { background: #0b1f3399; }
+.sign-dialog h2, .sign-dialog p { margin: 0; }
+.sign-dialog__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sign-dialog__buttons .primary { grid-column: auto; }
+.sign-dialog__buttons .chip-btn { justify-content: center; min-height: 44px; }
+.password-card { max-width: 460px; background: white; border-radius: 10px; padding: 20px; }
+.password-card h2 { margin-top: 0; }
+.roles { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 18px; border: 1px solid #c8d2df; border-radius: 7px; padding: 10px 14px; margin: 0; }
+.roles label { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-height: 32px; }
+.form .roles input { width: 18px; height: 18px; margin: 0; }
+.edit-user .form { margin-bottom: 12px; }
+.login-form > .chip-btn { justify-content: center; min-height: 44px; }

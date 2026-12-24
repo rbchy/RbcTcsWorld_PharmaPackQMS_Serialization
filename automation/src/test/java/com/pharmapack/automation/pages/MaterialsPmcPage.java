@@ -25,6 +25,7 @@ public class MaterialsPmcPage extends BasePage {
     public void release(String reason) {
         type("pmc-reason", reason);
         click("pmc-release");
+        sign();
     }
 
     /** The issue form exists only for a RELEASED lot. */

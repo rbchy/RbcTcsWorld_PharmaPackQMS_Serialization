@@ -93,3 +93,5 @@ Or run everything in containers: `docker compose up --build`, then open `http://
 **After upgrading:** production runs from earlier versions could not be finished, so they are still running. Finish them on the **Production** tab; until then their line cannot be cleared for another batch.
 
 A batch needs a closed lot before release. Close the lot of every unreleased batch, then do its FINAL QA review again.
+
+**User administration:** `admin` opens the **Users** tab, adds a user with a temporary password and passes it on. The user must choose an own password at the first login. Every action that signs a record asks for the password again. API clients send it percent-encoded in the `X-Signature-Password` header.

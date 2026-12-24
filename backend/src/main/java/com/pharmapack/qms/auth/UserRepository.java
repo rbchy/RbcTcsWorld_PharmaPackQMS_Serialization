@@ -9,4 +9,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @EntityGraph(attributePaths = "roles")
     Optional<User> findByUsername(String username);
+
+    boolean existsByUsernameIgnoreCase(String username);
 }
