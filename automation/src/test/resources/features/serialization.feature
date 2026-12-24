@@ -124,3 +124,34 @@ Feature: Serialization and Aggregation
   Then the HTTP status is 400
   When I GET "/api/serialization/{{unverifiedSerial}}"
   Then the response field "status" equals "PRINTED"
+
+ @gmp @severity=critical @negative
+ Scenario: A serial is decommissioned once, and only with a reason
+  Given the QMS API is running
+  When I POST "/api/batches" with body:
+    """
+    {"batchNumber":"DECOM-{{ts}}","productId":1,"lotSize":10}
+    """
+  Then the HTTP status is 201
+  And I capture the response field "id" as "batchId"
+  When I POST "/api/serialization/commission" with body:
+    """
+    {"batchId":{{batchId}},"quantity":1,"aggregationLevel":"UNIT"}
+    """
+  Then the HTTP status is 201
+  And I capture the response field "[0].serialNumber" as "serial"
+  When I POST "/api/serialization/decommission" with body:
+    """
+    {"serialNumber":"{{serial}}","comment":"No reason given"}
+    """
+  Then the HTTP status is 400
+  When I POST "/api/serialization/decommission" with body:
+    """
+    {"serialNumber":"{{serial}}","reason":"DAMAGED_PACKAGE","comment":"Crushed"}
+    """
+  Then the HTTP status is 200
+  When I POST "/api/serialization/decommission" with body:
+    """
+    {"serialNumber":"{{serial}}","reason":"OTHER","comment":"Again"}
+    """
+  Then the HTTP status is 400

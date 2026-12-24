@@ -120,17 +120,21 @@ public class SerializationWorkflowService {
 
     @Transactional
     public SerializedUnit decommission(String serial, DecommissionReason reason, String comment) {
+        if (reason == null) throw new IllegalArgumentException("A reason is required to decommission a serial");
         SerializedUnit unit = unitRepository.findBySerialNumber(serial)
                 .orElseThrow(() -> new IllegalArgumentException("Serial number not found: " + serial));
         if ("SHIPPED".equals(unit.getStatus())) {
             throw new IllegalArgumentException("Shipped serial cannot be decommissioned in this demo workflow");
+        }
+        if ("DECOMMISSIONED".equals(unit.getStatus())) {
+            throw new IllegalArgumentException("This serial is already decommissioned");
         }
         unit.setStatus("DECOMMISSIONED");
         unitRepository.save(unit);
         eventRepository.save(SerializationEvent.builder().serializedUnit(unit)
                 .eventType(SerializationEventType.DECOMMISSIONED)
                 .eventResult("CONTROLLED_DISPOSITION")
-                .reasonCode(reason == null ? null : reason.name())
+                .reasonCode(reason.name())
                 .operatorId(CurrentUser.id()).details(comment).build());
         return unit;
     }
